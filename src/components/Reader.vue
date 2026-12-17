@@ -18,7 +18,8 @@ function tap(e: MouseEvent) {
   const el = w.closest<HTMLElement>('.s')!
   const sentence = t.sents[Number(el.dataset.i)]
   const word = w.textContent!
-  const [de, ru] = G.e[glossIdx(word)] ?? [word, 'Not in the glossary']
+  const meaning = t.glossary?.get(word) ?? t.glossary?.get(word.toLowerCase())
+  const [de, ru] = meaning ? [word, meaning] : (G.e[glossIdx(word)] ?? [word, 'Not in the glossary'])
   const whole = last === w && Date.now() - time < 380
   last = whole ? undefined : w
   time = Date.now()
@@ -66,6 +67,7 @@ function save() {
   const anchor = ss[Math.min(lo, ss.length - 1)]
   a.data.read.pos[t.id] = {
     index: Number(anchor.dataset.i),
+    anchor: t.sents[Number(anchor.dataset.i)].de,
     offset: anchor.getBoundingClientRect().top - top,
     start: window.scrollY <= 0,
   }
@@ -79,7 +81,13 @@ function hide() {
 }
 function restorePosition() {
   const pos = a.data.read.pos[t.id]
-  const index = typeof pos === 'number' ? pos : pos?.index
+  let index = typeof pos === 'number' ? pos : pos?.index
+  if (typeof pos === 'object' && pos.anchor && t.sents[index]?.de !== pos.anchor) {
+    const hits = t.sents.flatMap((s, i) => (s.de === pos.anchor ? [i] : []))
+    index =
+      hits.sort((a, b) => Math.abs(a - pos.index) - Math.abs(b - pos.index))[0] ??
+      Math.min(index, t.sents.length - 1)
+  }
   const target = reader.value!.querySelector('.s[data-i="' + index + '"]')
   if (!target || !pos || (typeof pos === 'object' && pos.start)) window.scrollTo(0, 0)
   else

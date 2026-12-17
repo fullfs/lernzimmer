@@ -4,7 +4,7 @@ import { useApp } from '../store'
 import { books, book, cover, type Chapter } from '../content'
 const a = useApp()
 const last = computed(() => book(a.data.read.last?.id ?? null))
-const series = [...new Set(books.map((b) => b.series))]
+const series = computed(() => [...new Set(books.map((b) => b.series))])
 const done = (t: Chapter) => t.ex?.filter((_, i) => a.data.read.done[t.id]?.[i]).length || 0
 
 function greet() {
@@ -51,7 +51,7 @@ function greet() {
     <h2>{{ name }}</h2>
     <button
       class="card chapter"
-      v-for="t in books.filter((b) => b.series === name)"
+      v-for="t in books.filter((b) => b.series === name).sort((a, b) => a.num - b.num)"
       :key="t.id"
       data-act="open"
       :data-id="t.id"

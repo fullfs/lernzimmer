@@ -14,6 +14,7 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   const req = e.request;
+  if (new URL(req.url).pathname.startsWith("/api/")) return;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(c =>
     c.match(req, {ignoreSearch: true})

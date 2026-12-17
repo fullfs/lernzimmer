@@ -36,7 +36,7 @@ test('Sync requires a key and rejects stale writes from a second device', async 
       end() {},
     }
     await handleSync({ method, headers, body }, res, secret, () => store)
-    assert.equal(res['Access-Control-Allow-Origin'], headers.origin)
+    assert.equal(res['Access-Control-Allow-Origin'], undefined)
     assert.match(res['Cache-Control'], /no-store/)
     return res
   }

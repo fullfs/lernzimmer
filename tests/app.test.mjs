@@ -21,7 +21,7 @@ before(async () => {
     }
     try {
       res.setHeader('content-type', types[file.split('.').pop()])
-      res.end(await readFile(file))
+      res.end(await readFile('dist/' + file))
     } catch {
       res.writeHead(404).end()
     }
@@ -364,6 +364,9 @@ test('Sync merges offline words and transfers reading position between devices',
     conflict = false
   const secret = 'x'.repeat(64)
   for (const p of [mobile, desktop]) {
+    await p.route('https://lernzimmer-xi.vercel.app/api/chapters', (route) =>
+      route.fulfill({ json: [] }),
+    )
     await p.route('https://lernzimmer-xi.vercel.app/api/sync', async (route) => {
       const req = route.request()
       if (offline && p === mobile) return route.abort()
@@ -427,4 +430,44 @@ test('Sync merges offline words and transfers reading position between devices',
   )
   await mobile.click('[data-act=closeSet]')
   await mobile.getByText('forest', { exact: true }).waitFor()
+})
+
+test('Downloaded chapter renders its translations, defers edits and survives offline reload', async (t) => {
+  const p = await fresh(t)
+  let revision = 1
+  const chapter = {
+    id: 'stern',
+    series: 'Nacht',
+    num: 1,
+    title: 'Sterne',
+    genre: 'A2',
+    sentences: [{ de: 'Ein Stern.', en: 'A star.' }],
+    glossary: [{ de: 'Stern', en: 'star' }],
+  }
+  await p.route('https://lernzimmer-xi.vercel.app/api/sync', (route) =>
+    route.fulfill({ json: { revision: 1, data: null } }),
+  )
+  await p.route('https://lernzimmer-xi.vercel.app/api/chapters*', (route) =>
+    route.fulfill({
+      json: route.request().url().includes('?') ? { chapter, revision } : [{ id: chapter.id, revision }],
+    }),
+  )
+  await p.addInitScript(() => localStorage.setItem('lz.sync.key', 'x'.repeat(64)))
+  await p.goto(url)
+  await p.click('[data-id=stern]')
+  await p.locator('#reader .w').last().click()
+  await p.waitForSelector('#sheet.on')
+  assert.equal(await p.locator('#sheet .ru').innerText(), 'star')
+  await p.click('[data-act=sent]')
+  assert.equal(await p.locator('#sheet .ru').innerText(), 'A star.')
+  revision++
+  chapter.title = 'Der Stern'
+  await p.evaluate(() => window.dispatchEvent(new Event('online')))
+  await p.waitForFunction(() => JSON.parse(localStorage['lz.chapter.stern']).revision === 2)
+  assert.equal(await p.locator('.titlebox .tt').innerText(), 'Sterne')
+  await p.click('.home')
+  await p.waitForSelector('[data-id=stern] .t:text-is("Der Stern")')
+  await p.route('https://lernzimmer-xi.vercel.app/**', (route) => route.abort())
+  await p.reload()
+  await p.waitForSelector('[data-id=stern] .t:text-is("Der Stern")')
 })

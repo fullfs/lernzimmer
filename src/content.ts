@@ -1,3 +1,4 @@
+import { shallowReactive } from 'vue'
 import catalog from './books/catalog.json'
 import glossary from './books/glossary.json'
 export type Pair = [string, string]
@@ -21,6 +22,7 @@ interface ChapterMeta {
   ex?: { t: string; note?: string; items: { q: string; a: string; n: string; f?: string }[] }[]
 }
 export interface Chapter extends ChapterMeta {
+  glossary?: Map<string, string>
   scenes: Scene[]
   sents: Sentence[]
 }
@@ -73,7 +75,9 @@ const sources = import.meta.glob<string>('./books/*.md', {
   import: 'default',
   eager: true,
 })
-export const books = catalog.map((meta) => parse(meta, sources['./books/' + meta.id + '.md']))
+export const books = shallowReactive<Chapter[]>(
+  catalog.map((meta) => parse(meta, sources['./books/' + meta.id + '.md'])),
+)
 export const book = (id: string | null) => books.find((b) => b.id === id)
 const forms: Record<string, number> = Object.create(null)
 glossary.forEach((entry, index) => {

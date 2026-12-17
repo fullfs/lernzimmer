@@ -10,6 +10,15 @@ async function connect() {
   await sync(secret.value.trim())
   if (connected.value) secret.value = ''
 }
+const schemaUrl = 'https://lernzimmer-xi.vercel.app/api/openapi'
+async function copySchemaLink() {
+  try {
+    await navigator.clipboard.writeText(schemaUrl)
+    a.notify('OpenAPI link copied')
+  } catch {
+    window.prompt('Copy the OpenAPI link', schemaUrl)
+  }
+}
 const themes = { system: 'System', light: 'Light', dark: 'Dark' } as const
 const a = useApp(),
   code = ref(''),
@@ -163,6 +172,12 @@ function upload(e: Event) {
     <p class="small">
       Version {{ version }}. Texts: {{ books.length }}. Practice words: {{ a.cards.length }}.
     </p>
+    <div class="row">
+      <a class="btn sm ghost" :href="schemaUrl" target="_blank" rel="noopener noreferrer"
+        >OpenAPI schema</a
+      >
+      <button class="btn sm ghost" @click="copySchemaLink">Copy API link</button>
+    </div>
     <template v-if="online"
       ><p class="small muted">
         The app checks for updates when online. Your progress stays on this device.

@@ -5,7 +5,7 @@ import { load, persist } from './storage'
 import vocab from './data/vocab.json'
 export type Theme = 'system' | 'light' | 'dark'
 export type Tab = 'texts' | 'words' | 'drills' | 'dict'
-export type Position = number | { index: number; offset: number; start: boolean }
+export type Position = number | { index: number; anchor?: string; offset: number; start: boolean }
 export interface Word {
   de: string
   ru: string

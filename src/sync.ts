@@ -1,4 +1,5 @@
 import { ref, watch } from 'vue'
+import { refreshLibrary } from './library'
 import { useApp } from './store'
 
 type App = ReturnType<typeof useApp>
@@ -96,6 +97,7 @@ export async function sync(secret = key) {
         Object.assign(app.data, applied)
       }
       if (!same(applied, next)) schedule()
+      void refreshLibrary(app, secret)
       status.value = 'Synced'
       return
     }

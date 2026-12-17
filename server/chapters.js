@@ -1,0 +1,125 @@
+import { z } from 'zod'
+import { createHash, timingSafeEqual } from 'node:crypto'
+
+const text = z.string().trim().min(1).max(4000)
+const id = z
+  .string()
+  .regex(/^[a-z][a-z0-9_-]{0,63}$/)
+  .refine((s) => !Object.hasOwn(Object.prototype, s))
+const pair = z.strictObject({ de: text, en: text })
+const sentence = pair.extend({
+  paragraph: z.boolean().optional().describe('Start a new paragraph before this sentence.'),
+  scene: text.optional(),
+  phrases: z.array(pair).max(40).optional(),
+  panel: z
+    .enum(
+      'message alert caution choice detail emphasis footer headline low progress stat success title warning'.split(
+        ' ',
+      ),
+    )
+    .optional(),
+})
+export const chapter = z.strictObject({
+  id,
+  series: text.max(160),
+  num: z.number().int().min(1).max(10000),
+  title: text.max(240),
+  genre: text.max(160),
+  sentences: z.array(sentence).min(1).max(3000),
+  glossary: z
+    .array(pair)
+    .max(4000)
+    .optional()
+    .describe('Use the exact German word form as it appears in the chapter.'),
+  words: z.array(z.strictObject({ t: text, items: z.array(pair) })).optional(),
+  ex: z
+    .array(
+      z.strictObject({
+        t: text,
+        note: text.optional(),
+        items: z.array(z.strictObject({ n: text, q: text, a: text, f: text.optional() })).min(1),
+      }),
+    )
+    .optional(),
+})
+export const publication = z.strictObject({ revision: z.number().int().min(0).max(2147483646), chapter })
+export function repository(sql) {
+  let ready
+  return async function run(action, params) {
+    ready ??= sql`CREATE TABLE IF NOT EXISTS lernzimmer_chapters (
+     id text NOT NULL, revision integer NOT NULL, payload jsonb NOT NULL,
+     created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(id,revision)
+   )`
+      .then(() => true)
+      .catch((e) => {
+        ready = undefined
+        throw e
+      })
+    await ready
+    if (action === 'list')
+      return sql`SELECT DISTINCT ON (id) id, revision, payload->>'series' as series,
+     (payload->>'num')::int as num, payload->>'title' as title FROM lernzimmer_chapters ORDER BY id,revision DESC`
+    const { id, revision } = params
+    if (action === 'read') {
+      const [row] = await sql`SELECT revision,payload AS chapter FROM lernzimmer_chapters
+       WHERE id=${id} AND (${revision}::int IS NULL OR revision=${revision}) ORDER BY revision DESC LIMIT 1`
+      return row
+    }
+    const [row] = await sql`INSERT INTO lernzimmer_chapters(id,revision,payload)
+     SELECT ${id},${revision + 1},${JSON.stringify(params.chapter)}::jsonb
+     WHERE (SELECT COALESCE(MAX(revision),0) FROM lernzimmer_chapters WHERE id=${id})=${revision}
+     ON CONFLICT DO NOTHING RETURNING id,revision`
+    return row
+  }
+}
+const digest = (s) => createHash('sha256').update(s).digest()
+export async function handle(req, res, env, run) {
+  res.setHeader('Cache-Control', 'private, no-store')
+  if (req.method === 'OPTIONS') return res.status(204).end()
+  const fail = (status, error) => res.status(status).json({ error })
+  const matches = (key) =>
+    key?.length >= 32 &&
+    timingSafeEqual(digest(req.headers.authorization || ''), digest('Bearer ' + key))
+  const editor = env.CONTENT_SECRET !== env.SYNC_SECRET && matches(env.CONTENT_SECRET)
+  if (!editor && !matches(env.SYNC_SECRET)) return fail(401, 'Unauthorized')
+  try {
+    if (req.method === 'GET') {
+      const query = z
+        .strictObject({
+          id: id.optional(),
+          revision: z.coerce.number().int().positive().max(2147483647).optional(),
+        })
+        .safeParse(req.query)
+      if (!query.success || (!query.data.id && query.data.revision))
+        return fail(400, 'Invalid chapter query')
+      if (!query.data.id) return res.status(200).json(await run('list'))
+      const row = await run('read', { id: query.data.id, revision: query.data.revision ?? null })
+      return row ? res.status(200).json(row) : fail(404, 'Chapter not found')
+    }
+    if (req.method !== 'PUT') return fail(405, 'Method not allowed')
+    if (!editor) return fail(403, 'Content key required')
+    if (req.headers['content-type']?.split(';')[0] !== 'application/json')
+      return fail(415, 'Expected JSON')
+    let body
+    try {
+      body = req.body
+    } catch {
+      return fail(400, 'Invalid JSON')
+    }
+    if (Buffer.byteLength(JSON.stringify(body ?? null)) > 524288)
+      return fail(413, 'Maximum chapter size is 512 KiB')
+    const parsed = publication.safeParse(body)
+    if (!parsed.success)
+      return fail(
+        422,
+        parsed.error.issues.slice(0, 8).map((i) => ({ path: i.path, message: i.message })),
+      )
+    const { revision, chapter } = parsed.data
+    const row = await run('write', { id: chapter.id, revision, chapter })
+    return row
+      ? res.status(revision ? 200 : 201).json(row)
+      : fail(409, 'Fetch the latest chapter and reconcile edits')
+  } catch {
+    return fail(503, 'Content unavailable')
+  }
+}

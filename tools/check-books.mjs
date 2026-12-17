@@ -1,13 +1,5 @@
-import { build } from 'vite'
 import assert from 'node:assert/strict'
-const result = await build({
-  logLevel: 'error',
-  build: { ssr: 'content.ts', write: false, copyPublicDir: false },
-})
-const code = result.output.find((chunk) => chunk.isEntry).code
-const { books, G, glossIdx, token } = await import(
-  'data:text/javascript;base64,' + Buffer.from(code).toString('base64')
-)
+import { books, G, glossIdx, token } from './bundled-books.mjs'
 assert.equal(new Set(books.map((b) => b.id)).size, books.length, 'Duplicate chapter ids')
 for (const b of books) {
   assert(b.sents.length > 0, b.id)

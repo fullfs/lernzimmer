@@ -54,13 +54,6 @@ function valid(data) {
 
 export async function handleSync(req, res, secret, connect) {
   res.setHeader('Cache-Control', 'private, no-store')
-  res.setHeader('Vary', 'Origin')
-  const origin = req.headers.origin
-  if (origin === 'https://fullfs.github.io') {
-    res.setHeader('Access-Control-Allow-Origin', origin)
-    res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS')
-    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type')
-  }
   if (req.method === 'OPTIONS') return res.status(204).end()
   const fail = (status, error) => res.status(status).json({ error })
   if (!secret || secret.length < 32) return fail(503, 'Sync not configured')
