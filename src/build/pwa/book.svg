@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <defs>
+    <linearGradient id="page" x2=".35" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#e6edff"/>
+    </linearGradient>
+    <clipPath id="ribbon">
+      <path d="M629 270 Q629 259 640 258 Q696 248 752 258 Q763 259 763 270 L763 440 Q763 462 744 451 L696 415 L648 451 Q629 462 629 440Z"/>
+    </clipPath>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M161 320 C245 264 391 270 500 350 C609 270 755 264 839 320 V760 Q653 677 500 790 Q347 677 161 760Z" fill="url(#page)" stroke="#0460bc" stroke-width="57"/>
+    <path d="M500 350V790" stroke="#0460bc" stroke-width="47"/>
+    <path d="M275 401L250 506H310 M356 434H412L343 506H404" stroke="#0460bc" stroke-width="25"/>
+    <path d="M254 573H418 M254 627H361" stroke="#99b9e5" stroke-width="28"/>
+    <g clip-path="url(#ribbon)">
+      <path fill="#252525" d="M627 250H765V460H627Z"/>
+      <path fill="#da292f" d="M627 319Q696 304 765 319V460H627Z"/>
+      <path fill="#ffbf0b" d="M627 379Q696 364 765 379V460H627Z"/>
+    </g>
+    <path d="M657 209L638 169 M707 193L720 125 M754 208L797 174" stroke="#ffba0a" stroke-width="24"/>
+  </g>
+</svg>
