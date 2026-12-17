@@ -11,6 +11,6 @@ async function render(size, maskable) {
     <g transform="translate(500 500) scale(${scale}) translate(-500 -${maskable ? 494 : 482})">${book}</g>
   </svg>`;
   await sharp(Buffer.from(svg)).resize(size).png()
-    .toFile(path.join(__dirname, `icon-${maskable ? 'maskable-' : ''}${size}.png`));
+    .toFile(path.join(__dirname, "..", "src", "public", `icon-${maskable ? 'maskable-' : ''}${size}.png`));
 }
 Promise.all([render(192,false), render(512,false), render(512,true)]);

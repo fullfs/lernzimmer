@@ -1,0 +1,108 @@
+<script setup lang="ts">
+import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { useApp } from '../store'
+import { type Chapter, G, glossIdx } from '../content'
+import { Tokens } from './Tokens'
+import Panel from './Panel.vue'
+const { chapter: t } = defineProps<{ chapter: Chapter }>()
+const a = useApp()
+const reader = ref<HTMLElement>()
+let last: HTMLElement | undefined,
+  time = 0
+function tap(e: MouseEvent) {
+  const w = (e.target as Element).closest<HTMLElement>('.w')
+  if (!w) {
+    a.sheet = null
+    return
+  }
+  const el = w.closest<HTMLElement>('.s')!
+  const sentence = t.sents[Number(el.dataset.i)]
+  const word = w.textContent!
+  const [de, ru] = G.e[glossIdx(word)] ?? [word, 'Нет в словарике']
+  const whole = last === w && Date.now() - time < 380
+  last = whole ? undefined : w
+  time = Date.now()
+  a.sheet = {
+    de,
+    ru,
+    word,
+    sentence,
+    whole,
+    target: whole ? el : w,
+    ex: sentence.de,
+    src: t.series + ' ' + t.num,
+  }
+}
+watch(
+  () => a.sheet,
+  (v) => {
+    if (!v) last = undefined
+  },
+)
+let timer = 0
+function edge() {
+  const tabs = document.querySelector<HTMLElement>('.seg')!
+  return parseFloat(getComputedStyle(tabs).top) + tabs.offsetHeight + 8
+}
+function save() {
+  clearTimeout(timer)
+  timer = 0
+  const ss = reader.value?.querySelectorAll<HTMLElement>('.s')
+  if (!ss?.length) return
+  const top = edge()
+  let lo = 0,
+    hi = ss.length
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1
+    if (ss[mid].getBoundingClientRect().bottom <= top) lo = mid + 1
+    else hi = mid
+  }
+  const anchor = ss[Math.min(lo, ss.length - 1)]
+  a.data.read.pos[t.id] = {
+    index: Number(anchor.dataset.i),
+    offset: anchor.getBoundingClientRect().top - top,
+    start: window.scrollY <= 0,
+  }
+}
+function schedule() {
+  if (!timer) timer = window.setTimeout(save, 200)
+}
+function hide() {
+  if (document.hidden) save()
+}
+onMounted(() => {
+  const pos = a.data.read.pos[t.id]
+  const index = typeof pos === 'number' ? pos : pos?.index
+  const target = reader.value!.querySelector('.s[data-i="' + index + '"]')
+  if (!target || !pos || (typeof pos === 'object' && pos.start)) window.scrollTo(0, 0)
+  else
+    window.scrollBy(
+      0,
+      target.getBoundingClientRect().top - edge() - (typeof pos === 'number' ? 0 : pos.offset),
+    )
+  window.addEventListener('scroll', schedule, { passive: true })
+  window.addEventListener('pagehide', save)
+  document.addEventListener('visibilitychange', hide)
+})
+onBeforeUnmount(() => {
+  save()
+  window.removeEventListener('scroll', schedule)
+  window.removeEventListener('pagehide', save)
+  document.removeEventListener('visibilitychange', hide)
+})
+</script>
+<template>
+  <div ref="reader" id="reader" class="reader" :data-chapter="t.id" @click="tap">
+    <template v-for="(scene, n) in t.scenes" :key="n">
+      <h3 v-if="scene.h" class="scene">{{ scene.h }}</h3>
+      <template v-for="p in scene.paras" :key="p[0]">
+        <Panel v-if="t.sents[p[0]].panel" :sents="t.sents" :indices="p" />
+        <p v-else>
+          <template v-for="(i, j) in p" :key="i"
+            >{{ j ? ' ' : '' }}<span class="s" :data-i="i"><Tokens :text="t.sents[i].de" /></span
+          ></template>
+        </p> </template
+    ></template>
+    <p class="hint">Ende von Kapitel {{ t.num }}</p>
+  </div>
+</template>

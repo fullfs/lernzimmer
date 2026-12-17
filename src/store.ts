@@ -1,0 +1,167 @@
+import { defineStore } from 'pinia'
+import { computed, ref, watch } from 'vue'
+import { book, type Sentence } from './content'
+import { load, persist } from './storage'
+import vocab from './data/vocab.json'
+export type Tab = 'texts' | 'words' | 'drills' | 'dict'
+export type Position = number | { index: number; offset: number; start: boolean }
+export interface Word {
+  de: string
+  ru: string
+  ex?: string
+  f?: string
+  src?: string
+  pl?: string
+  p?: string
+  l?: number
+}
+export interface Card extends Word {
+  id: string
+  l: number
+  p: string
+  ps: number
+  pl: string
+}
+export interface Translation extends Word {
+  sentence?: Sentence
+  word?: string
+  whole?: boolean
+  target?: HTMLElement
+}
+const defaults = {
+  set: { fs: 19 },
+  read: {
+    last: null as { id: string } | null,
+    pos: {} as Record<string, Position>,
+    seen: {} as Record<string, number>,
+    done: {} as Record<string, Record<number, boolean>>,
+  },
+  activeReader: null as string | null,
+  words: {} as Record<string, Word>,
+  vprog: {} as Record<string, number[]>,
+  drills: {} as Record<string, Record<string, number[]>>,
+  vset: { off: [] as number[], perDay: 15, typing: true, mix: 'rand', len: 20 },
+}
+export const base: Card[] = vocab.cards.map((c) => ({
+  id: String(c[0]),
+  l: +c[1],
+  p: String(c[2]),
+  de: String(c[3]),
+  f: String(c[4]),
+  ru: String(c[5]),
+  ex: String(c[6]),
+  pl: String(c[7]),
+  ps: +c[8],
+}))
+export const lessons: Record<number, string> = { ...vocab.lessons, 60: 'Мои слова' }
+export const guessPos = (de: string) =>
+  /^(der|die|das) /.test(de)
+    ? 'n'
+    : /\s/.test(de) && !/^sich \S+$/.test(de)
+      ? 'p'
+      : /^[a-zäöü].*(en|ern|eln)$/.test(de)
+        ? 'v'
+        : 'x'
+export const useApp = defineStore('app', () => {
+  const data = ref(structuredClone(defaults))
+  const tab = ref<Tab>('texts'),
+    settings = ref(false),
+    chapter = ref<string | null>(null),
+    sub = ref<'read' | 'ex' | 'voc'>('read')
+  const current = computed(() => book(chapter.value))
+  const reading = computed(
+    () =>
+      (!settings.value && tab.value === 'texts' && sub.value === 'read' && current.value?.id) || null,
+  )
+  const sheet = ref<Translation | null>(null),
+    toast = ref('')
+  let timeout = 0
+  function notify(message: string) {
+    toast.value = message
+    clearTimeout(timeout)
+    timeout = window.setTimeout(() => (toast.value = ''), 2000)
+  }
+  async function init() {
+    data.value = await load(structuredClone(defaults))
+    chapter.value = book(data.value.activeReader)?.id ?? null
+    for (const key of Object.keys(defaults) as (keyof typeof defaults)[]) {
+      watch(
+        () => data.value[key],
+        (value) => persist(key, value),
+        { deep: true, flush: 'sync' },
+      )
+    }
+    watch(
+      reading,
+      (id) => {
+        data.value.activeReader = id
+      },
+      { immediate: true, flush: 'sync' },
+    )
+    watch(
+      () => data.value.set.fs,
+      (n) => document.documentElement.style.setProperty('--fs', n + 'px'),
+      { immediate: true },
+    )
+  }
+  function open(id: string | null) {
+    sheet.value = null
+    chapter.value = id
+    sub.value = 'read'
+    if (id) {
+      data.value.read.last = { id }
+      data.value.read.seen[id] = 1
+    }
+  }
+  const cards = computed<Card[]>(() => [
+    ...base,
+    ...Object.entries(data.value.words).map(([id, w]) => ({
+      ...w,
+      id,
+      l: w.l || 60,
+      p: w.p || guessPos(w.de),
+      ps: 0,
+      pl: w.pl || '',
+    })),
+  ])
+  function add(w: Word) {
+    const de = w.de.trim(),
+      ru = w.ru.trim()
+    if (!de || !ru) {
+      notify('Нужны слово и перевод')
+      return false
+    }
+    if (Object.values(data.value.words).some((x) => x.de === de)) return false
+    data.value.words['u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)] = {
+      de,
+      ru,
+      ex: w.ex || '',
+      f: w.f || '',
+      src: w.src || '',
+      l: 60,
+      p: guessPos(de),
+    }
+    return true
+  }
+  function remove(id: string) {
+    delete data.value.words[id]
+    delete data.value.vprog[id]
+  }
+  return {
+    data,
+    tab,
+    settings,
+    chapter,
+    sub,
+    current,
+    reading,
+    sheet,
+    toast,
+    notify,
+    init,
+    open,
+    cards,
+    add,
+    remove,
+  }
+})

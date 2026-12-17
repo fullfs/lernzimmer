@@ -1,0 +1,154 @@
+[
+  {
+    "title": "Nur noch fünf Minuten",
+    "series": "Jenseits der Regeln",
+    "id": "regeln01",
+    "num": 1,
+    "genre": "Dark Fantasy · LitRPG · A2–B1",
+    "ex": [],
+    "words": [
+      {
+        "t": "Alltag und Gefühle",
+        "items": [
+          [
+            "die Vorlesung",
+            "лекция"
+          ],
+          [
+            "der Schlüsselanhänger",
+            "брелок для ключей"
+          ],
+          [
+            "sich an etwas erinnern",
+            "помнить о чём-либо"
+          ],
+          [
+            "mit etwas klarkommen",
+            "справляться с чем-либо"
+          ],
+          [
+            "Es kommt darauf an.",
+            "Смотря по обстоятельствам."
+          ],
+          [
+            "ehrlich gesagt",
+            "честно говоря"
+          ],
+          [
+            "keine Luft bekommen",
+            "задыхаться"
+          ],
+          [
+            "jemanden in Ruhe lassen",
+            "оставить кого-либо в покое"
+          ]
+        ]
+      },
+      {
+        "t": "System und Fähigkeiten",
+        "items": [
+          [
+            "die Fähigkeit",
+            "способность"
+          ],
+          [
+            "die Bedingung",
+            "условие"
+          ],
+          [
+            "die Entscheidung",
+            "решение"
+          ],
+          [
+            "endgültig",
+            "окончательный"
+          ],
+          [
+            "die Lebenspunkte",
+            "очки здоровья"
+          ],
+          [
+            "der Impuls",
+            "импульс"
+          ],
+          [
+            "der Nachhall",
+            "эхо, отзвук"
+          ],
+          [
+            "der Schutz",
+            "защита"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Eine einfache Lieferung",
+    "series": "Die Wege von Arven",
+    "id": "arven01",
+    "num": 1,
+    "genre": "Science-Fiction · Abenteuer · A2–B1",
+    "ex": [
+      {
+        "t": "Was ist passiert?",
+        "items": [
+          {
+            "n": "1.",
+            "q": "Warum fährt Tarek nicht über die Nordstrecke?",
+            "a": "Die Nordstrecke ist seit letzter Woche gesperrt.",
+            "f": "Die Nordstrecke ist seit letzter Woche gesperrt."
+          },
+          {
+            "n": "2.",
+            "q": "Was passiert mit dem ersten Stein?",
+            "a": "Er bleibt kurz in der Luft stehen und verschwindet unter der Brücke.",
+            "f": "Dann blieb er für einen Moment in der Luft stehen."
+          },
+          {
+            "n": "3.",
+            "q": "Welchen Ring will die Frau ausschalten?",
+            "a": "Sie will den dritten Ring ausschalten.",
+            "f": "Wir müssen den dritten Ring ausschalten."
+          }
+        ],
+        "note": "Ответь по-немецки, а затем сравни с примером."
+      }
+    ],
+    "words": [
+      {
+        "t": "Redewendungen",
+        "items": [
+          [
+            "frei haben",
+            "иметь выходной"
+          ],
+          [
+            "den Kopf schütteln",
+            "покачать головой"
+          ],
+          [
+            "mit den Schultern zucken",
+            "пожать плечами"
+          ],
+          [
+            "die Stirn runzeln",
+            "нахмуриться"
+          ],
+          [
+            "Gas geben",
+            "прибавить газу"
+          ],
+          [
+            "zu Fuß",
+            "пешком"
+          ],
+          [
+            "erst recht",
+            "тем более, и подавно"
+          ]
+        ]
+      }
+    ]
+  }
+]
