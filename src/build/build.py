@@ -4,7 +4,7 @@
 Тексты:      data/<id>.txt  (формат: '@ Серия | Название', '# Сцена', строка DE, '= RU', '+ фраза = перевод')
 Глоссарий:   data/gloss*.txt (ЛЕММА[: формы] = перевод), общий для всех текстов
 Упражнения:  data/ex<NN>.txt ('## Заголовок', 'вопрос || ответ [@@ поиск в тексте]', '? инструкция', '! тема', '[Kasten] …', '- слово — перевод')
-Словарь:     data/vocab_old.json (карточки и тренажёры из прежнего артефакта) + data/grammar_add.txt
+Словарь:     data/vocab.json
 """
 import json, re, base64, sys, os, datetime
 sys.path.insert(0, os.path.dirname(__file__))
@@ -77,20 +77,6 @@ def parse_ex(path):
     return exs, words
 
 
-def parse_grammar_add(path):
-    verbs, kas = [], []
-    mode = None
-    for raw in open(path, encoding='utf-8'):
-        line = raw.strip()
-        if not line: continue
-        if line.startswith('# VERBS'): mode = 'v'; continue
-        if line.startswith('# KAS'): mode = 'k'; continue
-        parts = [p.strip() for p in line.split('|')]
-        if mode == 'v': verbs.append(parts)
-        elif mode == 'k': kas.append(parts)
-    return verbs, kas
-
-
 def main():
     texts = []
     for spec in TEXTS:
@@ -110,19 +96,8 @@ def main():
     os.remove(gpath)
     gloss = dict(e=[e[:2] for e in entries], f=fmap)
 
-    vocab = json.load(open(D('vocab_old.json'), encoding='utf-8'))
-    add_verbs, add_kas = parse_grammar_add(D('grammar_add.txt'))
-    have = {v[0] for v in vocab['verbs']}
-    for v in add_verbs:
-        if v[0] not in have:
-            vocab['verbs'].append(v); have.add(v[0])
-    have_k = {k[0] for k in vocab['kas']}
-    for i, k in enumerate(add_kas):
-        kid = 'k2' + format(i, '03d')
-        if kid not in have_k: vocab['kas'].append([kid, k[0], k[1], k[2], k[3]])
-
-    oldp = json.load(open(D('old_progress.json'), encoding='utf-8'))
-    seed = dict(prog=oldp['prog'], drills=oldp['other'].get('drills', {}), set=oldp['other'].get('settings', {}))
+    vocab = json.load(open(D('vocab.json'), encoding='utf-8'))
+    seed = dict(prog={}, drills={}, set={})
 
     version = datetime.date.today().isoformat()
     data = dict(version=version, texts=texts, gloss=gloss, vocab=vocab, seed=seed)

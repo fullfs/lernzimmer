@@ -1,0 +1,233 @@
+{
+  "lessons": {
+    "1": "Eine einfache Lieferung"
+  },
+  "cards": [
+    [
+      "arven-wecker",
+      1,
+      "n",
+      "der Wecker",
+      "",
+      "будильник",
+      "Zuerst war sein Wecker kaputtgegangen.",
+      "Wecker",
+      0
+    ],
+    [
+      "arven-lieferung",
+      1,
+      "n",
+      "die Lieferung",
+      "",
+      "доставка",
+      "„Wir haben eine Lieferung für dich.“",
+      "Lieferungen",
+      0
+    ],
+    [
+      "arven-wagen",
+      1,
+      "n",
+      "der Wagen",
+      "",
+      "машина",
+      "Tarek wollte etwas antworten, aber Rina zeigte auf den großen Wagen hinter ihr.",
+      "Wagen",
+      0
+    ],
+    [
+      "arven-kiste",
+      1,
+      "n",
+      "die Kiste",
+      "",
+      "ящик",
+      "„Drei Kisten mit Ersatzteilen.",
+      "Kisten",
+      0
+    ],
+    [
+      "arven-ersatzteil",
+      1,
+      "n",
+      "das Ersatzteil",
+      "",
+      "запчасть",
+      "„Drei Kisten mit Ersatzteilen.",
+      "Ersatzteile",
+      0
+    ],
+    [
+      "arven-rad",
+      1,
+      "n",
+      "das Rad",
+      "",
+      "колесо",
+      "Er hatte vier große Räder, einen kleinen Laderaum und zwei lange Metallplatten an den Seiten.",
+      "Räder",
+      0
+    ],
+    [
+      "arven-ring",
+      1,
+      "n",
+      "der Ring",
+      "",
+      "кольцо",
+      "Im Inneren drehten sich drei silberne Ringe langsam um eine schwarze Kugel.",
+      "Ringe",
+      0
+    ],
+    [
+      "arven-straße",
+      1,
+      "n",
+      "die Straße",
+      "",
+      "дорога",
+      "Die Straße führte durch flache, gelbe Felder.",
+      "Straßen",
+      0
+    ],
+    [
+      "arven-brücke",
+      1,
+      "n",
+      "die Brücke",
+      "",
+      "мост",
+      "„Dann fahr besser nicht über die alte Brücke.“",
+      "Brücken",
+      0
+    ],
+    [
+      "arven-warnschild",
+      1,
+      "n",
+      "das Warnschild",
+      "",
+      "предупреждающий знак",
+      "Am Anfang der Brücke stand ein Warnschild.",
+      "Warnschilder",
+      0
+    ],
+    [
+      "arven-stein",
+      1,
+      "n",
+      "der Stein",
+      "",
+      "камень",
+      "Ein kleiner Stein lag auf der Straße.",
+      "Steine",
+      0
+    ],
+    [
+      "arven-riss",
+      1,
+      "n",
+      "der Riss",
+      "",
+      "трещина",
+      "Ein langer Riss erschien auf der Oberfläche.",
+      "Risse",
+      0
+    ],
+    [
+      "arven-gerät",
+      1,
+      "n",
+      "das Gerät",
+      "",
+      "прибор",
+      "Das Gerät zeigte:",
+      "Geräte",
+      0
+    ],
+    [
+      "arven-rucksack",
+      1,
+      "n",
+      "der Rucksack",
+      "",
+      "рюкзак",
+      "Sie trug einen langen grauen Mantel und einen Rucksack.",
+      "Rucksäcke",
+      0
+    ],
+    [
+      "arven-zeichnung",
+      1,
+      "n",
+      "die Zeichnung",
+      "",
+      "рисунок",
+      "Darin lagen mehrere alte Metallteile und ein kleines Notizbuch voller Zeichnungen.",
+      "Zeichnungen",
+      0
+    ]
+  ],
+  "verbs": [
+    [
+      "fahren",
+      "fährt",
+      "fuhr",
+      "ist gefahren",
+      "ехать"
+    ],
+    [
+      "nehmen",
+      "nimmt",
+      "nahm",
+      "hat genommen",
+      "брать"
+    ],
+    [
+      "werfen",
+      "wirft",
+      "warf",
+      "hat geworfen",
+      "бросать"
+    ],
+    [
+      "fallen",
+      "fällt",
+      "fiel",
+      "ist gefallen",
+      "падать"
+    ],
+    [
+      "sehen",
+      "sieht",
+      "sah",
+      "hat gesehen",
+      "видеть"
+    ],
+    [
+      "halten",
+      "hält",
+      "hielt",
+      "hat gehalten",
+      "держать"
+    ],
+    [
+      "verschwinden",
+      "verschwindet",
+      "verschwand",
+      "ist verschwunden",
+      "исчезать"
+    ],
+    [
+      "steigen",
+      "steigt",
+      "stieg",
+      "ist gestiegen",
+      "подниматься"
+    ]
+  ],
+  "kas": [],
+  "ort": [],
+  "rek": []
+}

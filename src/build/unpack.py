@@ -47,8 +47,5 @@ gl = ['# Общий глоссарий: ЛЕММА: формы = перевод'
 for i, (head, ru) in enumerate(data['gloss']['e']):
     gl.append(f"{head}: {', '.join(forms.get(i, []))} = {ru}")
 open(D('gloss01.txt'), 'w', encoding='utf-8').write('\n'.join(gl) + '\n')
-json.dump(data['vocab'], open(D('vocab_old.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-open(D('grammar_add.txt'), 'w', encoding='utf-8').write('# VERBS: Infinitiv | er (Präsens) | Präteritum | Perfekt | перевод\n\n# KAS: Satz | richtig | falsch;falsch | Erklärung\n')
-seed = data.get('seed', {})
-json.dump({'prog': seed.get('prog', {}), 'other': {'drills': seed.get('drills', {})}}, open(D('old_progress.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+json.dump(data['vocab'], open(D('vocab.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 print('unpacked', len(data['texts']), 'texts; gloss', len(data['gloss']['e']))

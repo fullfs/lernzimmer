@@ -1,5 +1,4 @@
 import sys
-sys.path.insert(0,'/home/claude/app/build')
 from build import parse_text, parse_ex
 t=parse_text(sys.argv[1]); ex,w=parse_ex(sys.argv[2])
 low=[s['de'].lower() for s in t['sents']]
