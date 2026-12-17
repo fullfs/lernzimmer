@@ -39,6 +39,12 @@ watch(
     if (!v) last = undefined
   },
 )
+const progress = ref(0)
+function updateProgress() {
+  const max = document.documentElement.scrollHeight - window.innerHeight
+  const y = Math.max(0, window.scrollY)
+  progress.value = max <= 0 || y >= max - 1 ? 100 : Math.floor((100 * y) / max)
+}
 let timer = 0
 function edge() {
   const tabs = document.querySelector<HTMLElement>('.seg')!
@@ -65,6 +71,7 @@ function save() {
   }
 }
 function schedule() {
+  updateProgress()
   if (!timer) timer = window.setTimeout(save, 200)
 }
 function hide() {
@@ -80,18 +87,26 @@ onMounted(() => {
       0,
       target.getBoundingClientRect().top - edge() - (typeof pos === 'number' ? 0 : pos.offset),
     )
+  updateProgress()
+  window.addEventListener('resize', updateProgress)
   window.addEventListener('scroll', schedule, { passive: true })
   window.addEventListener('pagehide', save)
   document.addEventListener('visibilitychange', hide)
 })
 onBeforeUnmount(() => {
   save()
+  window.removeEventListener('resize', updateProgress)
   window.removeEventListener('scroll', schedule)
   window.removeEventListener('pagehide', save)
   document.removeEventListener('visibilitychange', hide)
 })
 </script>
 <template>
+  <Teleport to="#reading-progress">
+    <span class="progress" role="progressbar" aria-label="Reading progress" :aria-valuenow="progress"
+      >{{ progress }}%</span
+    >
+  </Teleport>
   <div ref="reader" id="reader" class="reader" :data-chapter="t.id" @click="tap">
     <template v-for="(scene, n) in t.scenes" :key="n">
       <h3 v-if="scene.h" class="scene">{{ scene.h }}</h3>
@@ -106,3 +121,11 @@ onBeforeUnmount(() => {
     <p class="hint">Ende von Chapter {{ t.num }}</p>
   </div>
 </template>
+<style scoped>
+.progress {
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+</style>

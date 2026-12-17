@@ -335,3 +335,22 @@ test('Header returns to the library from settings and the reader', async (t) => 
   await p.click('[data-id=regeln01]')
   await p.waitForFunction(() => window.scrollY > 1000, null, { timeout: 3000 })
 })
+
+test('Reading progress follows scrolling and restores with the chapter', async (t) => {
+  const p = await fresh(t)
+  await p.goto(url)
+  const open = '[data-id=regeln01]'
+  const progress = p.getByRole('progressbar', { name: 'Reading progress' })
+  await p.click(open)
+  assert.equal(await progress.innerText(), '0%')
+  await p.evaluate(() =>
+    window.scrollTo(0, Math.ceil((document.documentElement.scrollHeight - innerHeight) / 2)),
+  )
+  await p.getByText('50%').waitFor({ timeout: 3000 })
+  await p.click('.home')
+  assert.equal(await progress.count(), 0)
+  await p.click(open)
+  await p.getByText('50%').waitFor({ timeout: 3000 })
+  await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await p.getByText('100%').waitFor({ timeout: 3000 })
+})

@@ -63,6 +63,7 @@ function reload() {
       </button>
     </h1>
     <div class="sp"></div>
+    <div id="reading-progress" v-show="a.reading"></div>
     <button class="iconbtn" id="setBtn" @click="a.settings = !a.settings" aria-label="Settings">
       <svg
         aria-hidden="true"
