@@ -5,11 +5,11 @@ type Retry = { card: Card; at: number; mode: string; probe?: boolean }
 type Rating = 'no' | 'mid' | 'yes'
 const IV = [0, 1, 3, 7, 14, 30, 60, 120]
 const alternatives = (c: Card) => c.de.split(' / ').map(norm)
-const ruWords = (c: Card) =>
+const translationWords = (c: Card) =>
   c.ru
     .toLowerCase()
     .replace(/\(.*?\)/g, ' ')
-    .split(/[^а-яё]+/)
+    .split(/[^\p{L}]+/u)
     .filter((w) => w.length > 3)
 export function useLesson() {
   const a = useApp()
@@ -69,6 +69,7 @@ export function useLesson() {
   const session = ref<ReturnType<typeof create>>()
   function start(extra = 0) {
     session.value = create(extra)
+    a.inLesson = true
     next()
     window.scrollTo(0, 0)
   }
@@ -126,13 +127,16 @@ export function useLesson() {
       if (given && want.includes(given)) s.result = 'ok'
       else if (want.some((w) => bare(w) === bare(given) && bare(w) !== w)) s.result = 'half'
       else {
-        const mine = new Set(ruWords(c))
+        const mine = new Set(translationWords(c))
         const other = a.cards.find(
-          (o) => o.id !== c.id && alternatives(o).includes(given) && ruWords(o).some((w) => mine.has(w)),
+          (o) =>
+            o.id !== c.id &&
+            alternatives(o).includes(given) &&
+            translationWords(o).some((w) => mine.has(w)),
         )
         if (other) {
           s.syn = other.de
-          a.notify('Синоним. Нужно другое слово')
+          a.notify('That’s a synonym. Try another word.')
           return
         }
         s.result = 'bad'

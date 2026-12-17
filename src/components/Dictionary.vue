@@ -10,35 +10,37 @@ const a = useApp(),
 const fold = (s: string) =>
   norm(bare(s.toLowerCase())).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u')
 const items = computed(() => {
-  const list: Word[] = G.e.map(([de, ru]) => ({ de, ru, src: 'из текстов' }))
+  const list: Word[] = G.e.map(([de, ru]) => ({ de, ru, src: 'From texts' }))
   for (const c of base)
     list.push({
       ...c,
       src: lessons[c.l],
-      f: [c.f, c.pl ? 'мн. ' + c.pl : ''].filter(Boolean).join(' · '),
+      f: [c.f, c.pl ? 'pl. ' + c.pl : ''].filter(Boolean).join(' · '),
     })
   for (const [de, pres, past, perf, ru] of vocab.verbs)
-    list.push({ de, ru, f: [pres, past, perf].join(' · '), src: 'неправильные глаголы' })
+    list.push({ de, ru, f: [pres, past, perf].join(' · '), src: 'Irregular verbs' })
   for (const t of books)
     for (const wl of t.words || [])
       for (const [de, ru] of wl.items) list.push({ de, ru, src: t.series + ' ' + t.num })
-  for (const w of Object.values(a.data.words)) list.push({ ...w, src: 'мои слова' })
+  for (const w of Object.values(a.data.words)) list.push({ ...w, src: 'My words' })
   return list.map((it) => ({ it, k: fold(it.de), kr: it.ru.toLowerCase() }))
 })
 const results = computed(() => {
   const q = query.value.trim()
   if (!q) return []
-  const ru = /[а-яё]/i.test(q),
-    key = ru ? q.toLowerCase() : fold(q)
-  const exact = ru ? undefined : G.e[glossIdx(q)]?.[0]
+  const key = fold(q)
+  const exact = G.e[glossIdx(q)]?.[0]
+  function rank(text: string, query: string) {
+    if (!query) return Infinity
+    const index = text.indexOf(query)
+    if (index < 0) return Infinity
+    const score = index === 0 ? (text === query ? 0 : 1) : /\p{L}/u.test(text[index - 1]) ? 3 : 2
+    return score + text.length / 1000
+  }
   const matches = items.value
     .flatMap(({ it, k, kr }) => {
-      const text = ru ? kr : k,
-        index = text.indexOf(key)
-      if (exact === it.de) return [{ it, score: -1 }]
-      if (index < 0) return []
-      const score = index === 0 ? (text === key ? 0 : 1) : ru && /[а-яё]/i.test(text[index - 1]) ? 3 : 2
-      return [{ it, score: score + text.length / 1000 }]
+      const score = exact === it.de ? -1 : Math.min(rank(k, key), rank(kr, q.toLowerCase()))
+      return Number.isFinite(score) ? [{ it, score }] : []
     })
     .sort((a, b) => a.score - b.score || Number(!!b.it.f) - Number(!!a.it.f))
   const seen = new Set()
@@ -55,13 +57,13 @@ const results = computed(() => {
 </script>
 <template>
   <div>
-    <h2>Словарь</h2>
+    <h2>Dictionary</h2>
     <div class="search">
       <input
         id="dq"
         type="search"
         v-model="query"
-        placeholder="Wort / слово…"
+        placeholder="German or English word…"
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
@@ -70,8 +72,7 @@ const results = computed(() => {
     <div id="dres">
       <div class="empty" v-if="!query.trim()">
         <p class="muted">
-          Напиши слово по-немецки или по-русски.<br />Можно без умлаутов: <b>ae</b>, <b>oe</b>,
-          <b>ue</b>.
+          Enter a German or English word.<br />For umlauts, you can type <b>ae</b>, <b>oe</b>, <b>ue</b>.
         </p>
       </div>
       <template v-else>
@@ -88,8 +89,13 @@ const results = computed(() => {
             <div class="ru">{{ it.ru }}</div>
           </div>
         </div>
-        <div v-else class="empty"><p class="muted">В словариках приложения этого нет.</p></div>
-        <Links :query="query.trim()"
+        <div v-else class="empty"><p class="muted">No matches in the dictionary.</p></div>
+        <Links
+          :query="query.trim()"
+          :english="
+            !!results[0]?.ru.toLowerCase().includes(query.trim().toLowerCase()) &&
+            glossIdx(query.trim()) < 0
+          "
       /></template>
     </div>
   </div>

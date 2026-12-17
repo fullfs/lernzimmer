@@ -1,4 +1,7 @@
 :root {
+  color-scheme: light;
+  --hover: #e8f1ff;
+  --hover-ink: #00469e;
   --bg: #f4f5f7;
   --card: #fff;
   --ink: #1d2126;
@@ -19,6 +22,28 @@
   --mid: #99601b;
   --f: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   --fs: 19px;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #16181d;
+  --card: #22252b;
+  --line: #353a43;
+  --ink: #d1d4d8;
+  --muted: #a4acb9;
+  --accent: #80baff;
+  --accent-ink: #101c2c;
+  --soft: #2a3340;
+  --accent2: #253e5b;
+  --hover: #303e51;
+  --hover-ink: #b6d8ff;
+  --hl: #345b87;
+  --hl2: #233951;
+  --der: var(--accent);
+  --die: #caaafa;
+  --das: #82d9b4;
+  --ok: #8ad9ad;
+  --bad: #ff9a9d;
+  --mid: #efc178;
 }
 * {
   box-sizing: border-box;
@@ -484,7 +509,7 @@ h3 {
   transition: 0.2s;
 }
 .heart.on {
-  color: white;
+  color: var(--accent-ink);
   background: var(--accent);
   filter: none;
   opacity: 1;
@@ -1025,7 +1050,7 @@ details[open] summary::after {
 .seg,
 .iconbtn,
 .btn.ghost {
-  background: white;
+  background: var(--card);
   border: 1px solid var(--line);
 }
 .card,
@@ -1097,8 +1122,8 @@ a:focus-visible {
   .tabs button:hover,
   button.card:hover,
   .reader .w:hover {
-    background: #e8f1ff;
-    color: #00469e;
+    background: var(--hover);
+    color: var(--hover-ink);
   }
 }
 .reader .system-panel {

@@ -1,24 +1,21 @@
 <script setup lang="ts">
-defineProps<{ query: string }>()
+const props = defineProps<{ query: string; english?: boolean }>()
 function onlineLinks(q: string) {
-  const cyr = /[а-яё]/i.test(q),
-    e = encodeURIComponent(q.replace(/^(der|die|das) /, ''))
-  const L = [
+  const e = encodeURIComponent(props.english ? q : q.replace(/^(der|die|das) /, ''))
+  const pair = props.english ? 'sl=en&tl=de' : 'sl=de&tl=en'
+  const links = [
+    [`https://translate.google.com/?${pair}&text=${encodeURIComponent(q)}`, 'Google'],
     [
-      cyr
-        ? `https://translate.google.com/?sl=ru&tl=de&text=${encodeURIComponent(q)}`
-        : `https://translate.google.com/?sl=de&tl=ru&text=${encodeURIComponent(q)}`,
-      'Google',
+      `https://en.pons.com/translate/${props.english ? 'english-german' : 'german-english'}/${e}`,
+      'PONS',
     ],
   ]
-  if (!cyr)
-    L.push(
-      [`https://de.pons.com/%C3%BCbersetzung/deutsch-russisch/${e}`, 'PONS'],
+  if (!props.english)
+    links.push(
       [`https://www.dwds.de/wb/${e}`, 'DWDS'],
       [`https://de.wiktionary.org/wiki/${e}`, 'Wiktionary'],
     )
-  else L.push([`https://de.pons.com/%C3%BCbersetzung/russisch-deutsch/${encodeURIComponent(q)}`, 'PONS'])
-  return L
+  return links
 }
 </script>
 <template>

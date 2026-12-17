@@ -1,885 +1,885 @@
 ##
 „Mach die Augen zu.“
-> — Закрой глаза.
-+ Mach … zu = закрой
+> “Close your eyes.”
++ Mach … zu = close
 
 „Warum?“
-> — Почему?
+> “Why?”
 
 „Weil ich dich sonst nicht überraschen kann, Idiot.“
-> — Потому что иначе я не смогу сделать тебе сюрприз, дурень.
+> “Because otherwise I can’t surprise you, idiot.”
 
 Ich sitze auf einer Bank vor der Universität.
-> Я сижу на скамейке перед университетом.
+> I’m sitting on a bench outside the university.
 Es ist Freitag, kurz nach sechs, und meine letzte Vorlesung ist gerade zu Ende.
-> Сегодня пятница, чуть больше шести, и у меня только что закончилась последняя лекция.
+> It’s Friday, just after six, and my last lecture has just ended.
 Meine Hände sind kalt, ich habe Hunger und eigentlich möchte ich nur nach Hause.
-> Руки замёрзли, я голоден и вообще-то хочу только одного — домой.
+> My hands are cold, I’m hungry, and all I really want is to go home.
 
 Aber vor mir steht Mira.
-> Но передо мной стоит Мира.
+> But Mira is standing in front of me.
 
 Also mache ich die Augen zu.
-> Так что я закрываю глаза.
+> So I close my eyes.
 
 Etwas Warmes berührt meine Nase.
-> Что-то тёплое касается моего носа.
+> Something warm touches my nose.
 
 „Du darfst wieder gucken.“
-> — Теперь можешь смотреть.
+> “You can look now.”
 
 Sie hält eine kleine Papiertüte in der Hand.
-> Она держит в руке небольшой бумажный пакет.
+> She’s holding a small paper bag.
 Darin ist ein Zimtschnecken-Gebäck mit Schokolade.
-> Внутри — булочка с корицей и шоколадом.
+> Inside is a chocolate cinnamon roll.
 
 „Alles Gute zum Geburtstag, Finn!“
-> — С днём рождения, Финн!
-+ Alles Gute zum Geburtstag = с днём рождения
+> “Happy birthday, Finn!”
++ Alles Gute zum Geburtstag = happy birthday
 
 „Mein Geburtstag ist erst morgen.“
-> — У меня день рождения только завтра.
+> “My birthday isn’t until tomorrow.”
 
 „Das weiß ich.
-> — Знаю.
-+ Das weiß ich = я знаю
+> “I know.
++ Das weiß ich = I know
 Aber morgen muss ich arbeiten.“
-> Но завтра мне надо работать.
+> But I have to work tomorrow.”
 
 Sie setzt sich neben mich und öffnet ihren Rucksack.
-> Она садится рядом со мной и открывает рюкзак.
+> She sits down next to me and opens her backpack.
 Darin finde ich zwei kleine Flaschen Bier und eine zweite Papiertüte.
-> В нём я нахожу две маленькие бутылки пива и ещё один бумажный пакет.
+> Inside I find two small bottles of beer and a second paper bag.
 
 „Eine richtige Party“, sage ich.
-> — Настоящая вечеринка, — говорю я.
+> “A proper party,” I say.
 
 „Natürlich.
-> — Конечно.
+> “Of course.
 Du wirst schließlich dreiundzwanzig.
-> Тебе ведь исполняется двадцать три.
+> You’re turning twenty-three, after all.
 In deinem Alter muss man jeden Geburtstag feiern.
-> В твоём возрасте нужно праздновать каждый день рождения.
+> At your age, you have to celebrate every birthday.
 Man weiß nie, wie viele noch kommen.“
-> Никогда не знаешь, сколько их ещё будет.
+> You never know how many more you’ll get.”
 
 Ich lache.
-> Я смеюсь.
+> I laugh.
 
 „Danke, Mira.“
-> — Спасибо, Мира.
+> “Thanks, Mira.”
 
 „Warte.
-> — Подожди.
+> “Wait.
 Das ist noch nicht alles.“
-> Это ещё не всё.
+> That’s not all.”
 
 Sie gibt mir einen kleinen Schlüsselanhänger.
-> Она даёт мне маленький брелок.
+> She gives me a little keychain.
 Er sieht aus wie ein schwarzer Astronaut mit einem viel zu großen Helm.
-> Он похож на чёрного космонавта в нелепо большом шлеме.
+> It looks like an astronaut in black with a helmet that’s way too big.
 
 Ich drehe ihn zwischen meinen Fingern.
-> Я верчу его в пальцах.
+> I turn it over between my fingers.
 
 „Du hast dich daran erinnert?“
-> — Ты это запомнила?
+> “You remembered?”
 
 „Klar.“
-> — Конечно.
+> “Of course.”
 
 Vor ungefähr drei Monaten haben wir zusammen einen Spaziergang gemacht.
-> Месяца три назад мы вместе ходили гулять.
+> About three months ago, we went for a walk together.
 Damals habe ich ihr erzählt, dass ich als Kind Astronaut werden wollte.
-> Тогда я рассказал ей, что в детстве хотел стать космонавтом.
+> That was when I told her I’d wanted to be an astronaut as a kid.
 Ich hatte sogar einen Raumanzug aus Pappe gebaut.
-> Я даже смастерил скафандр из картона.
+> I’d even built a spacesuit out of cardboard.
 
 Ich kann mich kaum noch an dieses Gespräch erinnern.
-> Я сам едва помню тот разговор.
+> I can barely remember that conversation.
 
 Aber sie kann es.
-> А она помнит.
+> But she can.
 
 „Damit du deine Träume nicht komplett vergisst“, sagt sie.
-> — Чтобы ты совсем не забыл о своих мечтах, — говорит она.
+> “So you don’t forget your dreams completely,” she says.
 
 Ich möchte etwas antworten.
-> Мне хочется что-нибудь ответить.
+> I want to say something in return.
 Etwas Schönes.
-> Что-нибудь красивое.
+> Something nice.
 Etwas, das ihr zeigt, wie viel mir dieser kleine, dumme Astronaut bedeutet.
-> Что-нибудь, что покажет ей, как много для меня значит этот маленький дурацкий космонавт.
+> Something that shows her how much this silly little astronaut means to me.
 
 „Cool“, sage ich.
-> — Круто, — говорю я.
+> “Cool,” I say.
 
 Mein Gott.
-> Боже мой.
+> My God.
 Ich bin wirklich ein Idiot.
-> Я и правда идиот.
+> I really am an idiot.
 
 Mira legt ihren Kopf auf meine Schulter.
-> Мира кладёт голову мне на плечо.
+> Mira rests her head on my shoulder.
 
 „Du hattest keine einfache Woche, oder?“
-> — У тебя была непростая неделя, да?
+> “You’ve had a rough week, haven’t you?”
 
 „Geht schon.“
-> — Да ничего.
-+ Geht schon = ничего, справляюсь
+> “I’m managing.”
++ Geht schon = I’m managing
 
 „Finn.“
-> — Финн.
+> “Finn.”
 
 Ich atme tief ein.
-> Я глубоко вдыхаю.
-+ atme … ein = вдыхаю
+> I take a deep breath.
++ atme … ein = breathe in
 
 „Meine Mutter ist wieder im Krankenhaus.“
-> — Мама опять в больнице.
+> “My mom’s back in the hospital.”
 
 „Seit wann?“
-> — С каких пор?
+> “Since when?”
 
 „Seit Dienstag.“
-> — Со вторника.
+> “Since Tuesday.”
 
 „Warum hast du mir nichts gesagt?“
-> — Почему ты мне ничего не сказал?
+> “Why didn’t you tell me?”
 
 Ich zucke mit den Schultern.
-> Я пожимаю плечами.
-+ zucke mit den Schultern = пожимаю плечами
+> I shrug.
++ zucke mit den Schultern = shrug
 
 „Du hast genug eigene Probleme.“
-> — У тебя и своих проблем хватает.
+> “You’ve got enough problems of your own.”
 
 Sie nimmt meine Hand.
-> Она берёт меня за руку.
+> She takes my hand.
 
 „Du musst nicht immer alleine mit allem klarkommen.“
-> — Тебе не обязательно всегда со всем справляться в одиночку.
-+ alleine mit allem klarkommen = со всем справляться в одиночку
+> “You don’t always have to deal with everything on your own.”
++ alleine mit allem klarkommen = deal with everything on your own
 
 Wir sitzen eine Weile einfach da.
-> Какое-то время мы просто сидим.
+> We just sit there for a while.
 
 Bei anderen Menschen habe ich oft das Gefühl, dass ich etwas sagen muss.
-> С другими людьми мне часто кажется, что я должен что-нибудь сказать.
+> With other people, I often feel like I have to say something.
 Dass ich interessant oder lustig sein muss.
-> Что я должен быть интересным или весёлым.
+> Like I have to be interesting or funny.
 
 Bei Mira ist es anders.
-> С Мирой всё иначе.
+> With Mira, it’s different.
 
 Neben ihr darf ich einfach müde sein.
-> Рядом с ней я могу просто быть уставшим.
+> With her, I can just be tired.
 
 Und manchmal ist genau das alles, was ich brauche.
-> И иногда это именно то, что мне нужно.
+> And sometimes that’s exactly what I need.
 
 „Gehen wir noch etwas essen?“, fragt sie schließlich.
-> — Сходим куда-нибудь поесть? — спрашивает она наконец.
+> “Shall we go get something to eat?” she finally asks.
 
 „Gerne.“
-> — С удовольствием.
+> “I’d love to.”
 
 „Du bezahlst.“
-> — Ты платишь.
+> “You’re paying.”
 
 „Aber ich habe Geburtstag!“
-> — Но у меня же день рождения!
+> “But it’s my birthday!”
 
 „Erst morgen.“
-> — Только завтра.
+> “Not until tomorrow.”
 
 Verdammt.
-> Чёрт.
+> Damn.
 
 ## ⁂
 Wir nehmen die U-Bahn in Richtung Innenstadt.
-> Мы садимся в метро и едем в сторону центра.
+> We take the subway downtown.
 
 Auf einem großen Bildschirm läuft eine Nachrichtensendung.
-> На большом экране идут новости.
+> The news is playing on a big screen.
 
 Ungewöhnlicher Vorfall in Hamburg.
-> Необычное происшествие в Гамбурге.
+> Unusual incident in Hamburg.
 Drei Spieler nach einem Kampf in einem Wohngebiet festgenommen.
-> После боя в жилом районе задержаны трое игроков.
+> Three players arrested after a fight in a residential area.
 Die Gilde Aegis untersucht den Fall.
-> Гильдия «Эгида» расследует это дело.
+> The Aegis guild is investigating the incident.
 
 Auf dem Video sehe ich ein Auto, das mitten auf der Straße liegt.
-> На видео я вижу машину, которая лежит посреди улицы.
+> In the video, I see a car lying in the middle of the road.
 Auf dem Dach.
-> На крыше.
+> On its roof.
 Daneben steht ein Mann in einem langen grauen Mantel.
-> Рядом стоит мужчина в длинном сером плаще.
+> A man in a long gray coat is standing next to it.
 Über seiner rechten Hand brennt blaues Feuer.
-> Над его правой рукой горит синее пламя.
+> Blue fire burns above his right hand.
 
 „Die sind doch alle verrückt“, sage ich.
-> — Да они все ненормальные, — говорю я.
+> “They’re all crazy,” I say.
 
 Mira schaut auf den Bildschirm.
-> Мира смотрит на экран.
+> Mira looks at the screen.
 
 „Nicht alle.“
-> — Не все.
+> “Not all of them.”
 
 „Normale Menschen werfen keine Autos durch die Gegend.“
-> — Нормальные люди не швыряются машинами.
+> “Normal people don’t throw cars around.”
 
 „Normale Menschen machen auch ziemlich schreckliche Dinge.
-> — Нормальные люди тоже творят довольно жуткие вещи.
+> “Normal people do some pretty terrible things too.
 Dafür brauchen sie keine besonderen Fähigkeiten.“
-> Для этого им не нужны особые способности.
+> They don’t need special abilities for that.”
 
 „Würdest du gerne eine Spielerin werden?“
-> — А ты хотела бы стать игроком?
+> “Would you like to become a player?”
 
 Sie denkt kurz nach.
-> Она на секунду задумывается.
+> She thinks for a moment.
 
 „Kommt darauf an.“
-> — Смотря по обстоятельствам.
-+ Kommt darauf an = смотря по обстоятельствам
+> “It depends.”
++ Kommt darauf an = it depends
 
 „Worauf?“
-> — По каким?
+> “On what?”
 
 „Was ich mit meinen Fähigkeiten machen könnte.“
-> — Смотря что я могла бы делать со своими способностями.
+> “On what I could do with my abilities.”
 
 „Du könntest sterben.“
-> — Ты могла бы погибнуть.
+> “You could die.”
 
 „Das kann ich auch ohne Fähigkeiten.“
-> — Я и без способностей могу погибнуть.
+> “I could do that without any abilities.”
 
 „Sehr optimistisch.“
-> — Очень оптимистично.
+> “Very optimistic.”
 
 Sie lächelt.
-> Она улыбается.
+> She smiles.
 
 „Aber keine Sorge.
-> — Но не волнуйся.
+> “But don’t worry.
 Ich habe nicht vor, morgen in einen Dungeon zu gehen.“
-> Завтра я в подземелье не собираюсь.
-+ habe … vor = собираюсь, намереваюсь
+> I’m not planning to go into a dungeon tomorrow.”
++ habe … vor = plan to
 
 Ich hoffe, dass sie recht hat.
-> Надеюсь, она права.
+> I hope she’s right.
 
 Ich kenne keinen einzigen Spieler persönlich.
-> Я лично не знаю ни одного игрока.
+> I don’t know a single player personally.
 Natürlich weiß ich, dass es sie gibt.
-> Конечно, я знаю, что они существуют.
+> Of course I know they exist.
 Jeder weiß das.
-> Все это знают.
+> Everyone knows that.
 Manche sind reich und berühmt, andere sind gefährliche Verbrecher.
-> Одни богаты и знамениты, другие — опасные преступники.
+> Some are rich and famous, others are dangerous criminals.
 
 Aber niemand in meinem Freundeskreis weiß wirklich, wie ihre Welt funktioniert.
-> Но никто из моих друзей толком не знает, как устроен их мир.
+> But nobody in my circle of friends really knows how their world works.
 
 Und ehrlich gesagt interessiert es mich auch nicht besonders.
-> И, честно говоря, меня это тоже не особенно интересует.
-+ ehrlich gesagt = честно говоря
+> And honestly, I’m not particularly interested either.
++ ehrlich gesagt = honestly
 
 Ich möchte mein Studium beenden, einen guten Job finden und irgendwann genug Geld verdienen, damit meine Mutter nicht mehr arbeiten muss.
-> Я хочу закончить учёбу, найти хорошую работу и когда-нибудь зарабатывать столько, чтобы маме больше не пришлось работать.
+> I want to finish my degree, find a good job and eventually earn enough money so my mom doesn’t have to work anymore.
 
 Und Mira.
-> И Миру.
+> And Mira.
 
 Ich möchte Mira.
-> Я хочу быть с Мирой.
+> I want Mira.
 
 Vielleicht sage ich es ihr morgen.
-> Может, завтра я ей об этом скажу.
+> Maybe I’ll tell her tomorrow.
 
 Oder nächste Woche.
-> Или на следующей неделе.
+> Or next week.
 
 Oder in fünfzig Jahren, wenn wir beide im Altersheim sitzen.
-> Или лет через пятьдесят, когда мы оба будем сидеть в доме престарелых.
+> Or in fifty years, when we’re both sitting in a retirement home.
 
 ## ⁂
 Nach dem Abendessen gehen wir zu Fuß zur nächsten Station.
-> После ужина мы идём пешком до ближайшей станции.
+> After dinner, we walk to the nearest station.
 Es regnet leicht.
-> Моросит дождь.
+> It’s raining lightly.
 
 Mira erzählt mir von einer Kollegin, die seit zwei Wochen versucht, ihren Chef zu überreden, mehr Personal einzustellen.
-> Мира рассказывает мне о коллеге, которая уже две недели пытается уговорить начальника нанять побольше сотрудников.
+> Mira tells me about a colleague who’s been trying to convince her boss to hire more staff for two weeks.
 
 Plötzlich bleibt sie stehen.
-> Вдруг она останавливается.
+> Suddenly she stops.
 
 „Hast du das gehört?“
-> — Ты это слышал?
+> “Did you hear that?”
 
 „Was?“
-> — Что?
+> “What?”
 
 Ein leiser Schrei kommt aus einer schmalen Straße zwischen zwei Gebäuden.
-> Из узкого переулка между двумя зданиями доносится тихий крик.
+> A faint scream comes from a narrow street between two buildings.
 
 Danach höre ich eine Männerstimme.
-> Потом я слышу мужской голос.
+> Then I hear a man’s voice.
 
 „Halt sie fest!“
-> — Держи её!
-+ Halt … fest = держи крепче
+> “Hold her!”
++ Halt … fest = hold tight
 
 Mira dreht sich sofort um.
-> Мира тут же оборачивается.
+> Mira turns around immediately.
 
 „Da braucht jemand Hilfe.“
-> — Там кому-то нужна помощь.
+> “Someone needs help.”
 
 „Warte.
-> — Подожди.
+> “Wait.
 Wir sollten die Polizei rufen.“
-> Надо вызвать полицию.
+> We should call the police.”
 
 Sie holt bereits ihr Handy heraus.
-> Она уже достаёт телефон.
+> She’s already taking out her phone.
 
 Ein Mädchen, vielleicht sechzehn Jahre alt, kommt aus der dunklen Straße gerannt.
-> Из тёмного переулка выбегает девушка лет шестнадцати.
+> A girl, maybe sixteen years old, comes running out of the dark street.
 Ihre Jacke ist zerrissen.
-> Куртка на ней порвана.
+> Her jacket is torn.
 Auf ihrem Gesicht ist Blut.
-> На лице кровь.
+> There’s blood on her face.
 
 Hinter ihr laufen zwei Männer.
-> За ней бегут двое мужчин.
+> Two men are running after her.
 
 Einer von ihnen bewegt sich ungewöhnlich schnell.
-> Один из них движется необычайно быстро.
+> One of them is moving unusually fast.
 
 Viel zu schnell.
-> Слишком быстро.
+> Way too fast.
 
 „Mira!“
-> — Мира!
+> “Mira!”
 
 Aber sie steht schon zwischen dem Mädchen und den Männern.
-> Но она уже стоит между девушкой и мужчинами.
+> But she’s already standing between the girl and the men.
 
 „Lauf zur Hauptstraße!“, ruft sie dem Mädchen zu.
-> — Беги на главную улицу! — кричит она девушке.
+> “Run to the main road!” she calls to the girl.
 
 Das Mädchen rennt an mir vorbei.
-> Девушка пробегает мимо меня.
+> The girl runs past me.
 
 Der erste Mann bleibt stehen.
-> Первый мужчина останавливается.
+> The first man stops.
 Er trägt eine schwarze Sportjacke und hat kurze blonde Haare.
-> На нём чёрная спортивная куртка, у него короткие светлые волосы.
+> He’s wearing a black sports jacket and has short blond hair.
 
 „Oh“, sagt er.
-> — О, — говорит он.
+> “Oh,” he says.
 „Noch eine.“
-> — Ещё одна.
+> “Another one.”
 
 Mira hält ihr Handy hoch.
-> Мира поднимает телефон.
+> Mira holds up her phone.
 
 „Die Polizei ist unterwegs.“
-> — Полиция уже едет.
+> “The police are on their way.”
 
 Der Mann lacht.
-> Мужчина смеётся.
+> The man laughs.
 
 „Wie süß.“
-> — Как мило.
+> “How cute.”
 
 Ich stelle mich neben Mira.
-> Я встаю рядом с Мирой.
+> I step up beside Mira.
 
 „Komm.
-> — Пойдём.
+> “Come on.
 Wir gehen.“
-> Мы уходим.
+> Let’s go.”
 
 Der zweite Mann hebt seine Hand.
-> Второй мужчина поднимает руку.
+> The second man raises his hand.
 
 Etwas Unsichtbares trifft mich in die Brust.
-> Что-то невидимое бьёт меня в грудь.
+> Something invisible hits me in the chest.
 
 Für einen Moment sehe ich nur den Himmel.
-> На мгновение я вижу только небо.
+> For a moment, all I see is the sky.
 Dann lande ich auf dem Boden.
-> Потом падаю на землю.
+> Then I hit the ground.
 
 Ich bekomme keine Luft.
-> Не могу вдохнуть.
-+ bekomme keine Luft = не могу вдохнуть
+> I can’t breathe.
++ bekomme keine Luft = can’t breathe
 
 „Finn!“
-> — Финн!
+> “Finn!”
 
 Mira kniet neben mir.
-> Мира стоит на коленях рядом со мной.
+> Mira kneels beside me.
 
 „Kannst du mich hören?“
-> — Ты меня слышишь?
+> “Can you hear me?”
 
 Ich versuche zu antworten, aber es kommt kein Ton.
-> Я пытаюсь ответить, но не могу издать ни звука.
+> I try to answer, but no sound comes out.
 
 Der blonde Mann greift nach ihrem Arm.
-> Блондин тянется к её руке.
+> The blond man grabs her arm.
 
 „Lass ihn in Ruhe!“, schreit sie.
-> — Оставь его в покое! — кричит она.
-+ Lass ihn in Ruhe = оставь его в покое
+> “Leave him alone!” she screams.
++ Lass ihn in Ruhe = leave him alone
 
 Sie schlägt ihm mit dem Handy ins Gesicht.
-> Она бьёт его телефоном по лицу.
+> She hits him in the face with her phone.
 
 Er schaut überrascht auf seine blutige Lippe.
-> Он удивлённо смотрит на свою окровавленную губу.
+> He looks down at his bloody lip in surprise.
 
 Dann lächelt er.
-> Потом улыбается.
+> Then he smiles.
 
 „Das war ein Fehler.“
-> — Это было ошибкой.
+> “That was a mistake.”
 
 Er hebt die Hand.
-> Он поднимает руку.
+> He raises his hand.
 
 Zwischen seinen Fingern erscheint ein rotes Licht.
-> Между его пальцами появляется красный огонёк.
+> A red light appears between his fingers.
 Es wird größer und heller.
-> Он становится больше и ярче.
+> It grows bigger and brighter.
 
 Mira versucht, mich hochzuziehen.
-> Мира пытается поднять меня.
+> Mira tries to pull me up.
 
 „Steh auf, Finn!
-> — Вставай, Финн!
-+ Steh auf = вставай
+> “Get up, Finn!
++ Steh auf = get up
 Bitte!“
-> Пожалуйста!
+> Please!”
 
 Ich sehe das Licht.
-> Я вижу свет.
+> I see the light.
 
 Ich sehe ihr Gesicht.
-> Я вижу её лицо.
+> I see her face.
 
 Und ich verstehe, dass dieser Mann sie töten wird.
-> И понимаю, что этот человек сейчас её убьёт.
+> And I realize that this man is going to kill her.
 
 Nicht in einem Film.
-> Не в кино.
+> Not in a movie.
 Nicht in einem Computerspiel.
-> Не в компьютерной игре.
+> Not in a computer game.
 
 Hier.
-> Здесь.
+> Here.
 
 Vor meinen Augen.
-> У меня на глазах.
+> Right in front of me.
 
 Morgen wird sie mich nicht anrufen.
-> Завтра она мне не позвонит.
+> Tomorrow she won’t call me.
 Wir werden nie wieder zusammen essen.
-> Мы больше никогда не поедим вместе.
+> We’ll never eat together again.
 Sie wird keine schlechten Witze mehr machen.
-> Она больше не будет отпускать дурацкие шутки.
+> She won’t make any more bad jokes.
 Ich werde ihr nie sagen können, was ich seit zwei Jahren sagen möchte.
-> Я никогда не смогу сказать ей то, что хочу сказать уже два года.
+> I’ll never get to tell her what I’ve wanted to say for two years.
 
 Ich greife nach ihrer Hand.
-> Я тянусь к её руке.
+> I reach for her hand.
 
 Ich will nicht, dass sie stirbt.
-> Я не хочу, чтобы она умерла.
+> I don’t want her to die.
 
 Bitte.
-> Пожалуйста.
+> Please.
 
 Ich würde alles dafür tun.
-> Я бы сделал для этого всё.
+> I’d do anything for that.
 
 Alles.
-> Всё.
+> Anything.
 
 In diesem Moment verschwindet jedes Geräusch.
-> В этот миг исчезают все звуки.
+> At that moment, every sound vanishes.
 
 Der Regen hört auf.
-> Дождь прекращается.
-+ hört auf = прекращается
+> The rain stops.
++ hört auf = stops
 
 Nein.
-> Нет.
+> No.
 
 Er hört nicht auf.
-> Он не прекращается.
+> It doesn’t stop.
 
 Die kleinen Wassertropfen bleiben einfach in der Luft.
-> Мелкие капли воды просто застывают в воздухе.
+> The tiny drops of water just hang in the air.
 
 Miras Haare bewegen sich nicht mehr.
-> Волосы Миры больше не шевелятся.
+> Mira’s hair stops moving.
 Ihr Mund ist noch offen.
-> Рот всё ещё открыт.
+> Her mouth is still open.
 Ihre Finger halten meine Hand.
-> Её пальцы сжимают мою руку.
+> Her fingers hold my hand.
 
 Auch die beiden Männer bewegen sich nicht.
-> Оба мужчины тоже не двигаются.
+> Neither of the men is moving either.
 
 Was zur Hölle?
-> Какого чёрта?
-+ Was zur Hölle = какого чёрта
+> What the hell?
++ Was zur Hölle = what the hell
 
 Vor meinen Augen erscheint ein durchsichtiges Fenster mit weißer Schrift.
-> Перед моими глазами появляется прозрачное окно с белыми буквами.
+> A transparent window with white text appears before my eyes.
 
 [system title] SYSTEM
-> СИСТЕМА
+> SYSTEM
 [system headline] Aktivierung möglich
-> Активация возможна
+> Activation available
 [system] Die notwendigen Bedingungen sind erfüllt.
-> Необходимые условия выполнены.
+> The required conditions have been met.
 [system emphasis] Möchtest du ein Spieler werden?
-> Хочешь стать игроком?
+> Would you like to become a player?
 [system choice] JA                  NEIN
-> ДА                  НЕТ
+> YES     NO
 [system caution] Achtung: Diese Entscheidung ist endgültig.
-> Внимание! Это решение окончательное.
+> Warning: This decision is final.
 
 Ich starre auf die Wörter.
-> Я не отрываясь смотрю на слова.
+> I stare at the words.
 
 Ein Spieler?
-> Игроком?
+> A player?
 
 Jetzt?
-> Сейчас?
+> Now?
 
 Ich versuche, das Fenster mit meiner Hand zu berühren.
-> Я пытаюсь коснуться окна рукой.
+> I try to touch the window with my hand.
 
 Meine Finger gehen einfach hindurch.
-> Мои пальцы просто проходят насквозь.
+> My fingers go straight through it.
 
 „Ja“, sage ich.
-> — Да, — говорю я.
+> “Yes,” I say.
 
 Das Fenster verändert sich.
-> Окно меняется.
+> The window changes.
 
 [system title] SYSTEM
-> СИСТЕМА
+> SYSTEM
 [system progress] Spieler wird registriert …
-> Идёт регистрация игрока…
+> Registering player…
 [system success] Registrierung erfolgreich.
-> Регистрация прошла успешно.
+> Registration successful.
 [system stat] Name: Finn Keller
-> Имя: Финн Келлер
+> Name: Finn Keller
 [system stat] Level: 1
-> Уровень: 1
+> Level: 1
 [system low] Lebenspunkte: 38 / 100
-> Очки здоровья: 38 / 100
+> Health points: 38 / 100
 [system stat] Mana: 20 / 20
-> Мана: 20 / 20
+> Mana: 20 / 20
 [system footer] Individuelle Fähigkeiten werden ermittelt …
-> Определяются индивидуальные способности…
+> Determining individual abilities…
 
 „Mach schneller!“
-> — Давай быстрее!
+> “Hurry up!”
 
 Zwei neue Fenster erscheinen.
-> Появляются два новых окна.
+> Two new windows appear.
 
 [system title] INDIVIDUELLE FÄHIGKEIT 01
-> ИНДИВИДУАЛЬНАЯ СПОСОБНОСТЬ 01
+> INDIVIDUAL ABILITY 01
 [system headline] Impuls
-> Импульс
+> Impulse
 [system] Erzeugt für einen kurzen Moment eine starke Kraft in eine gewählte Richtung.
-> На короткое время создаёт мощную силу в выбранном направлении.
+> Generates a powerful burst of force in a chosen direction.
 [system detail] Kosten: 10 Mana
-> Стоимость: 10 единиц маны
+> Cost: 10 mana
 [system title] INDIVIDUELLE FÄHIGKEIT 02
-> ИНДИВИДУАЛЬНАЯ СПОСОБНОСТЬ 02
+> INDIVIDUAL ABILITY 02
 [system headline] Nachhall
-> Эхо
+> Echo
 [system] Speichert einen Teil der Energie einer eigenen abgeschlossenen Aktion.
-> Сохраняет часть энергии собственного завершённого действия.
+> Stores some of the energy from an action you’ve completed.
 [system detail] Passive Fähigkeit
-> Пассивная способность
+> Passive ability
 
 Ich habe keine Ahnung, was das alles bedeutet.
-> Понятия не имею, что всё это значит.
-+ keine Ahnung = понятия не имею
+> I have no idea what any of this means.
++ keine Ahnung = no idea
 
 Aber Kraft klingt gut.
-> Но сила — звучит неплохо.
+> But force sounds good.
 
 Kraft brauche ich jetzt.
-> Сила мне сейчас и нужна.
+> Force is what I need right now.
 
 Das letzte Fenster verschwindet.
-> Последнее окно исчезает.
+> The last window disappears.
 
 Der Regen fällt wieder.
-> Дождь снова идёт.
+> The rain starts falling again.
 
 Der blonde Mann bewegt seine Hand.
-> Блондин шевелит рукой.
+> The blond man moves his hand.
 
 Ich habe vielleicht eine halbe Sekunde.
-> У меня есть от силы полсекунды.
+> I have maybe half a second.
 
 „IMPULS!“
-> — ИМПУЛЬС!
+> “IMPULSE!”
 
 Ich strecke meine Hand in seine Richtung.
-> Я вытягиваю руку в его сторону.
+> I stretch out my hand toward him.
 
 Ein lauter Knall.
-> Громкий хлопок.
+> A loud bang.
 
 Der Mann fliegt rückwärts und trifft die Wand eines Gebäudes.
-> Мужчину отбрасывает назад, и он ударяется о стену здания.
+> The man flies backward and hits the wall of a building.
 
 Gleichzeitig spüre ich einen schrecklichen Schmerz in meiner Schulter.
-> В тот же миг я чувствую ужасную боль в плече.
+> At the same time, I feel a terrible pain in my shoulder.
 
 „AAAAH!“
-> — А-А-А-А!
+> “AAAAH!”
 
 Mira fällt neben mir auf die Knie.
-> Мира падает на колени рядом со мной.
+> Mira drops to her knees beside me.
 
 „Was … was hast du gerade gemacht?“
-> — Что… что ты сейчас сделал?
+> “What… what did you just do?”
 
 „Keine Ahnung!“
-> — Понятия не имею!
+> “No idea!”
 
 Der zweite Mann sieht mich an.
-> Второй мужчина смотрит на меня.
+> The second man looks at me.
 
 Sein Gesicht verändert sich.
-> Выражение его лица меняется.
+> His expression changes.
 
 „Du bist ein Spieler?“
-> — Ты игрок?
+> “You’re a player?”
 
 Vor meinen Augen erscheint eine rote Nachricht.
-> Перед моими глазами появляется красное сообщение.
+> A red message appears before my eyes.
 
 [system alert] WARNUNG
-> ПРЕДУПРЕЖДЕНИЕ
+> WARNING
 [system headline] Feindlicher Spieler erkannt
-> Обнаружен враждебный игрок
+> Hostile player detected
 [system detail] Level: 14
-> Уровень: 14
+> Level: 14
 
 Vierzehn.
-> Четырнадцать.
+> Fourteen.
 
 Und ich bin Level eins.
-> А у меня первый уровень.
+> And I’m level one.
 
 Super.
-> Супер.
+> Great.
 
 Der blonde Mann steht langsam wieder auf.
-> Блондин медленно поднимается.
+> The blond man slowly gets back up.
 Sein linker Arm hängt in einem seltsamen Winkel.
-> Его левая рука висит под странным углом.
+> His left arm hangs at a strange angle.
 
 „Den bringe ich um.“
-> — Я его убью.
-+ bringe … um = убью
+> “I’m going to kill him.”
++ bringe … um = will kill
 
 „Mira, lauf!“
-> — Мира, беги!
+> “Mira, run!”
 
 „Nicht ohne dich!“
-> — Только с тобой!
+> “Not without you!”
 
 Der zweite Mann zieht ein Messer aus seiner Jacke.
-> Второй мужчина достаёт из куртки нож.
+> The second man pulls a knife from his jacket.
 
 Ich versuche aufzustehen.
-> Я пытаюсь встать.
+> I try to get up.
 
 Meine Beine zittern.
-> Ноги дрожат.
+> My legs are shaking.
 Meine Schulter brennt.
-> Плечо горит.
+> My shoulder burns.
 Ich kann meinen rechten Arm kaum noch bewegen.
-> Правой рукой я едва могу пошевелить.
+> I can barely move my right arm.
 
 Der Mann kommt näher.
-> Мужчина подходит ближе.
+> The man comes closer.
 
 Ich habe noch zehn Mana.
-> У меня осталось десять единиц маны.
+> I have ten mana left.
 
 Eine einzige Möglichkeit.
-> Один-единственный шанс.
+> Just one chance.
 
 Hinter den Männern sehe ich nichts, was uns helfen kann.
-> За спинами мужчин я не вижу ничего, что могло бы нам помочь.
+> Behind the men, I see nothing that could help us.
 Aber rechts von uns steht ein alter Glascontainer.
-> Но справа от нас стоит старый контейнер для стекла.
+> But to our right stands an old glass recycling bin.
 
 Ich packe Mira mit meiner linken Hand.
-> Я хватаю Миру левой рукой.
+> I grab Mira with my left hand.
 
 „Halt dich fest.“
-> — Держись крепче.
-+ Halt dich fest = держись крепче
+> “Hold on tight.”
++ Halt dich fest = hold on tight
 
 „Was?“
-> — Что?
+> “What?”
 
 „IMPULS!“
-> — ИМПУЛЬС!
+> “IMPULSE!”
 
 Diesmal richte ich die Kraft gegen den Boden, schräg nach hinten.
-> На этот раз я направляю силу в землю, по диагонали назад.
+> This time I aim the force at the ground, angling it backward.
 
 Mein Körper wird plötzlich nach oben und zur Seite gezogen.
-> Меня резко дёргает вверх и в сторону.
+> My body is suddenly pulled upward and to the side.
 Mira schreit.
-> Мира кричит.
+> Mira screams.
 Wir fliegen über den niedrigen Glascontainer und landen auf der anderen Seite.
-> Мы перелетаем через невысокий контейнер для стекла и приземляемся по другую сторону.
+> We fly over the low glass recycling bin and land on the other side.
 
 Mein Kopf trifft den Asphalt.
-> Я ударяюсь головой об асфальт.
+> My head hits the asphalt.
 
 [system detail] Lebenspunkte: 9 / 100
-> Очки здоровья: 9 / 100
+> Health points: 9 / 100
 
 Ich sehe für einen Moment nichts.
-> На мгновение я перестаю видеть.
+> For a moment I can’t see anything.
 
 Dann spüre ich Miras Hände auf meinem Gesicht.
-> Затем чувствую на лице руки Миры.
+> Then I feel Mira’s hands on my face.
 
 „Finn!
-> — Финн!
+> “Finn!
 Finn, bleib wach!“
-> Финн, не отключайся!
+> Finn, stay awake!”
 
 Von der Hauptstraße kommen Stimmen.
-> С главной улицы доносятся голоса.
+> Voices come from the main road.
 
 Blaue Lichter.
-> Синие огни.
+> Blue lights.
 
 Sirenen.
-> Сирены.
+> Sirens.
 
 Einer der Männer flucht.
-> Один из мужчин ругается.
+> One of the men swears.
 
 „Scheiße.
-> — Дерьмо.
+> “Shit.
 Aegis.“
-> «Эгида».
+> Aegis.”
 
 Ich höre schnelle Schritte.
-> Я слышу быстрые шаги.
+> I hear quick footsteps.
 Danach einen weiteren Knall.
-> Потом ещё один хлопок.
+> Then another bang.
 
 Mira zieht meinen Kopf auf ihren Schoß.
-> Мира кладёт мою голову себе на колени.
+> Mira pulls my head onto her lap.
 Ihre Hände sind nass und warm.
-> Её руки мокрые и тёплые.
+> Her hands are wet and warm.
 
 „Du bist so ein verdammter Idiot“, sagt sie.
-> — Ну и идиот же ты, чёрт возьми, — говорит она.
+> “You’re such a damn idiot,” she says.
 
 Sie weint.
-> Она плачет.
+> She’s crying.
 
 „Warum hast du das gemacht?“
-> — Зачем ты это сделал?
+> “Why did you do that?”
 
 Ich möchte lachen, aber es tut zu sehr weh.
-> Я хочу рассмеяться, но мне слишком больно.
-+ tut … weh = болит
+> I want to laugh, but it hurts too much.
++ tut … weh = hurts
 
 „Weil …“
-> — Потому что…
+> “Because…”
 
 Jetzt wäre ein guter Moment.
-> Сейчас был бы подходящий момент.
+> Now would be a good time.
 
 Vielleicht sogar der letzte.
-> Возможно, даже последний.
+> Maybe even my last chance.
 
 „Weil ich …“
-> — Потому что я…
+> “Because I…”
 
 Über ihrer Schulter erscheint ein neues Fenster.
-> Над её плечом появляется новое окно.
+> A new window appears over her shoulder.
 
 [system title] SYSTEMMITTEILUNG
-> СИСТЕМНОЕ СООБЩЕНИЕ
+> SYSTEM NOTIFICATION
 [system success] Erste feindliche Begegnung überlebt.
-> Вы пережили первую встречу с противником.
+> You survived your first hostile encounter.
 [system] Dein Spielerprofil wurde aktiviert.
-> Ваш профиль игрока активирован.
+> Your player profile has been activated.
 [system] Du bist nun für andere Spieler identifizierbar.
-> Теперь другие игроки могут вас опознать.
+> Other players can now identify you.
 [system caution] Der Schutz für neue Spieler endet in 72 Stunden.
-> Защита новых игроков закончится через 72 часа.
+> New player protection expires in 72 hours.
 
 Schutz?
-> Защита?
+> Protection?
 
 Was für ein Schutz?
-> Какая ещё защита?
+> What kind of protection?
 
 Eben wollten mich zwei Männer umbringen.
-> Только что двое мужчин пытались меня убить.
+> Two men just tried to kill me.
 
 Was passiert dann erst in drei Tagen?
-> Что же тогда случится через три дня?
+> What’s going to happen in three days, then?
 
 „Finn?“
-> — Финн?
+> “Finn?”
 
 Ich schaue Mira an.
-> Я смотрю на Миру.
+> I look at Mira.
 
 Sie lebt.
-> Она жива.
+> She’s alive.
 
 Das ist im Moment das Einzige, was wichtig ist.
-> Сейчас это единственное, что имеет значение.
+> That’s the only thing that matters right now.
 
 Ich drücke leicht ihre Hand.
-> Я слегка сжимаю её руку.
+> I gently squeeze her hand.
 
 „Nur noch fünf Minuten“, flüstere ich.
-> — Ещё всего пять минут, — шепчу я.
+> “Just five more minutes,” I whisper.
 
 Dann wird alles schwarz.
-> Затем всё погружается во тьму.
+> Then everything goes black.
 
 ## ⁂
 Ende des ersten Kapitels.
-> Конец первой главы.
+> End of the first chapter.

@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import { book, type Sentence } from './content'
+import { book, books, G, type Sentence } from './content'
 import { load, persist } from './storage'
 import vocab from './data/vocab.json'
+export type Theme = 'system' | 'light' | 'dark'
 export type Tab = 'texts' | 'words' | 'drills' | 'dict'
 export type Position = number | { index: number; offset: number; start: boolean }
 export interface Word {
@@ -29,7 +30,7 @@ export interface Translation extends Word {
   target?: HTMLElement
 }
 const defaults = {
-  set: { fs: 19 },
+  set: { fs: 19, theme: 'system' as Theme },
   read: {
     last: null as { id: string } | null,
     pos: {} as Record<string, Position>,
@@ -53,7 +54,7 @@ export const base: Card[] = vocab.cards.map((c) => ({
   pl: String(c[7]),
   ps: +c[8],
 }))
-export const lessons: Record<number, string> = { ...vocab.lessons, 60: 'Мои слова' }
+export const lessons: Record<number, string> = { ...vocab.lessons, 60: 'My words' }
 export const guessPos = (de: string) =>
   /^(der|die|das) /.test(de)
     ? 'n'
@@ -62,12 +63,32 @@ export const guessPos = (de: string) =>
       : /^[a-zäöü].*(en|ern|eln)$/.test(de)
         ? 'v'
         : 'x'
+// Keep the legacy ru field so existing progress and backups remain compatible.
+export function updateTranslations(words: Record<string, Word>) {
+  for (const word of Object.values(words)) {
+    if (!/\p{Script=Cyrillic}/u.test(word.ru) || !word.src) continue
+    const chapter = books.find((t) => t.series + ' ' + t.num === word.src)
+    const pairs = chapter
+      ? chapter.words?.flatMap((group) => group.items)
+      : word.src === 'Irregular verbs' || word.src === 'неправильные глаголы'
+        ? vocab.verbs.map((v) => [v[0], v[4]])
+        : []
+    const translation =
+      pairs?.find(([de]) => de === word.de)?.[1] ??
+      (chapter || word.src === 'From texts' || word.src === 'из текстов'
+        ? G.e.find(([de]) => de === word.de)?.[1]
+        : base.find((c) => lessons[c.l] === word.src && c.de === word.de)?.ru)
+    if (translation) word.ru = translation
+  }
+}
 export const useApp = defineStore('app', () => {
   const data = ref(structuredClone(defaults))
   const tab = ref<Tab>('texts'),
     settings = ref(false),
     chapter = ref<string | null>(null),
     sub = ref<'read' | 'ex' | 'voc'>('read')
+  const inLesson = ref(false),
+    inDrill = ref(false)
   const current = computed(() => book(chapter.value))
   const reading = computed(
     () =>
@@ -83,6 +104,7 @@ export const useApp = defineStore('app', () => {
   }
   async function init() {
     data.value = await load(structuredClone(defaults))
+    updateTranslations(data.value.words)
     chapter.value = book(data.value.activeReader)?.id ?? null
     for (const key of Object.keys(defaults) as (keyof typeof defaults)[]) {
       watch(
@@ -128,7 +150,7 @@ export const useApp = defineStore('app', () => {
     const de = w.de.trim(),
       ru = w.ru.trim()
     if (!de || !ru) {
-      notify('Нужны слово и перевод')
+      notify('Enter a word and its translation')
       return false
     }
     if (Object.values(data.value.words).some((x) => x.de === de)) return false
@@ -154,6 +176,8 @@ export const useApp = defineStore('app', () => {
     chapter,
     sub,
     current,
+    inLesson,
+    inDrill,
     reading,
     sheet,
     toast,

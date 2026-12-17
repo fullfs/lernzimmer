@@ -48,32 +48,32 @@ const drills = computed(() => {
   return [
     {
       type: 'v',
-      name: 'Формы неправильных глаголов',
-      what: 'Инфинитив → Präsens (er), Präteritum, Perfekt.',
+      name: 'Irregular verb forms',
+      what: 'Infinitive → Präsens (er), Präteritum, Perfekt.',
       n: 10,
       em: 'V',
       pool: verbs,
     },
     {
       type: 'vr',
-      name: 'Узнай глагол',
-      what: 'Форма Präteritum или Perfekt → выбери инфинитив.',
+      name: 'Identify the verb',
+      what: 'Choose the infinitive from the Präteritum or Perfekt form.',
       n: 15,
       em: 'V?',
       pool: verbs.filter((v) => !['sein', 'haben', 'werden'].includes(v.de)),
     },
     {
       type: 'g',
-      name: 'Род существительных',
-      what: 'Слово без артикля → der, die или das.',
+      name: 'Noun gender',
+      what: 'Choose der, die or das for each noun.',
       n: 20,
       em: 'Art.',
       pool: gender,
     },
     {
       type: 'p',
-      name: 'Множественное число',
-      what: 'Существительное → форма множественного числа.',
+      name: 'Plural forms',
+      what: 'Write the plural of each noun.',
       n: 15,
       em: 'Pl.',
       pool: plural,
@@ -98,12 +98,13 @@ const labels = ['er … (Präsens)', 'er … (Präteritum)', 'er … (Perfekt: h
 let timer = 0
 function stop() {
   clearTimeout(timer)
-  drill.value = undefined
+  a.inDrill = false
   window.scrollTo(0, 0)
 }
 onBeforeUnmount(() => clearTimeout(timer))
 function start(d: Drill) {
   stop()
+  a.inDrill = true
   drill.value = d
   const rec = a.data.drills[d.type] || {}
   const scored = d.pool.map((it) => {
@@ -136,7 +137,7 @@ function next() {
   index.value++
   given.value = []
   checks.value = []
-  if (a.tab === 'drills' && !a.settings) window.scrollTo(0, 0)
+  if (a.inDrill && a.tab === 'drills' && !a.settings) window.scrollTo(0, 0)
 }
 function submit(values: string[]) {
   if (back.value || !q.value) return
@@ -162,9 +163,9 @@ function submit(values: string[]) {
   else if (item.options) timer = window.setTimeout(next, 900)
 }
 const GEN_RULES: [RegExp, string, string][] = [
-  [/(ung|heit|keit|schaft|ion|tät|ik|ie|ur|ei)$/, 'die', 'Суффикс -$1: женский род.'],
-  [/(chen|lein|zeug|ment|um)$/, 'das', 'На -$1: средний род.'],
-  [/(ling|ist|ent|or|ismus)$/, 'der', 'На -$1: мужской род.'],
+  [/(ung|heit|keit|schaft|ion|tät|ik|ie|ur|ei)$/, 'die', 'The suffix -$1 indicates a feminine noun.'],
+  [/(chen|lein|zeug|ment|um)$/, 'das', 'The ending -$1 indicates a neuter noun.'],
+  [/(ling|ist|ent|or|ismus)$/, 'der', 'The ending -$1 indicates a masculine noun.'],
 ]
 function genderTip(c: Question) {
   const art = c.de.slice(0, 3),
@@ -174,8 +175,8 @@ function genderTip(c: Question) {
     if (m && g === art) return text.replace('$1', m[1])
   }
   if (/in$/.test(noun) && art === 'die' && /-nen/.test(c.f))
-    return 'Суффикс -in: женский род, мн. ч. -nen.'
-  if (/e$/.test(noun) && art === 'die') return 'Слова на -e чаще всего женского рода.'
+    return 'The suffix -in is feminine. Add -nen for the plural.'
+  if (/e$/.test(noun) && art === 'die') return 'Most nouns ending in -e are feminine.'
   return ''
 }
 function formAlts(s: string) {
@@ -196,8 +197,8 @@ function formAlts(s: string) {
 </script>
 <template>
   <div>
-    <template v-if="!drill"
-      ><h2>Тренажёры</h2>
+    <template v-if="!a.inDrill || !drill"
+      ><h2>Drills</h2>
       <div class="tiles">
         <div class="card tile" v-for="d in drills" :key="d.type">
           <div class="em">{{ d.em }}</div>
@@ -205,9 +206,9 @@ function formAlts(s: string) {
             <div class="t">{{ d.name }}</div>
             <div class="d">{{ d.what }}</div>
             <div class="bar"><i :style="{ width: (d.known * 100) / d.pool.length + '%' }" /></div>
-            <div class="d">уверенно: {{ d.known }} из {{ d.pool.length }}</div>
+            <div class="d">Mastered: {{ d.known }} of {{ d.pool.length }}</div>
           </div>
-          <button class="btn sm" data-act="drill" :data-t="d.type" aria-label="Начать" @click="start(d)">
+          <button class="btn sm" data-act="drill" :data-t="d.type" aria-label="Start" @click="start(d)">
             ▶
           </button>
         </div>
@@ -227,8 +228,8 @@ function formAlts(s: string) {
           <German :text="q.prompt || (drill.type === 'g' && !back ? q.de.slice(4) : q.de)" />
         </div>
         <div class="hintline">
-          {{ q.prompt ? 'Какой это глагол?' : q.ru
-          }}{{ drill.type === 'p' ? ' · напиши мн. число без артикля' : '' }}
+          {{ q.prompt ? 'Which verb is this?' : q.ru
+          }}{{ drill.type === 'p' ? ' · write the plural without the article' : '' }}
         </div>
         <template v-if="q.options">
           <div class="choices" :class="{ three: drill.type === 'g' }">
@@ -259,7 +260,7 @@ function formAlts(s: string) {
         />
         <template v-else-if="drill.type === 'p'"
           ><div class="verdict" :class="ok ? 'ok' : 'bad'">
-            {{ ok ? 'Верно!' : 'Твой ответ: ' }}<s v-if="!ok">{{ given[0] || '—' }}</s>
+            {{ ok ? 'Correct!' : 'Your answer: ' }}<s v-if="!ok">{{ given[0] || '—' }}</s>
           </div>
           <div class="big">die {{ q.answers[0] }}</div></template
         >
@@ -274,7 +275,7 @@ function formAlts(s: string) {
           </div>
         </div>
         <div v-if="back && (!q.options || !ok)" class="row" style="margin-top: auto">
-          <button class="btn" style="flex: 1" data-act="dnext" @click="next">Дальше →</button>
+          <button class="btn" style="flex: 1" data-act="dnext" @click="next">Next →</button>
         </div>
       </div></template
     >
@@ -285,10 +286,10 @@ function formAlts(s: string) {
         }}
       </h2>
       <p>
-        {{ drill.name }}: <b>{{ items.length - wrong.length }}</b> из <b>{{ items.length }}</b>
+        {{ drill.name }}: <b>{{ items.length - wrong.length }}</b> of <b>{{ items.length }}</b>
       </p>
       <div v-if="wrong.length" class="card soft" style="text-align: left">
-        <h3>Повторить:</h3>
+        <h3>Review</h3>
         <ul class="hard">
           <li v-for="it in wrong" :key="it.id">
             {{ it.de
@@ -303,8 +304,8 @@ function formAlts(s: string) {
         </ul>
       </div>
       <div class="row" style="justify-content: center">
-        <button class="btn" @click="start(drill)">Ещё раз</button
-        ><button class="btn ghost" @click="stop">Ко всем</button>
+        <button class="btn" @click="start(drill)">Try again</button
+        ><button class="btn ghost" @click="stop">All drills</button>
       </div>
     </div>
   </div>

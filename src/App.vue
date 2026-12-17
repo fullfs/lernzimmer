@@ -21,7 +21,6 @@ function go(t: Tab) {
 watch(
   () => [a.tab, a.settings, a.chapter, a.sub],
   () => {
-    a.sheet = null
     if (!a.reading) window.scrollTo(0, 0)
   },
   { flush: 'post' },
@@ -55,7 +54,7 @@ function reload() {
     </svg>
     <h1>Lernzimmer<small>Deutsch · A2–B1</small></h1>
     <div class="sp"></div>
-    <button class="iconbtn" id="setBtn" @click="a.settings = !a.settings" aria-label="Настройки">
+    <button class="iconbtn" id="setBtn" @click="a.settings = !a.settings" aria-label="Settings">
       <svg
         aria-hidden="true"
         width="21"
@@ -100,7 +99,7 @@ function reload() {
           stroke-linejoin="round"
         >
           <path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21" /></svg></span
-      >Тексты
+      >Texts
     </button>
     <button data-tab="words" :class="{ on: !a.settings && a.tab === 'words' }" @click="go('words')">
       <span class="ic"
@@ -116,7 +115,7 @@ function reload() {
           stroke-linejoin="round"
         >
           <path d="M3 8H18V20H3ZM6 4H21V16M7 12H14M7 16H11" /></svg></span
-      >Слова
+      >Words
     </button>
     <button data-tab="drills" :class="{ on: !a.settings && a.tab === 'drills' }" @click="go('drills')">
       <span class="ic"
@@ -132,7 +131,7 @@ function reload() {
           stroke-linejoin="round"
         >
           <path d="M3 6L5 8L9 4M12 6H21M3 13L5 15L9 11M12 13H21M12 20H21" /></svg></span
-      >Тренажёры
+      >Drills
     </button>
     <button data-tab="dict" :class="{ on: !a.settings && a.tab === 'dict' }" @click="go('dict')">
       <span class="ic"
@@ -148,13 +147,13 @@ function reload() {
           stroke-linejoin="round"
         >
           <path d="M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15L21 21" /></svg></span
-      >Словарь
+      >Dictionary
     </button>
   </nav>
   <Sheet />
   <div class="toast" id="toast" :class="{ on: a.toast }">{{ a.toast }}</div>
   <div v-if="updateReady" id="upd">
-    <span>Новая версия готова</span><button class="btn sm" @click="reload">Обновить</button>
+    <span>Update available</span><button class="btn sm" @click="reload">Update</button>
   </div>
 </template>
 <style>
@@ -164,7 +163,7 @@ function reload() {
   right: 12px;
   top: calc(10px + env(safe-area-inset-top));
   z-index: 99;
-  background: white;
+  background: var(--card);
   border: 2px solid var(--accent2);
   padding: 12px;
   display: flex;

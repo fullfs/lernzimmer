@@ -28,52 +28,52 @@ const de = ref(''),
   ru = ref(''),
   ex = ref('')
 function add() {
-  if (a.add({ de: de.value, ru: ru.value, ex: ex.value, src: 'вручную' })) {
+  if (a.add({ de: de.value, ru: ru.value, ex: ex.value, src: 'Added manually' })) {
     de.value = ru.value = ex.value = ''
-    a.notify('Добавлено')
+    a.notify('Word added')
   }
 }
 function remove(id: string) {
-  if (confirm('Удалить слово из «Моих слов»?')) a.remove(id)
+  if (confirm('Remove this word from My words?')) a.remove(id)
 }
 function toggle(l: number) {
   v.value.off = v.value.off.includes(l) ? v.value.off.filter((x) => x !== l) : v.value.off.concat(l)
 }
 const pos: Record<string, string> = {
-  n: 'существительное',
-  v: 'глагол',
-  a: 'прилагательное',
-  d: 'наречие',
-  p: 'выражение',
-  x: 'служебное слово',
+  n: 'noun',
+  v: 'verb',
+  a: 'adjective',
+  d: 'adverb',
+  p: 'phrase',
+  x: 'function word',
 }
 const options = [
-  ['perDay', 'Новых слов в день', [5, 10, 15, 20, 30]],
-  ['len', 'Карточек за урок', [10, 20, 30]],
+  ['perDay', 'New words per day', [5, 10, 15, 20, 30]],
+  ['len', 'Cards per lesson', [10, 20, 30]],
 ] as const
 const rates = [
-  ['no', 'Не помню'],
-  ['mid', 'С трудом'],
-  ['yes', 'Помню'],
+  ['no', 'Forgot'],
+  ['mid', 'Hard'],
+  ['yes', 'Got it'],
 ] as const
 </script>
 <template>
   <div>
-    <template v-if="!s">
-      <h2>Слова</h2>
+    <template v-if="!a.inLesson || !s">
+      <h2>Words</h2>
       <div class="card">
         <div class="counts">
           <div class="c">
             <b>{{ due.length }}</b
-            ><span>повторить</span>
+            ><span>to review</span>
           </div>
           <div class="c">
             <b>{{ Math.min(left, fresh.length) }}</b
-            ><span>новых</span>
+            ><span>new</span>
           </div>
           <div class="c">
             <b>{{ known }}</b
-            ><span>выучено</span>
+            ><span>learned</span>
           </div>
         </div>
         <div class="row" style="margin-top: 12px">
@@ -83,16 +83,16 @@ const rates = [
             :disabled="!due.length && (!left || !fresh.length)"
             @click="start()"
           >
-            Начать урок</button
-          ><button v-if="!left && fresh.length" class="btn ghost" @click="start(5)">+5 новых</button>
+            Start lesson</button
+          ><button v-if="!left && fresh.length" class="btn ghost" @click="start(5)">+5 new</button>
         </div>
         <p class="small muted" style="margin: 10px 0 0">
-          Урок — до {{ v.len }} карточек. Новые слова берутся вперемешку из включённых групп; сначала
-          узнаёшь немецкое слово, а когда оно закрепится, вспоминаешь его по русскому переводу.
+          Each lesson has up to {{ v.len }} cards from your selected groups. First you learn to recognize
+          German words. Later you recall them from their English translations.
         </p>
       </div>
       <div class="card" v-if="hard.length">
-        <h3>Трудные слова</h3>
+        <h3>Difficult words</h3>
         <ul class="hard">
           <li v-for="c in hard" :key="c.id">
             <span><German :text="c.de" /></span><span class="ru">{{ c.ru }}</span>
@@ -101,34 +101,34 @@ const rates = [
       </div>
       <div class="card">
         <details data-det="mine">
-          <summary>Мои слова ({{ mine.length }})</summary>
+          <summary>My words ({{ mine.length }})</summary>
           <div class="field" style="margin-top: 10px">
             <input
               id="nwDe"
               v-model="de"
-              placeholder="Wort, напр. die Brücke"
+              placeholder="German word, e.g. die Brücke"
               autocapitalize="off"
-            /><input id="nwRu" v-model="ru" placeholder="перевод" /><input
+            /><input id="nwRu" v-model="ru" placeholder="English translation" /><input
               id="nwEx"
               v-model="ex"
-              placeholder="пример (не обязательно)"
+              placeholder="Example (optional)"
             />
           </div>
-          <button class="btn sm" data-act="addMine" @click="add">Добавить</button>
+          <button class="btn sm" data-act="addMine" @click="add">Add</button>
           <ul class="wl" style="margin-top: 8px">
             <li v-for="[id, w] in mine" :key="id">
               <span class="de"
                 ><German :text="w.de" /><span class="ru">{{ w.ru }}</span></span
-              ><button class="star on" aria-label="Удалить" @click="remove(id)">×</button>
+              ><button class="star on" aria-label="Remove" @click="remove(id)">×</button>
             </li>
           </ul>
         </details>
       </div>
       <div class="card">
         <details data-det="groups">
-          <summary>Группы слов</summary>
+          <summary>Word groups</summary>
           <p class="small muted">
-            Выключенные группы не попадают в уроки и тренажёры рода и множественного числа.
+            Disabled groups are excluded from lessons and from gender and plural drills.
           </p>
           <div class="lesson" v-for="{ l, percent } in groups" :key="l">
             <span class="nm"
@@ -146,7 +146,7 @@ const rates = [
       </div>
       <div class="card">
         <details data-det="vset">
-          <summary>Настройки урока</summary>
+          <summary>Lesson settings</summary>
           <div class="opt" v-for="[key, title, values] in options" :key="key">
             <span>{{ title }}</span>
             <div class="pills">
@@ -156,14 +156,14 @@ const rates = [
             </div>
           </div>
           <div class="opt">
-            <span>Вписывать немецкое слово</span
+            <span>Type the German word</span
             ><button class="tog" :class="{ on: v.typing }" @click="v.typing = !v.typing" />
           </div>
           <div class="opt">
-            <span>Порядок новых слов</span>
+            <span>New word order</span>
             <div class="pills">
               <button
-                v-for="(label, key) in { rand: 'вперемешку', ord: 'по порядку' }"
+                v-for="(label, key) in { rand: 'Random', ord: 'In order' }"
                 :key="key"
                 :class="{ on: v.mix === key }"
                 @click="v.mix = key"
@@ -177,16 +177,16 @@ const rates = [
     >
     <template v-else-if="cur">
       <div class="prog">
-        <button class="back" data-act="endS" @click="s = undefined">✕</button>
+        <button class="back" data-act="endS" @click="a.inLesson = false">✕</button>
         <div class="bar"><i :style="{ width: Math.min(100, (s.done * 100) / s.limit) + '%' }" /></div>
         <span>{{ s.done }}/{{ s.limit }}</span>
       </div>
       <div class="tcard">
         <div class="tags">
-          <span class="chip acc" v-if="!st(cur) && !s.retry">новое</span
+          <span class="chip acc" v-if="!st(cur) && !s.retry">new</span
           ><span class="chip">{{ lessons[cur.l] }}</span
           ><span class="chip">{{ pos[cur.p] }}</span
-          ><span v-if="s.retry" class="chip">ещё раз</span>
+          ><span v-if="s.retry" class="chip">retry</span>
         </div>
         <template v-if="s.mode === 'de'"
           ><div class="prompt de"><German :text="cur.de" /></div>
@@ -194,20 +194,18 @@ const rates = [
         >
         <template v-else
           ><div class="prompt">{{ cur.ru }}</div>
-          <div class="hintline" v-if="s.syn">
-            «{{ s.syn }}» тоже так переводится — а здесь другое слово.
-          </div></template
+          <div class="hintline" v-if="s.syn">“{{ s.syn }}” also fits. Try another word.</div></template
         >
         <template v-if="!s.back"
           ><Entry
             v-if="s.mode === 'ru' && v.typing && cur.p !== 'p'"
             :key="s.syn"
-            :labels="['по-немецки…']"
+            :labels="['Type in German…']"
             @answer="reveal($event[0])"
             @skip="reveal('—')"
           />
           <div v-else class="entry">
-            <button class="btn" data-act="show" @click="reveal()">Показать ответ</button>
+            <button class="btn" data-act="show" @click="reveal()">Show answer</button>
           </div></template
         >
         <template v-else
@@ -215,20 +213,20 @@ const rates = [
             <div v-if="s.result" class="verdict" :class="s.result">
               {{
                 s.result === 'ok'
-                  ? 'Верно!'
+                  ? 'Correct!'
                   : s.result === 'half'
-                    ? 'Почти: проверь артикль'
-                    : 'Твой ответ: '
+                    ? 'Almost! Check the article.'
+                    : 'Your answer: '
               }}<s v-if="s.result === 'bad'">{{ s.typed }}</s>
             </div>
             <div class="big" v-if="s.mode === 'ru'"><German :text="cur.de" /></div>
             <div v-else class="ruback" style="font-size: 1.25rem; font-weight: 600">{{ cur.ru }}</div>
             <div v-if="cur.f || cur.pl" class="forms">
-              {{ [cur.f, cur.pl ? 'мн. ' + cur.pl : ''].filter(Boolean).join(' · ') }}
+              {{ [cur.f, cur.pl ? 'pl. ' + cur.pl : ''].filter(Boolean).join(' · ') }}
             </div>
             <div v-if="cur.ex" class="exs">{{ cur.ex }}</div>
             <div v-if="canSpeak">
-              <button class="btn sm ghost" @click="speak(cur.de)">Озвучить</button>
+              <button class="btn sm ghost" @click="speak(cur.de)">Listen</button>
             </div>
           </div>
           <div class="rate">
@@ -249,14 +247,14 @@ const rates = [
     <div class="card end" v-else>
       <h2 style="margin: 6px 0">Gut gemacht!</h2>
       <p>
-        Новых слов: <b>{{ s.stats.nw }}</b> · повторено: <b>{{ s.stats.rev }}</b
+        New words: <b>{{ s.stats.nw }}</b> · reviewed: <b>{{ s.stats.rev }}</b
         ><template v-if="s.stats.no">
-          · забыто: <b>{{ s.stats.no }}</b></template
+          · forgotten: <b>{{ s.stats.no }}</b></template
         >
       </p>
       <div class="row" style="justify-content: center">
-        <button class="btn" @click="start()">Ещё урок</button
-        ><button class="btn ghost" @click="s = undefined">Готово</button>
+        <button class="btn" @click="start()">Another lesson</button
+        ><button class="btn ghost" @click="a.inLesson = false">Done</button>
       </div>
     </div>
   </div>

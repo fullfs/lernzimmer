@@ -12,35 +12,35 @@
         "items": [
           [
             "die Vorlesung",
-            "лекция"
+            "lecture"
           ],
           [
             "der Schlüsselanhänger",
-            "брелок для ключей"
+            "keychain"
           ],
           [
             "sich an etwas erinnern",
-            "помнить о чём-либо"
+            "to remember something"
           ],
           [
             "mit etwas klarkommen",
-            "справляться с чем-либо"
+            "to cope with something"
           ],
           [
             "Es kommt darauf an.",
-            "Смотря по обстоятельствам."
+            "It depends."
           ],
           [
             "ehrlich gesagt",
-            "честно говоря"
+            "honestly"
           ],
           [
             "keine Luft bekommen",
-            "задыхаться"
+            "to be unable to breathe"
           ],
           [
             "jemanden in Ruhe lassen",
-            "оставить кого-либо в покое"
+            "to leave someone alone"
           ]
         ]
       },
@@ -49,35 +49,35 @@
         "items": [
           [
             "die Fähigkeit",
-            "способность"
+            "ability"
           ],
           [
             "die Bedingung",
-            "условие"
+            "condition"
           ],
           [
             "die Entscheidung",
-            "решение"
+            "decision"
           ],
           [
             "endgültig",
-            "окончательный"
+            "final"
           ],
           [
             "die Lebenspunkte",
-            "очки здоровья"
+            "health points"
           ],
           [
             "der Impuls",
-            "импульс"
+            "impulse"
           ],
           [
             "der Nachhall",
-            "эхо, отзвук"
+            "echo"
           ],
           [
             "der Schutz",
-            "защита"
+            "protection"
           ]
         ]
       }
@@ -112,7 +112,7 @@
             "f": "Wir müssen den dritten Ring ausschalten."
           }
         ],
-        "note": "Ответь по-немецки, а затем сравни с примером."
+        "note": "Answer in German, then compare your answer with the example."
       }
     ],
     "words": [
@@ -121,31 +121,31 @@
         "items": [
           [
             "frei haben",
-            "иметь выходной"
+            "to have the day off"
           ],
           [
             "den Kopf schütteln",
-            "покачать головой"
+            "to shake one’s head"
           ],
           [
             "mit den Schultern zucken",
-            "пожать плечами"
+            "to shrug"
           ],
           [
             "die Stirn runzeln",
-            "нахмуриться"
+            "to frown"
           ],
           [
             "Gas geben",
-            "прибавить газу"
+            "to accelerate"
           ],
           [
             "zu Fuß",
-            "пешком"
+            "on foot"
           ],
           [
             "erst recht",
-            "тем более, и подавно"
+            "even more so"
           ]
         ]
       }

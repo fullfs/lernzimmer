@@ -1,899 +1,899 @@
 ## 1. Der Morgen
 Tarek hatte einen schlechten Morgen.
-> У Тарека с утра всё шло наперекосяк.
+> Tarek was having a bad morning.
 
 Zuerst war sein Wecker kaputtgegangen.
-> Сначала у него сломался будильник.
+> First his alarm clock had broken.
 Dann hatte er seinen letzten Kaffee auf dem Boden verschüttet.
-> Потом он пролил на пол остатки кофе.
+> Then he’d spilled the last of his coffee on the floor.
 Und jetzt stand seine Chefin vor ihm und sah sehr unzufrieden aus.
-> А теперь перед ним стояла его начальница с очень недовольным видом.
+> And now his boss was standing in front of him looking very unhappy.
 
 „Du bist zu spät“, sagte Rina.
-> — Ты опоздал, — сказала Рина.
+> “You’re late,” Rina said.
 
 „Nur zehn Minuten.“
-> — Всего на десять минут.
+> “Only ten minutes.”
 
 „Fünfzehn.“
-> — На пятнадцать.
+> “Fifteen.”
 
 „Die Uhr in meiner Wohnung geht anders.“
-> — У меня дома часы по-другому идут.
-+ geht anders = идёт по-другому
+> “The clock in my apartment shows a different time.”
++ geht anders = runs differently
 
 „Dann kauf dir eine neue Uhr.“
-> — Тогда купи себе новые.
+> “Then buy yourself a new clock.”
 
 Tarek wollte etwas antworten, aber Rina zeigte auf den großen Wagen hinter ihr.
-> Тарек хотел что-то ответить, но Рина указала на большую машину у себя за спиной.
+> Tarek wanted to say something, but Rina pointed at the large vehicle behind her.
 
 „Wir haben eine Lieferung für dich.“
-> — У нас для тебя доставка.
+> “We have a delivery for you.”
 
 „Heute?
-> — Сегодня?
+> “Today?
 Ich dachte, ich hätte frei.“
-> Я думал, у меня выходной.
-+ ich hätte frei = у меня выходной
+> I thought I had the day off.”
++ ich hätte frei = I had the day off
 
 „Das dachtest du gestern auch.“
-> — Вчера ты тоже так думал.
+> “That’s what you thought yesterday too.”
 
 Tarek seufzte.
-> Тарек вздохнул.
+> Tarek sighed.
 
 Er arbeitete seit vier Jahren als Mechaniker bei einer kleinen Transportfirma.
-> Он уже четыре года работал механиком в небольшой транспортной компании.
+> He’d been working as a mechanic at a small transport company for four years.
 Normalerweise reparierte er Motoren, kontrollierte Leitungen und half manchmal beim Beladen der Wagen.
-> Обычно он чинил двигатели, проверял линии и иногда помогал загружать машины.
+> Normally he repaired engines, checked the lines and sometimes helped load the vehicles.
 
 Fahren musste er nur, wenn jemand krank war.
-> Садиться за руль ему приходилось, только когда кто-нибудь болел.
+> He only had to drive when someone was sick.
 
 „Wohin?“, fragte er.
-> — Куда? — спросил он.
+> “Where to?” he asked.
 
 „Nach Velis.“
-> — В Велис.
+> “To Velis.”
 
 Tarek hob den Kopf.
-> Тарек поднял голову.
+> Tarek raised his head.
 
 „Velis?
-> — В Велис?
+> “Velis?
 Das sind mindestens sechs Stunden!“
-> Это же минимум шесть часов!
+> That’s at least six hours!”
 
 „Fünf, wenn du die Nordstrecke nimmst.“
-> — Пять, если поедешь по северному маршруту.
+> “Five if you take the northern route.”
 
 „Die Nordstrecke ist seit letzter Woche gesperrt.“
-> — Северный маршрут закрыт с прошлой недели.
+> “The northern route has been closed since last week.”
 
 Rina lächelte.
-> Рина улыбнулась.
+> Rina smiled.
 
 „Dann eben sechs.“
-> — Ну тогда шесть.
+> “Six it is, then.”
 
 Sie gab ihm eine kleine Metallkarte.
-> Она протянула ему маленькую металлическую карточку.
+> She handed him a small metal card.
 
 „Drei Kisten mit Ersatzteilen.
-> — Три ящика с запчастями.
+> “Three crates of spare parts.
 Für die Wasserstation.
-> Для насосной станции.
+> For the water station.
 Sie brauchen die Teile spätestens morgen früh.“
-> Детали им нужны самое позднее завтра утром.
+> They need the parts by tomorrow morning at the latest.”
 
 Tarek sah auf die Karte.
-> Тарек взглянул на карточку.
+> Tarek looked at the card.
 
 „Warum kann Joren nicht fahren?“
-> — А почему Йорен не может поехать?
+> “Why can’t Joren drive?”
 
 „Weil Joren gestern seinen Wagen gegen eine Wand gefahren hat.“
-> — Потому что Йорен вчера на своей машине врезался в стену.
+> “Because Joren drove his vehicle into a wall yesterday.”
 
 „Schon wieder?“
-> — Опять?
-+ Schon wieder = опять
+> “Again?”
++ Schon wieder = again
 
 „Diesmal war die Wand stärker.“
-> — На этот раз стена оказалась крепче.
+> “This time the wall was stronger.”
 
 Tarek lachte.
-> Тарек рассмеялся.
+> Tarek laughed.
 
 „Na gut.
-> — Ладно.
+> “All right.
 Aber ich will zwei freie Tage dafür.“
-> Но я хочу за это два выходных.
+> But I want two days off in return.”
 
 „Einen.“
-> — Один.
+> “One.”
 
 „Zwei.“
-> — Два.
+> “Two.”
 
 „Anderthalb.“
-> — Полтора.
+> “One and a half.”
 
 „Abgemacht.“
-> — Договорились.
+> “Deal.”
 
 Rina schüttelte den Kopf.
-> Рина покачала головой.
+> Rina shook her head.
 
 „Du bist ein schlechter Händler.“
-> — Плохо ты торгуешься.
+> “You’re a bad negotiator.”
 
 „Aber ein guter Mechaniker.“
-> — Зато я хороший механик.
+> “But a good mechanic.”
 
 „Das werden wir heute sehen.“
-> — Вот сегодня и посмотрим.
+> “We’ll see about that today.”
 
 ## 2. Der Wagen
 Tareks Wagen war alt, aber zuverlässig.
-> Машина у Тарека была старая, но надёжная.
+> Tarek’s vehicle was old but reliable.
 
 Er hatte vier große Räder, einen kleinen Laderaum und zwei lange Metallplatten an den Seiten.
-> У неё было четыре больших колеса, небольшой грузовой отсек и две длинные металлические пластины по бокам.
+> It had four large wheels, a small cargo hold and two long metal plates on the sides.
 Die Platten waren mit einem dicken Kabel mit dem Motor verbunden.
-> Пластины соединялись с двигателем толстым кабелем.
+> A thick cable connected the plates to the engine.
 
 Tarek kontrollierte zuerst die Räder.
-> Первым делом Тарек проверил колёса.
+> Tarek checked the wheels first.
 
 Dann öffnete er die Motorhaube.
-> Потом открыл капот.
+> Then he opened the hood.
 
 Im Inneren drehten sich drei silberne Ringe langsam um eine schwarze Kugel.
-> Внутри вокруг чёрного шара медленно вращались три серебристых кольца.
+> Inside, three silver rings slowly revolved around a black sphere.
 
 Der erste Ring leuchtete grün.
-> Первое кольцо светилось зелёным.
+> The first ring glowed green.
 
 Der zweite ebenfalls.
-> Второе тоже.
+> So did the second.
 
 Der dritte blinkte gelb.
-> Третье мигало жёлтым.
+> The third flashed yellow.
 
 „Na toll“, murmelte Tarek.
-> — Ну прекрасно, — пробормотал Тарек.
+> “Oh, great,” Tarek muttered.
 
 Er nahm einen Schraubenschlüssel und klopfte vorsichtig gegen das Gehäuse.
-> Он взял гаечный ключ и осторожно постучал по корпусу.
+> He took a wrench and gently tapped the casing.
 
 Der gelbe Ring wurde grün.
-> Жёлтое кольцо стало зелёным.
+> The yellow ring turned green.
 
 „Geht doch.“
-> — Вот так-то.
-+ Geht doch = вот так-то
+> “There we go.”
++ Geht doch = there we go
 
 „Du solltest das Ding wirklich reparieren.“
-> — Тебе правда стоит починить эту штуку.
+> “You really should fix that thing.”
 
 Tarek drehte sich um.
-> Тарек обернулся.
+> Tarek turned around.
 
 Neben dem Wagen stand Lio, ein junger Lagerarbeiter.
-> Рядом с машиной стоял Лио, молодой работник склада.
+> Lio, a young warehouse worker, was standing beside the vehicle.
 
 „Habe ich gerade“, antwortete Tarek.
-> — Только что починил, — ответил Тарек.
+> “I just did,” Tarek replied.
 
 „Du hast dagegen geschlagen.“
-> — Ты по ней стукнул.
+> “You hit it.”
 
 „Eine bewährte Methode.“
-> — Проверенный метод.
+> “A tried and tested method.”
 
 Lio grinste und öffnete die hintere Tür.
-> Лио ухмыльнулся и открыл заднюю дверь.
+> Lio grinned and opened the back door.
 
 Gemeinsam luden sie drei schwere Kisten ein.
-> Вместе они загрузили три тяжёлых ящика.
-+ luden … ein = загрузили
+> Together they loaded three heavy crates.
++ luden … ein = loaded
 
 „Was ist da eigentlich drin?“, fragte Lio.
-> — А что там вообще внутри? — спросил Лио.
+> “What’s actually in there?” Lio asked.
 
 „Ersatzteile für eine Wasserstation.“
-> — Запчасти для насосной станции.
+> “Spare parts for a water station.”
 
 „Warum brauchen die so viele Teile?“
-> — Зачем им столько деталей?
+> “Why do they need so many parts?”
 
 „Weil die Station wahrscheinlich kaputt ist.“
-> — Наверное, потому что станция сломалась.
+> “Because the station’s probably broken.”
 
 „Sehr hilfreich.“
-> — Очень информативно.
+> “Very helpful.”
 
 Tarek schloss den Laderaum.
-> Тарек закрыл грузовой отсек.
+> Tarek closed the cargo hold.
 
 Lio sah auf die Metallplatten an den Seiten.
-> Лио посмотрел на металлические пластины по бокам.
+> Lio looked at the metal plates on the sides.
 
 „Pass auf den östlichen Abschnitt auf.
-> — Будь осторожен на восточном участке.
-+ Pass … auf = будь осторожен
+> “Watch out on the eastern section.
++ Pass … auf = watch out
 Gestern gab es dort wieder Schwankungen.“
-> Вчера там опять были колебания.
+> There were more fluctuations there yesterday.”
 
 „Starke?“
-> — Сильные?
+> “Strong ones?”
 
 „Zwei Wagen mussten anhalten.“
-> — Двум машинам пришлось остановиться.
+> “Two vehicles had to stop.”
 
 Tarek nickte.
-> Тарек кивнул.
+> Tarek nodded.
 
 „Dann fahre ich langsam.“
-> — Тогда поеду медленно.
+> “Then I’ll drive slowly.”
 
 „Du fährst immer langsam.“
-> — Ты всегда ездишь медленно.
+> “You always drive slowly.”
 
 „Deshalb lebe ich noch.“
-> — Потому и жив до сих пор.
+> “That’s why I’m still alive.”
 
 Er stieg ein und startete den Motor.
-> Он сел в машину и запустил двигатель.
+> He got in and started the engine.
 
 Die drei Ringe begannen schneller zu rotieren.
-> Три кольца начали вращаться быстрее.
+> The three rings began to spin faster.
 
 Unter dem Wagen hörte man ein tiefes Summen.
-> Из-под машины донеслось низкое гудение.
+> A low hum came from beneath the vehicle.
 
 Dann wurde der Wagen ein wenig leichter.
-> Затем машина стала чуть легче.
+> Then the vehicle got a little lighter.
 
 Tarek löste die Bremse und fuhr los.
-> Тарек отпустил тормоз и тронулся.
-+ fuhr los = тронулся
+> Tarek released the brake and drove off.
++ fuhr los = drove off
 
 ## 3. Die Straße nach Velis
 Die ersten zwei Stunden verliefen ruhig.
-> Первые два часа прошли спокойно.
+> The first two hours passed quietly.
 
 Die Straße führte durch flache, gelbe Felder.
-> Дорога шла через ровные жёлтые поля.
+> The road ran through flat yellow fields.
 Zwischen den Feldern standen niedrige Häuser mit runden Dächern.
-> Между полями стояли невысокие дома с круглыми крышами.
+> Low houses with round roofs stood between the fields.
 
 Manchmal sah Tarek große Erntemaschinen, die sich langsam über die Pflanzen bewegten.
-> Иногда Тарек видел большие уборочные машины, которые медленно двигались над растениями.
+> Sometimes Tarek saw large harvesters moving slowly over the crops.
 
 An einer Kreuzung musste er warten, weil eine Herde von sechsbeinigen Tieren die Straße überquerte.
-> На одном перекрёстке ему пришлось подождать, пока стадо шестиногих животных переходило дорогу.
+> At an intersection he had to wait for a herd of six-legged animals to cross the road.
 
 Die Tiere waren fast so groß wie sein Wagen und hatten breite, flache Köpfe.
-> Животные были почти с его машину размером, с широкими плоскими головами.
+> The animals were almost as big as his vehicle and had broad, flat heads.
 
 Ein alter Mann stand am Straßenrand und versuchte, sie mit einer langen Stange weiterzutreiben.
-> На обочине стоял старик и пытался длинным шестом погнать их дальше.
+> An old man stood by the road, trying to drive them on with a long pole.
 
 Tarek öffnete das Fenster.
-> Тарек открыл окно.
+> Tarek opened the window.
 
 „Brauchen Sie Hilfe?“
-> — Вам помочь?
+> “Do you need any help?”
 
 „Nein, nein!
-> — Нет-нет!
+> “No, no!
 Die sind nur heute besonders langsam!“
-> Просто сегодня они особенно медлительные!
+> They’re just especially slow today!”
 
 Ein Tier blieb direkt vor dem Wagen stehen und sah Tarek neugierig an.
-> Одно животное остановилось прямо перед машиной и с любопытством посмотрело на Тарека.
+> One animal stopped right in front of the vehicle and looked curiously at Tarek.
 
 „Na los“, sagte Tarek.
-> — Ну давай, — сказал Тарек.
+> “Come on,” Tarek said.
 „Ich habe auch nicht den ganzen Tag Zeit.“
-> — У меня тоже нет целого дня.
+> “I haven’t got all day either.”
 
 Das Tier kaute ruhig weiter.
-> Животное спокойно продолжало жевать.
+> The animal calmly kept chewing.
 
 Erst nach zehn Minuten konnte Tarek wieder fahren.
-> Только через десять минут Тарек смог поехать дальше.
+> It took ten minutes before Tarek could drive on.
 
 Gegen Mittag erreichte er eine kleine Raststation.
-> Около полудня он добрался до небольшой придорожной станции.
+> Around noon he reached a small rest stop.
 
 Dort kaufte er ein warmes Brot mit Fleisch und eine Flasche süßen Tee.
-> Там он купил тёплую лепёшку с мясом и бутылку сладкого чая.
+> There he bought a warm meat sandwich and a bottle of sweet tea.
 
 Die Verkäuferin war eine ältere Frau mit kurzen weißen Haaren.
-> Продавщицей была пожилая женщина с короткими седыми волосами.
+> The woman behind the counter was older, with short white hair.
 
 „Nach Velis?“, fragte sie.
-> — В Велис? — спросила она.
+> “Heading to Velis?” she asked.
 
 Tarek nickte.
-> Тарек кивнул.
+> Tarek nodded.
 
 „Dann fahr besser nicht über die alte Brücke.“
-> — Тогда лучше не езжай по старому мосту.
+> “Then you’d better avoid the old bridge.”
 
 „Warum?“
-> — Почему?
+> “Why?”
 
 „Ein Lastwagen ist gestern dort stehen geblieben.“
-> — Вчера там застрял грузовик.
+> “A truck got stuck there yesterday.”
 
 „Motorschaden?“
-> — Двигатель сломался?
+> “Engine trouble?”
 
 „Nein.
-> — Нет.
+> “No.
 Der Motor war in Ordnung.“
-> Двигатель был в порядке.
+> The engine was fine.”
 
 „Und was war das Problem?“
-> — А в чём была проблема?
+> “So what was the problem?”
 
 Die Frau zuckte mit den Schultern.
-> Женщина пожала плечами.
-+ zuckte mit den Schultern = пожала плечами
+> The woman shrugged.
++ zuckte mit den Schultern = shrugged
 
 „Die Straße hat ihn nicht mehr getragen.“
-> — Дорога перестала его держать.
+> “The road stopped supporting it.”
 
 Tarek hörte auf zu kauen.
-> Тарек перестал жевать.
-+ hörte auf zu kauen = перестал жевать
+> Tarek stopped chewing.
++ hörte auf zu kauen = stopped chewing
 
 „Wie bitte?“
-> — Простите, что?
+> “Excuse me?”
 
 „Er ist einfach stehen geblieben.
-> — Он просто остановился.
+> “It just stopped.
 Die Räder haben sich gedreht, aber der Wagen ist nicht weitergekommen.“
-> Колёса крутились, а машина не двигалась с места.
+> The wheels were turning, but the truck wasn’t going anywhere.”
 
 „Vielleicht war die Last zu schwer.“
-> — Может, груз был слишком тяжёлым.
+> “Maybe the load was too heavy.”
 
 „Vielleicht.“
-> — Может быть.
+> “Maybe.”
 
 Sie wischte den Tisch ab.
-> Она вытерла стол.
+> She wiped the table.
 
 „Mein Bruder sagt, dass die Straßen im Osten langsam schwächer werden.“
-> — Мой брат говорит, что дороги на востоке понемногу слабеют.
+> “My brother says the roads in the east are slowly getting weaker.”
 
 Tarek lachte.
-> Тарек рассмеялся.
+> Tarek laughed.
 
 „Straßen werden nicht schwächer.
-> — Дороги не слабеют.
+> “Roads don’t get weaker.
 Die Versorgung wird schlechter.“
-> Это энергоснабжение ухудшается.
+> The power supply gets worse.”
 
 Die Frau sah ihn lange an.
-> Женщина долго смотрела на него.
+> The woman looked at him for a long time.
 
 „Das haben die Leute vor zwanzig Jahren auch gesagt.“
-> — Двадцать лет назад люди говорили то же самое.
+> “That’s what people said twenty years ago too.”
 
 „Und?“
-> — И?
+> “And?”
 
 „Damals musste man die ersten Straßen im Süden schließen.“
-> — Тогда на юге пришлось закрыть первые дороги.
+> “That was when they had to close the first roads in the south.”
 
 Tarek wollte noch etwas fragen, aber hinter ihm begann ein Kunde laut zu protestieren, weil seine Suppe kalt war.
-> Тарек хотел спросить ещё кое-что, но за его спиной посетитель начал громко возмущаться, потому что суп был холодным.
+> Tarek wanted to ask another question, but a customer behind him started complaining loudly that his soup was cold.
 
 Die Verkäuferin ging zurück in die Küche.
-> Продавщица вернулась на кухню.
+> The woman went back to the kitchen.
 
 Tarek bezahlte und setzte seine Fahrt fort.
-> Тарек расплатился и продолжил путь.
-+ setzte seine Fahrt fort = продолжил путь
+> Tarek paid and continued his journey.
++ setzte seine Fahrt fort = continued his journey
 
 ## 4. Die alte Brücke
 Am Nachmittag erreichte Tarek den östlichen Abschnitt.
-> После полудня Тарек добрался до восточного участка.
+> In the afternoon, Tarek reached the eastern section.
 
 Die Straße wurde schmaler.
-> Дорога стала у́же.
+> The road narrowed.
 Die Felder verschwanden, und auf beiden Seiten standen hohe dunkle Felsen.
-> Поля исчезли, и с обеих сторон возвышались высокие тёмные скалы.
+> The fields disappeared, and tall dark rocks rose on both sides.
 
 Zwischen den Felsen konnte man manchmal blaue Pflanzen sehen, die in langen Reihen wuchsen.
-> Между скалами кое-где виднелись синие растения, которые росли длинными рядами.
+> Here and there, blue plants grew in long rows between the rocks.
 
 Tarek reduzierte die Geschwindigkeit.
-> Тарек сбавил скорость.
+> Tarek slowed down.
 
 Vor ihm lag die alte Brücke.
-> Перед ним был старый мост.
+> The old bridge lay ahead.
 
 Sie war fast einen Kilometer lang und führte über ein tiefes Tal.
-> Он был почти километр в длину и вёл через глубокую долину.
+> It was almost a kilometer long and crossed a deep valley.
 
 Unten bewegte sich ein breiter, silberner Fluss.
-> Внизу текла широкая серебристая река.
+> A wide silver river flowed below.
 
 Tarek hielt an.
-> Тарек остановился.
+> Tarek stopped.
 
 Am Anfang der Brücke stand ein Warnschild.
-> В начале моста стоял предупреждающий знак.
+> There was a warning sign at the entrance to the bridge.
 
 ACHTUNG — TRAGKRAFT UNSTABIL
-> ВНИМАНИЕ — НЕСУЩАЯ СПОСОБНОСТЬ НЕСТАБИЛЬНА
+> WARNING — UNSTABLE LOAD CAPACITY
 
 Darunter hatte jemand mit schwarzer Farbe geschrieben:
-> Под ним кто-то чёрной краской написал:
+> Underneath, someone had written in black paint:
 
 NICHT BEI DUNKELHEIT FAHREN
-> В ТЕМНОТЕ НЕ ЕЗДИТЬ
+> DO NOT DRIVE AFTER DARK
 
 Tarek sah auf die Uhr.
-> Тарек посмотрел на часы.
+> Tarek checked the time.
 
 Noch drei Stunden bis zum Abend.
-> До вечера ещё три часа.
+> Three hours until evening.
 
 „Das sollte reichen.“
-> — Должно хватить.
+> “That should be enough.”
 
 Er kontrollierte die Anzeige seines Motors.
-> Он проверил показания двигателя.
+> He checked his engine display.
 
 [system title] ANTRIEBSSYSTEM · STATUS
-> СИСТЕМА ПРИВОДА · СОСТОЯНИЕ
+> PROPULSION SYSTEM · STATUS
 [system] Ring 1: 98 % — Ring 2: 96 % — Ring 3: 71 %
-> Кольцо 1: 98 % — Кольцо 2: 96 % — Кольцо 3: 71 %
+> Ring 1: 98% — Ring 2: 96% — Ring 3: 71%
 [system success] Tragfeld: STABIL
-> Несущее поле: СТАБИЛЬНО
+> Lift field: STABLE
 
 Tarek fuhr langsam auf die Brücke.
-> Тарек медленно въехал на мост.
+> Tarek drove slowly onto the bridge.
 
 Zuerst passierte nichts.
-> Поначалу ничего не происходило.
+> At first, nothing happened.
 
 Die Räder rollten ruhig über die graue Oberfläche.
-> Колёса спокойно катились по серой поверхности.
+> The wheels rolled smoothly over the gray surface.
 Rechts und links konnte er tief ins Tal sehen.
-> Справа и слева далеко внизу виднелась долина.
+> On either side, he could see deep into the valley.
 
 Nach ungefähr dreihundert Metern begann der dritte Ring zu blinken.
-> Метров через триста третье кольцо начало мигать.
+> After about three hundred meters, the third ring began to flash.
 
 Gelb.
-> Жёлтым.
+> Yellow.
 
 Dann rot.
-> Потом красным.
+> Then red.
 
 Tarek fluchte.
-> Тарек выругался.
+> Tarek swore.
 
 „Nicht jetzt.“
-> — Только не сейчас.
+> “Not now.”
 
 Er reduzierte die Geschwindigkeit.
-> Он сбавил скорость.
+> He slowed down.
 
 Die Anzeige für das Tragfeld fiel von 100 auf 82 Prozent.
-> Показатель несущего поля упал со 100 до 82 процентов.
+> The lift field reading dropped from 100 to 82 percent.
 
 Dann auf 64.
-> Затем до 64.
+> Then to 64.
 
 Tarek hielt an.
-> Тарек остановился.
+> Tarek stopped.
 
 Er öffnete die Tür und stieg aus.
-> Он открыл дверь и вышел.
+> He opened the door and got out.
 
 Der Boden unter seinen Füßen fühlte sich fest an.
-> Под ногами чувствовалась твёрдая поверхность.
+> The ground felt solid beneath his feet.
 
 Er ging zur Seite der Brücke und sah nach unten.
-> Он подошёл к краю моста и посмотрел вниз.
+> He walked to the edge of the bridge and looked down.
 
 Der silberne Fluss bewegte sich langsam zwischen den Felsen.
-> Серебристая река медленно текла между скалами.
+> The silver river flowed slowly between the rocks.
 
 Dann bemerkte er etwas Merkwürdiges.
-> Тут он заметил нечто странное.
+> Then he noticed something strange.
 
 Ein kleiner Stein lag auf der Straße.
-> На дороге лежал маленький камень.
+> A small stone lay on the road.
 
 Tarek hob ihn auf und warf ihn über den Rand.
-> Тарек поднял его и бросил за край моста.
+> Tarek picked it up and threw it over the edge.
 
 Der Stein fiel.
-> Камень полетел вниз.
+> The stone fell.
 
 Aber nach wenigen Metern wurde er langsamer.
-> Но через несколько метров его падение замедлилось.
+> But after a few meters it slowed down.
 
 Dann blieb er für einen Moment in der Luft stehen.
-> Затем он на мгновение замер в воздухе.
+> Then it hung motionless in the air for a moment.
 
 Schließlich bewegte er sich langsam zur Seite und verschwand unter der Brücke.
-> Наконец он медленно двинулся в сторону и исчез под мостом.
+> Finally it drifted slowly sideways and disappeared under the bridge.
 
 Tarek runzelte die Stirn.
-> Тарек нахмурился.
-+ runzelte die Stirn = нахмурился
+> Tarek frowned.
++ runzelte die Stirn = frowned
 
 Er nahm einen zweiten Stein.
-> Он взял второй камень.
+> He picked up a second stone.
 
 Diesmal warf er ihn nicht über den Rand, sondern direkt nach oben.
-> На этот раз он бросил его не за край, а прямо вверх.
+> This time, instead of throwing it over the edge, he threw it straight up.
 
 Der Stein stieg ungefähr zwei Meter hoch.
-> Камень взлетел примерно на два метра.
+> The stone rose about two meters.
 
 Dann fiel er zurück.
-> Затем упал обратно.
+> Then it fell back down.
 
 Ganz normal.
-> Всё как обычно.
+> Perfectly normal.
 
 Tarek sah wieder nach unten.
-> Тарек снова посмотрел вниз.
+> Tarek looked down again.
 
 „Interessant.“
-> — Интересно.
+> “Interesting.”
 
 Er ging zurück zum Wagen und öffnete das kleine Werkzeugfach.
-> Он вернулся к машине и открыл небольшой отсек для инструментов.
+> He went back to the vehicle and opened the small tool compartment.
 
 Darin lag ein Messgerät.
-> Внутри лежал измерительный прибор.
+> Inside was a measuring device.
 
 Er schaltete es ein und hielt es über den Rand der Brücke.
-> Он включил его и протянул за край моста.
+> He switched it on and held it over the edge of the bridge.
 
 Das Gerät zeigte:
-> Прибор показывал:
+> The display read:
 
 [system] Feldstärke: 18
-> Напряжённость поля: 18
+> Field strength: 18
 
 Tarek bewegte es einen Meter nach rechts.
-> Тарек переместил прибор на метр вправо.
+> Tarek moved it one meter to the right.
 
 [system] Feldstärke: 43
-> Напряжённость поля: 43
+> Field strength: 43
 
 Noch einen Meter.
-> Ещё на метр.
+> Another meter.
 
 [system] Feldstärke: 79
-> Напряжённость поля: 79
+> Field strength: 79
 
 „Das erklärt einiges“, murmelte er.
-> — Это многое объясняет, — пробормотал он.
+> “That explains a lot,” he muttered.
 
 Die Feldstärke war auf der Brücke nicht überall gleich.
-> Напряжённость поля на мосту не везде была одинаковой.
+> The field strength varied across the bridge.
 
 Er ging langsam zurück zu seinem Wagen.
-> Он медленно пошёл обратно к машине.
+> He walked slowly back to his vehicle.
 
 Dann hörte er ein lautes Knacken.
-> Вдруг он услышал громкий треск.
+> Then he heard a loud crack.
 
 Hinter ihm bewegte sich ein Teil der Brücke.
-> За его спиной часть моста пришла в движение.
+> Part of the bridge moved behind him.
 
 Ein langer Riss erschien auf der Oberfläche.
-> На поверхности появилась длинная трещина.
+> A long crack appeared in the surface.
 
 Tarek blieb stehen.
-> Тарек остановился.
+> Tarek stopped.
 
 Noch ein Knacken.
-> Снова треск.
+> Another cracking sound.
 
 Der Riss wurde breiter.
-> Трещина стала шире.
+> The crack grew wider.
 
 Und dann brach ein großes Stück der Brücke ab.
-> И тут от моста отломился большой кусок.
+> And then a large piece of the bridge broke off.
 
 Es fiel in die Tiefe.
-> Он полетел в пропасть.
+> It fell into the depths.
 
 Tarek wartete auf das Geräusch des Aufpralls.
-> Тарек ждал звука удара.
+> Tarek waited for the sound of the impact.
 
 Aber es kam nicht.
-> Но звука так и не было.
+> But it never came.
 
 Das Stück blieb einige Meter unter der Brücke in der Luft hängen.
-> Обломок повис в воздухе в нескольких метрах под мостом.
+> The piece hung in the air a few meters below the bridge.
 
 Langsam drehte es sich.
-> Он медленно вращался.
+> It turned slowly.
 
 Dann bewegte es sich zur Seite.
-> Затем двинулся в сторону.
+> Then it moved sideways.
 
 Genau wie der kleine Stein.
-> Точно как тот маленький камень.
+> Just like the little stone.
 
 Tarek sah auf seinen Wagen.
-> Тарек посмотрел на свою машину.
+> Tarek looked at his vehicle.
 
 Er stand nur fünf Meter vom Riss entfernt.
-> Она стояла всего в пяти метрах от трещины.
+> It was only five meters from the crack.
 
 „Okay“, sagte er leise.
-> — Ладно, — тихо сказал он.
+> “Okay,” he said quietly.
 
 „Jetzt haben wir ein Problem.“
-> — Теперь у нас проблема.
+> “Now we have a problem.”
 
 ## 5. Eine unerwartete Begegnung
 Tarek rannte zum Wagen.
-> Тарек бросился к машине.
+> Tarek ran to the vehicle.
 
 Er startete den Motor.
-> Он запустил двигатель.
+> He started the engine.
 
 Der erste Ring leuchtete grün.
-> Первое кольцо светилось зелёным.
+> The first ring glowed green.
 
 Der zweite auch.
-> Второе тоже.
+> So did the second.
 
 Der dritte blieb rot.
-> Третье осталось красным.
+> The third stayed red.
 
 Die Anzeige zeigte:
-> На дисплее было:
+> The display read:
 
 [system warning] TRAGFELD: 31 %
-> НЕСУЩЕЕ ПОЛЕ: 31 %
+> LIFT FIELD: 31%
 
 Er gab vorsichtig Gas.
-> Он осторожно прибавил газу.
-+ gab vorsichtig Gas = осторожно прибавил газу
+> He gently pressed the accelerator.
++ gab vorsichtig Gas = gently pressed the accelerator
 
 Der Wagen bewegte sich ein paar Zentimeter.
-> Машина сдвинулась на несколько сантиметров.
+> The vehicle moved a few centimeters.
 
 Dann hörte er ein scharfes Geräusch.
-> Затем он услышал резкий звук.
+> Then he heard a sharp sound.
 
 Eines der Räder sank in die Oberfläche der Brücke ein.
-> Одно из колёс погрузилось в поверхность моста.
+> One of the wheels sank into the surface of the bridge.
 
 Tarek nahm sofort den Fuß vom Gas.
-> Тарек тут же убрал ногу с педали газа.
+> Tarek immediately took his foot off the accelerator.
 
 „Nein, nein, nein ...“
-> — Нет, нет, нет…
+> “No, no, no…”
 
 Er öffnete das Fenster und sah nach draußen.
-> Он открыл окно и выглянул наружу.
+> He opened the window and looked outside.
 
 Das Rad war fast zur Hälfte in der Straße verschwunden.
-> Колесо почти наполовину ушло в дорогу.
+> Almost half the wheel had disappeared into the road.
 
 Nicht in einem Loch.
-> Не в яму.
+> Not into a hole.
 
 Die Oberfläche sah noch immer glatt aus.
-> Поверхность по-прежнему выглядела гладкой.
+> The surface still looked smooth.
 
 Es war, als wäre das Rad durch festen Boden hindurchgegangen.
-> Казалось, будто колесо прошло сквозь твёрдую землю.
+> It was as if the wheel had passed through solid ground.
 
 Tarek schaltete den Motor aus.
-> Тарек выключил двигатель.
+> Tarek switched off the engine.
 
 Er hatte so etwas noch nie gesehen.
-> Такого он ещё никогда не видел.
+> He’d never seen anything like it.
 
 Plötzlich hörte er hinter sich eine Stimme.
-> Вдруг он услышал за спиной чей-то голос.
+> Suddenly he heard a voice behind him.
 
 „Du solltest den Motor nicht wieder starten.“
-> — Тебе лучше не заводить двигатель снова.
+> “You shouldn’t start the engine again.”
 
 Tarek drehte sich um.
-> Тарек обернулся.
+> Tarek turned around.
 
 Etwa zwanzig Meter entfernt stand eine junge Frau.
-> Метрах в двадцати стояла молодая женщина.
+> A young woman stood about twenty meters away.
 
 Sie trug einen langen grauen Mantel und einen Rucksack.
-> На ней был длинный серый плащ, за спиной — рюкзак.
+> She wore a long gray coat and a backpack.
 Ihre dunklen Haare waren zu einem kurzen Zopf gebunden.
-> Её тёмные волосы были собраны в короткую косу.
+> Her dark hair was tied in a short braid.
 
 „Wo kommst du denn her?“, fragte Tarek.
-> — А ты откуда взялась? — спросил Тарек.
+> “Where did you come from?” Tarek asked.
 
 Die Frau zeigte auf die andere Seite der Brücke.
-> Женщина указала на другой конец моста.
+> The woman pointed to the other side of the bridge.
 
 „Von dort.“
-> — Оттуда.
+> “Over there.”
 
 „Zu Fuß?“
-> — Пешком?
-+ Zu Fuß = пешком
+> “On foot?”
++ Zu Fuß = on foot
 
 „Ja.“
-> — Да.
+> “Yes.”
 
 Tarek sah auf den beschädigten Boden.
-> Тарек посмотрел на повреждённое покрытие.
+> Tarek looked at the damaged ground.
 
 „Das ist ziemlich gefährlich.“
-> — Это довольно опасно.
+> “That’s pretty dangerous.”
 
 „Weniger gefährlich als mit einem Wagen.“
-> — Менее опасно, чем на машине.
+> “Less dangerous than driving.”
 
 Sie kam näher und betrachtete das eingesunkene Rad.
-> Она подошла ближе и осмотрела провалившееся колесо.
+> She came closer and examined the sunken wheel.
 
 „Du hast drei Ringe?“
-> — У тебя три кольца?
+> “You have three rings?”
 
 „Ja.“
-> — Да.
+> “Yes.”
 
 „Dann funktioniert dein Wagen mit einem alten Feldmotor.“
-> — Значит, у тебя машина со старым полевым двигателем.
+> “Then your vehicle runs on an old field motor.”
 
 Tarek verschränkte die Arme.
-> Тарек скрестил руки на груди.
+> Tarek folded his arms.
 
 „Er funktioniert normalerweise sehr gut.“
-> — Обычно он работает очень хорошо.
+> “It normally works very well.”
 
 „Das habe ich nicht bestritten.“
-> — Я этого и не оспаривала.
+> “I didn’t dispute that.”
 
 Die Frau kniete sich neben das Rad.
-> Женщина опустилась на колени рядом с колесом.
+> The woman knelt beside the wheel.
 
 Sie nahm ein kleines Gerät aus ihrer Tasche und hielt es an die Straße.
-> Она достала из сумки маленький прибор и приложила его к дороге.
+> She took a small device from her bag and held it against the road.
 
 Das Gerät machte ein leises Geräusch.
-> Прибор издал тихий звук.
+> The device made a soft sound.
 
 „Wie lange stehst du schon hier?“, fragte sie.
-> — Давно ты здесь стоишь? — спросила она.
+> “How long have you been here?” she asked.
 
 „Vielleicht zehn Minuten.“
-> — Минут десять, наверное.
+> “Maybe ten minutes.”
 
 „Dann haben wir nicht viel Zeit.“
-> — Тогда у нас мало времени.
+> “Then we don’t have much time.”
 
 „Warum?“
-> — Почему?
+> “Why?”
 
 Sie zeigte auf die Anzeige.
-> Она указала на дисплей.
+> She pointed to the display.
 
 [system] Feldstärke: 12
-> Напряжённость поля: 12
+> Field strength: 12
 
 „Weil die Brücke gerade abschaltet.“
-> — Потому что мост прямо сейчас отключается.
+> “Because the bridge is shutting down.”
 
 Tarek sah sie überrascht an.
-> Тарек удивлённо посмотрел на неё.
+> Tarek looked at her in surprise.
 
 „Brücken schalten nicht ab.“
-> — Мосты не отключаются.
+> “Bridges don’t shut down.”
 
 Die Frau stand auf.
-> Женщина встала.
+> The woman stood up.
 
 „Diese schon.“
-> — Этот отключается.
+> “This one does.”
 
 „Und woher weißt du das?“
-> — И откуда ты это знаешь?
+> “And how do you know that?”
 
 Sie sah zum anderen Ende der Brücke.
-> Она посмотрела на другой конец моста.
+> She looked toward the other end of the bridge.
 
 „Weil ich seit drei Tagen versuche herauszufinden, warum.“
-> — Потому что я уже три дня пытаюсь выяснить, почему.
+> “Because I’ve spent the last three days trying to find out why.”
 
 Tarek wollte etwas sagen, aber plötzlich bewegte sich der Wagen.
-> Тарек хотел что-то сказать, но вдруг машина сдвинулась.
+> Tarek wanted to say something, but suddenly the vehicle moved.
 
 Nicht nach vorne.
-> Не вперёд.
+> Not forward.
 
 Nach unten.
-> Вниз.
+> Down.
 
 Nur ein paar Zentimeter.
-> Всего на несколько сантиметров.
+> Just a few centimeters.
 
 Doch genug, um Tarek nervös zu machen.
-> Но этого хватило, чтобы Тарек занервничал.
+> But enough to make Tarek nervous.
 
 Die Frau packte seinen Arm.
-> Женщина схватила его за руку.
+> The woman grabbed his arm.
 
 „Hör zu.
-> — Слушай.
+> “Listen.
 Wenn du deine Ladung behalten willst, müssen wir jetzt etwas ausprobieren.“
-> Если хочешь сохранить груз, нам надо сейчас кое-что попробовать.
+> If you want to keep your cargo, we need to try something right now.”
 
 „Was denn?“
-> — Что именно?
+> “What?”
 
 Sie zeigte auf die drei Ringe im Motor.
-> Она указала на три кольца в двигателе.
+> She pointed at the three rings in the engine.
 
 „Wir müssen den dritten Ring ausschalten.“
-> — Нам нужно отключить третье кольцо.
+> “We need to switch off the third ring.”
 
 Tarek starrte sie an.
-> Тарек уставился на неё.
+> Tarek stared at her.
 
 „Dann hat der Wagen keine stabile Lastverteilung mehr!“
-> — Тогда у машины нарушится распределение нагрузки!
+> “Then the vehicle won’t have stable load distribution anymore!”
 
 „Genau.“
-> — Именно.
+> “Exactly.”
 
 „Dann fällt er doch erst recht durch die Brücke!“
-> — Тогда она и подавно провалится сквозь мост!
-+ erst recht = тем более, и подавно
+> “Then it’ll be even more likely to fall through the bridge!”
++ erst recht = even more so
 
 Die Frau lächelte kurz.
-> Женщина на мгновение улыбнулась.
+> The woman smiled briefly.
 
 „Nur wenn die Brücke wirklich das tut, was du glaubst.“
-> — Только если мост и правда делает то, что ты думаешь.
+> “Only if the bridge really does what you think it does.”
 
 Tarek sah auf den Riss hinter dem Wagen.
-> Тарек взглянул на трещину позади машины.
+> Tarek looked at the crack behind the vehicle.
 
 Dann auf das Rad, das noch immer im Boden steckte.
-> Потом на колесо, которое всё ещё торчало в покрытии.
+> Then at the wheel still stuck in the ground.
 
 Schließlich fragte er:
-> Наконец он спросил:
+> Finally he asked:
 
 „Und was glaubst du, was sie tut?“
-> — А что, по-твоему, он делает?
+> “And what do you think it does?”
 
 Die Frau öffnete ihren Rucksack.
-> Женщина открыла рюкзак.
+> The woman opened her backpack.
 
 Darin lagen mehrere alte Metallteile und ein kleines Notizbuch voller Zeichnungen.
-> Внутри лежали несколько старых металлических деталей и маленький блокнот, полный рисунков.
+> Inside were several old metal parts and a small notebook full of drawings.
 
 „Ich glaube“, sagte sie, „dass wir seit sehr langer Zeit unsere Straßen falsch benutzen.“
-> — Думаю, — сказала она, — что мы уже очень давно неправильно пользуемся нашими дорогами.
+> “I think,” she said, “we’ve been using our roads the wrong way for a very long time.”
 
 Fortsetzung folgt.
-> Продолжение следует.
+> To be continued.

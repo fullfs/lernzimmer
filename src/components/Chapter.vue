@@ -33,14 +33,14 @@ function expand(i: number) {
 function add(items: string[][]) {
   let n = 0
   for (const [de, ru] of items) if (!has(de) && a.add({ de, ru, src: t.series + ' ' + t.num })) n++
-  a.notify(n ? 'Добавлено слов: ' + n : 'Уже в тренажёре')
+  a.notify(n ? 'Words added: ' + n : 'Already in your practice list')
 }
 function has(de: string) {
   return a.cards.some((c) => c.de === de)
 }
 async function find(q: string) {
   const i = t.sents.findIndex((s) => s.de.toLowerCase().includes(q.toLowerCase()))
-  if (i < 0) return a.notify('Не нашлось')
+  if (i < 0) return a.notify('Not found')
   a.sub = 'read'
   await nextTick()
   const target = document.querySelector('#reader .s[data-i="' + i + '"]')
@@ -50,10 +50,10 @@ async function find(q: string) {
 }
 </script>
 <template>
-  <button class="back" data-act="closeText" @click="a.open(null)">‹ Все тексты</button>
+  <button class="back" data-act="closeText" @click="a.open(null)">‹ All texts</button>
   <div class="seg">
     <button data-act="sub" data-v="read" :class="{ on: a.sub === 'read' }" @click="a.sub = 'read'">
-      Текст</button
+      Text</button
     ><button
       v-if="t.ex?.length"
       data-act="sub"
@@ -61,9 +61,9 @@ async function find(q: string) {
       :class="{ on: a.sub === 'ex' }"
       @click="a.sub = 'ex'"
     >
-      Задания</button
+      Exercises</button
     ><button data-act="sub" data-v="voc" :class="{ on: a.sub === 'voc' }" @click="a.sub = 'voc'">
-      Слова
+      Words
     </button>
   </div>
   <div class="titlebox">
@@ -71,21 +71,21 @@ async function find(q: string) {
     <div class="tt">{{ t.title }}</div>
   </div>
   <div v-if="prev || next" class="chnav">
-    <button v-if="prev" class="btn sm ghost" @click="a.open(prev.id)">‹ Kapitel {{ prev.num }}</button
+    <button v-if="prev" class="btn sm ghost" @click="a.open(prev.id)">‹ Chapter {{ prev.num }}</button
     ><span v-else /><button v-if="next" class="btn sm ghost" @click="a.open(next.id)">
-      Kapitel {{ next.num }} ›
+      Chapter {{ next.num }} ›
     </button>
   </div>
   <template v-if="a.sub === 'read'">
     <Reader :chapter="t" />
     <div class="row" style="justify-content: center; margin: 14px 0">
-      <button v-if="t.ex?.length" class="btn ghost" @click="a.sub = 'ex'">К заданиям</button
-      ><button class="btn" v-if="next" @click="a.open(next.id)">Kapitel {{ next.num }} →</button>
+      <button v-if="t.ex?.length" class="btn ghost" @click="a.sub = 'ex'">Go to exercises</button
+      ><button class="btn" v-if="next" @click="a.open(next.id)">Chapter {{ next.num }} →</button>
     </div>
   </template>
   <template v-else-if="a.sub === 'ex'">
     <p class="small muted" style="text-align: center">
-      Тапни по заданию, чтобы увидеть ответ. ✓ — отметить упражнение сделанным.
+      Tap a question to see the answer. Tap ✓ to mark the exercise as complete.
     </p>
     <div v-for="(ex, i) in t.ex" :key="i" class="card ex">
       <h3>
@@ -94,7 +94,7 @@ async function find(q: string) {
           class="heart"
           :class="{ on: done[i] }"
           data-act="exDone"
-          aria-label="Отметить выполнение"
+          aria-label="Toggle completion"
           @click="mark(i)"
         >
           ✓
@@ -103,7 +103,7 @@ async function find(q: string) {
       <div class="note" v-if="ex.note">{{ ex.note }}</div>
       <div class="row" style="margin: 4px 0 6px">
         <button class="btn sm ghost" @click="expand(i)">
-          {{ all(i) ? 'Скрыть ответы' : 'Показать все ответы' }}
+          {{ all(i) ? 'Hide answers' : 'Show all answers' }}
         </button>
       </div>
       <div
@@ -116,11 +116,11 @@ async function find(q: string) {
         <div class="q">
           <span class="n">{{ item.n }}</span
           ><span>{{ item.q }}</span
-          ><span class="peek">ответ ▾</span>
+          ><span class="peek">Answer ▾</span>
         </div>
         <div class="a">
           {{ item.a }}
-          <button class="find" v-if="item.f" @click.stop="find(item.f)">Найти в тексте</button>
+          <button class="find" v-if="item.f" @click.stop="find(item.f)">Find in text</button>
         </div>
       </div>
     </div>
@@ -129,7 +129,7 @@ async function find(q: string) {
     <div v-for="list in t.words" :key="list.t" class="card">
       <h3>{{ list.t }}</h3>
       <div class="row" style="margin-bottom: 6px">
-        <button class="btn sm" @click="add(list.items)">Всё в мои слова</button>
+        <button class="btn sm" @click="add(list.items)">Add all to My words</button>
       </div>
       <ul class="wl">
         <li v-for="pair in list.items" :key="pair[0]">
@@ -139,7 +139,7 @@ async function find(q: string) {
             class="star"
             :class="{ on: has(pair[0]) }"
             @click="add([pair])"
-            aria-label="Добавить в мои слова"
+            aria-label="Add to My words"
           >
             ★
           </button>

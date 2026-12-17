@@ -9,7 +9,7 @@ export function speak(s: string) {
     speechSynthesis.cancel()
     speechSynthesis.speak(u)
   } catch {
-    useApp().notify('Озвучка недоступна')
+    useApp().notify('Audio unavailable')
   }
 }
 export const bare = (x: string) => x.replace(/^(der|die|das|sich) /, '')

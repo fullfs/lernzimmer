@@ -75,19 +75,19 @@ watch(
             class="btn sm ghost"
             @click="speak(s.whole ? s.sentence!.de : s.word || s.de)"
           >
-            Озвучить
+            Listen
           </button>
           <template v-if="!s.whole">
             <button v-if="s.sentence" data-act="sent" class="btn sm ghost" @click="whole">
-              Всё предложение
+              Full sentence
             </button>
             <button
               class="btn sm"
               :data-act="s.word ? 'addGloss' : 'addDict'"
               :class="{ ghost: added }"
-              @click="!added && a.add(s) && a.notify('Добавлено в «Мои слова»')"
+              @click="!added && a.add(s) && a.notify('Added to My words')"
             >
-              {{ added ? 'Уже в словах' : 'В мои слова' }}
+              {{ added ? 'Already saved' : 'Add to My words' }}
             </button>
           </template>
         </div>

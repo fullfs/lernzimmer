@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useApp } from '../store'
+import { useApp, updateTranslations } from '../store'
 import { books } from '../content'
 import { online, checkUpdate } from '../pwa'
 import { durable } from '../storage'
+const themes = { system: 'System', light: 'Light', dark: 'Dark' } as const
 const a = useApp(),
   code = ref(''),
   version = __VERSION__
@@ -24,9 +25,9 @@ async function copy() {
   )
   try {
     await navigator.clipboard.writeText(code.value)
-    a.notify('Код скопирован')
+    a.notify('Code copied')
   } catch {
-    a.notify('Скопируй код из поля')
+    a.notify('Copy the code from the text box')
   }
 }
 async function restore(file?: File) {
@@ -47,12 +48,13 @@ async function restore(file?: File) {
       !b.set?.fs
     )
       throw Error()
-    if (!confirm('Заменить текущий прогресс данными из копии?')) return
+    if (!confirm('Replace your current progress with this backup?')) return
     const { read, vprog, words, drills, set, vset } = b
+    updateTranslations(words)
     a.data = { read, vprog, words, drills, set, vset, activeReader: null }
-    a.notify('Прогресс загружен')
+    a.notify('Progress restored')
   } catch {
-    a.notify('Не удалось прочитать копию')
+    a.notify('Couldn’t read the backup')
   }
 }
 function upload(e: Event) {
@@ -62,10 +64,25 @@ function upload(e: Event) {
 }
 </script>
 <template>
-  <button class="back" data-act="closeSet" @click="a.settings = false">‹ Назад</button>
-  <h2>Настройки</h2>
+  <button class="back" data-act="closeSet" @click="a.settings = false">‹ Back</button>
+  <h2>Settings</h2>
   <div class="card">
-    <h3>Размер текста в читалке</h3>
+    <h3>Theme</h3>
+    <div class="pills" role="group" aria-label="Theme">
+      <button
+        v-for="(label, mode) in themes"
+        :key="mode"
+        :data-mode="mode"
+        :aria-pressed="(a.data.set.theme ?? 'system') === mode"
+        :class="{ on: (a.data.set.theme ?? 'system') === mode }"
+        @click="a.data.set.theme = mode"
+      >
+        {{ label }}
+      </button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Reader text size</h3>
     <div class="pills">
       <button
         v-for="n in [16, 17, 18, 19, 20, 22, 24]"
@@ -80,21 +97,19 @@ function upload(e: Event) {
     </div>
   </div>
   <div class="card">
-    <h3>Прогресс</h3>
+    <h3>Progress</h3>
     <p class="small">
       {{
         durable
-          ? 'Прогресс сохраняется в этом браузере.'
-          : 'Браузер не даёт сохранить прогресс. Скачай резервную копию.'
+          ? 'Your progress is saved in this browser.'
+          : 'This browser can’t save your progress. Download a backup.'
       }}
     </p>
-    <p v-if="!online" class="small muted">
-      Перед заменой файла новой версией на всякий случай сохрани копию прогресса.
-    </p>
+    <p v-if="!online" class="small muted">Back up your progress before replacing the app file.</p>
     <div class="row">
-      <button class="btn sm" data-act="exportFile" @click="download">⬇ Сохранить копию</button
+      <button class="btn sm" data-act="exportFile" @click="download">⬇ Download backup</button
       ><label class="btn sm ghost"
-        >Загрузить копию<input
+        >Restore backup<input
           type="file"
           accept=".json,application/json,text/plain"
           id="impFile"
@@ -103,32 +118,28 @@ function upload(e: Event) {
       /></label>
     </div>
     <details style="margin-top: 10px">
-      <summary class="small">Через текст (если файл не скачивается)</summary>
+      <summary class="small">Use a backup code instead</summary>
       <div class="field">
-        <textarea id="bk" v-model="code" rows="3" placeholder="Сюда можно вставить код копии"></textarea>
+        <textarea id="bk" v-model="code" rows="3" placeholder="Paste your backup code here"></textarea>
       </div>
       <div class="row">
-        <button class="btn sm ghost" data-act="copyCode" @click="copy">Скопировать код</button
-        ><button class="btn sm ghost" @click="restore()">Загрузить из кода</button>
+        <button class="btn sm ghost" data-act="copyCode" @click="copy">Copy code</button
+        ><button class="btn sm ghost" @click="restore()">Restore from code</button>
       </div>
     </details>
   </div>
   <div class="card">
-    <h3>О приложении</h3>
+    <h3>About</h3>
     <p class="small">
-      Версия от {{ version }}. Текстов: {{ books.length }}. Слов в тренажёре: {{ a.cards.length }}.
+      Version {{ version }}. Texts: {{ books.length }}. Practice words: {{ a.cards.length }}.
     </p>
     <template v-if="online"
       ><p class="small muted">
-        При подключении к интернету приложение проверяет обновления. Прогресс хранится на этом
-        устройстве.
+        The app checks for updates when online. Your progress stays on this device.
       </p>
       <div class="row">
-        <button class="btn sm ghost" @click="checkUpdate">Проверить обновление</button>
+        <button class="btn sm ghost" @click="checkUpdate">Check for updates</button>
       </div></template
     >
-    <p v-else class="small muted">
-      Для обновления замени <b>Deutsch.html</b> новым файлом с тем же именем.
-    </p>
   </div>
 </template>

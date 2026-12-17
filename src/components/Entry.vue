@@ -36,9 +36,8 @@ function insert(key: string) {
       </button>
     </div>
     <div class="row">
-      <button class="btn" data-act="check" style="flex: 1" @click="emit('answer', values)">
-        Проверить</button
-      ><button class="btn ghost" data-act="dunno" @click="emit('skip')">Не знаю</button>
+      <button class="btn" data-act="check" style="flex: 1" @click="emit('answer', values)">Check</button
+      ><button class="btn ghost" data-act="dunno" @click="emit('skip')">I don’t know</button>
     </div>
   </div>
 </template>

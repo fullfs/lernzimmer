@@ -1,8 +1,8 @@
 {
   "name": "Lernzimmer",
   "short_name": "Lernzimmer",
-  "description": "Тексты, задания и тренажёры для немецкого",
-  "lang": "ru",
+  "description": "German reading practice, exercises and drills",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

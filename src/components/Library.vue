@@ -6,11 +6,7 @@ const a = useApp()
 const last = computed(() => book(a.data.read.last?.id ?? null))
 const series = [...new Set(books.map((b) => b.series))]
 const done = (t: Chapter) => t.ex?.filter((_, i) => a.data.read.done[t.id]?.[i]).length || 0
-function plural(n: number, a: string, b: string, c: string) {
-  const m = n % 100,
-    k = n % 10
-  return m > 10 && m < 20 ? c : k === 1 ? a : k >= 2 && k <= 4 ? b : c
-}
+
 function greet() {
   const hr = new Date().getHours()
   return hr < 5 ? 'Gute Nacht!' : hr < 11 ? 'Guten Morgen!' : hr < 18 ? 'Hallo!' : 'Guten Abend!'
@@ -36,12 +32,12 @@ function greet() {
     <div>
       <b>{{ greet() }}</b>
       <div class="small muted">
-        Тапни по слову — перевод слова. Два быстрых тапа — перевод всего предложения.
+        Tap a word for its translation. Double-tap to translate the whole sentence.
       </div>
     </div>
   </div>
   <button v-if="last" class="card chapter" data-act="open" :data-id="last.id" @click="a.open(last.id)">
-    <div class="small muted" style="font-weight: 800">ПРОДОЛЖИТЬ ЧТЕНИЕ</div>
+    <div class="small muted" style="font-weight: 800">CONTINUE READING</div>
     <div class="ep" style="margin-top: 6px">
       <div class="num">{{ last.num }}</div>
       <div>
@@ -65,13 +61,13 @@ function greet() {
         <div style="flex: 1; min-width: 0">
           <div class="t">{{ t.title }}</div>
           <div class="sub">
-            Kapitel {{ t.num }} · {{ t.sents.length }}
-            {{ plural(t.sents.length, 'предложение', 'предложения', 'предложений')
-            }}{{ a.data.read.seen[t.id] ? ' · открыт' : '' }}
+            Chapter {{ t.num }} · {{ t.sents.length }}
+            {{ t.sents.length === 1 ? 'sentence' : 'sentences'
+            }}{{ a.data.read.seen[t.id] ? ' · opened' : '' }}
           </div>
           <template v-if="t.ex?.length"
             ><div class="bar"><i :style="{ width: (done(t) * 100) / t.ex.length + '%' }" /></div>
-            <div class="sub">Упражнения: {{ done(t) }} из {{ t.ex.length }}</div></template
+            <div class="sub">Exercises: {{ done(t) }} of {{ t.ex.length }}</div></template
           >
         </div>
       </div>

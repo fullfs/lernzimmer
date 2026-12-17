@@ -13,24 +13,24 @@ export function register() {
   })
   sw.register('./sw.js')
     .then((r) => (registration = r))
-    .catch(() => useApp().notify('Не удалось включить офлайн-режим'))
+    .catch(() => useApp().notify('Couldn’t enable offline mode'))
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) registration?.update().catch(() => {})
   })
 }
 export async function checkUpdate() {
   const app = useApp()
-  if (!registration) return app.notify('Проверка недоступна')
+  if (!registration) return app.notify('Can’t check for updates')
   try {
     await registration.update()
     app.notify(
       registration.installing
-        ? 'Обновление загружается'
+        ? 'Downloading update'
         : updateReady.value
-          ? 'Обновление готово'
-          : 'У тебя последняя версия',
+          ? 'Update ready'
+          : 'You’re up to date',
     )
   } catch {
-    app.notify('Нет интернета')
+    app.notify('No internet connection')
   }
 }

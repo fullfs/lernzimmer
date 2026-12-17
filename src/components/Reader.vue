@@ -18,7 +18,7 @@ function tap(e: MouseEvent) {
   const el = w.closest<HTMLElement>('.s')!
   const sentence = t.sents[Number(el.dataset.i)]
   const word = w.textContent!
-  const [de, ru] = G.e[glossIdx(word)] ?? [word, 'Нет в словарике']
+  const [de, ru] = G.e[glossIdx(word)] ?? [word, 'Not in the glossary']
   const whole = last === w && Date.now() - time < 380
   last = whole ? undefined : w
   time = Date.now()
@@ -103,6 +103,6 @@ onBeforeUnmount(() => {
           ></template>
         </p> </template
     ></template>
-    <p class="hint">Ende von Kapitel {{ t.num }}</p>
+    <p class="hint">Ende von Chapter {{ t.num }}</p>
   </div>
 </template>
