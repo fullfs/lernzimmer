@@ -38,3 +38,13 @@ For rollback, fetch the desired version with `GET /api/chapters?id=nacht01&revis
 The server uses DATABASE_URL and SYNC_SECRET from the existing Vercel project. Set a distinct random CONTENT_SECRET (32 random bytes encoded in hex) in Vercel before deploying. Only the content key can publish. The catalog and latest chapters are public. Use `GET /api/chapters?id=regeln01&format=text` for bilingual plain text. Revision history requires authentication. Cached chapters stay on the device when disconnected.
 
 The API is the source of all chapters. Preserve the optional cover data URL and glossary forms when editing.
+
+## MCP
+
+Connect a remote Streamable HTTP client to `https://lernzimmer-xi.vercel.app/api/mcp`. Choose mixed authentication and dynamic client registration. The server accepts the ChatGPT and Claude web callback URLs. Read access is anonymous. A write triggers an OAuth authorization code flow with PKCE S256. Only enter the content key on the HTTPS consent page at `lernzimmer-xi.vercel.app`. Never include the key in chat, tool arguments or a URL.
+
+- `list_chapters` returns the catalog.
+- `get_chapter` takes an ID and optionally a zero-based start, limit and includeGlossary. Follow next until it is null before editing. The server omits cover data.
+- `publish_chapter` takes the same revision and chapter fields as REST. Send all sentences and wait for explicit user approval before publishing. The server preserves an omitted cover, glossary, words or exercises on an update. A conflict requires reading the latest revision again.
+
+Consent grants publication rights to all chapters. The client receives an hour-long access token and a rotating refresh token valid for 30 days. Tokens do not grant progress access. To revoke all MCP sessions immediately, delete rows from the dedicated lernzimmer_oauth table in Neon. This also invalidates pending authorization codes.
