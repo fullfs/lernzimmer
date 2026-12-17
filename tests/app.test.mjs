@@ -354,3 +354,77 @@ test('Reading progress follows scrolling and restores with the chapter', async (
   await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await p.getByText('100%').waitFor({ timeout: 3000 })
 })
+
+test('Sync merges offline words and transfers reading position between devices', async (t) => {
+  const mobile = await fresh(t),
+    desktop = await fresh(t, 1280)
+  let revision = 0,
+    data = null,
+    offline = false,
+    conflict = false
+  const secret = 'x'.repeat(64)
+  for (const p of [mobile, desktop]) {
+    await p.route('https://lernzimmer-xi.vercel.app/api/sync', async (route) => {
+      const req = route.request()
+      if (offline && p === mobile) return route.abort()
+      if (req.headers().authorization !== 'Bearer ' + secret) return route.fulfill({ status: 401 })
+      if (req.method() === 'PUT') {
+        const body = req.postDataJSON()
+        if (conflict) {
+          conflict = false
+          revision++
+          data.words.third = { de: 'Wald', ru: 'forest' }
+        }
+        if (body.revision !== revision) return route.fulfill({ status: 409 })
+        data = body.data
+        revision++
+      }
+      return route.fulfill({ json: { revision, data } })
+    })
+    await p.goto(url)
+  }
+  async function connect(p) {
+    await p.click('#setBtn')
+    await p.fill('[aria-label="Sync key"]', secret)
+    await p.getByText('Connect', { exact: true }).click()
+    await p.getByText('Synced', { exact: true }).waitFor()
+    await p.click('[data-act=closeSet]')
+  }
+  async function add(p, de, ru) {
+    await p.click('[data-tab=words]')
+    await p.click('[data-det=mine] summary')
+    await p.fill('#nwDe', de)
+    await p.fill('#nwRu', ru)
+    await p.click('[data-act=addMine]')
+  }
+  await mobile.click('[data-id=regeln01]')
+  await mobile.waitForSelector('#reader')
+  await mobile.evaluate(() => window.scrollTo(0, 3200))
+  await connect(mobile)
+  assert.ok(data.read.pos.regeln01.index > 0)
+  assert.equal(data.set, undefined)
+  await connect(desktop)
+  await desktop.click('[data-id=regeln01]')
+  await desktop.waitForFunction(() => scrollY > 500)
+  offline = true
+  await add(mobile, 'Hund', 'dog')
+  await mobile.click('#setBtn')
+  await mobile.getByText('Sync now').click()
+  await mobile.getByText(/Sync failed/).waitFor()
+  await add(desktop, 'Katze', 'cat')
+  await desktop.click('#setBtn')
+  await desktop.getByText('Sync now').click()
+  await desktop.getByText('Synced', { exact: true }).waitFor()
+  offline = false
+  conflict = true
+  await mobile.evaluate(() => window.dispatchEvent(new Event('online')))
+  await mobile.getByText('Synced', { exact: true }).waitFor()
+  assert.deepEqual(
+    Object.values(data.words)
+      .map((w) => w.de)
+      .sort(),
+    ['Hund', 'Katze', 'Wald'],
+  )
+  await mobile.click('[data-act=closeSet]')
+  await mobile.getByText('forest', { exact: true }).waitFor()
+})

@@ -4,6 +4,7 @@ import App from './App.vue'
 import { useApp } from './store'
 import { installNavigation } from './navigation'
 import './style.css'
+import { startSync } from './sync'
 
 history.scrollRestoration = 'manual'
 const app = createApp(App).use(createPinia())
@@ -25,4 +26,5 @@ useApp()
     system.addEventListener('change', applyTheme)
     installNavigation()
     app.mount('#root')
+    startSync(store)
   })

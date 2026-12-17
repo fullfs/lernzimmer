@@ -4,6 +4,12 @@ import { useApp, updateTranslations } from '../store'
 import { books } from '../content'
 import { online, checkUpdate } from '../pwa'
 import { durable } from '../storage'
+import { busy, connected, disconnect, status, sync } from '../sync'
+const secret = ref('')
+async function connect() {
+  await sync(secret.value.trim())
+  if (connected.value) secret.value = ''
+}
 const themes = { system: 'System', light: 'Light', dark: 'Dark' } as const
 const a = useApp(),
   code = ref(''),
@@ -95,6 +101,30 @@ function upload(e: Event) {
         {{ n }}
       </button>
     </div>
+  </div>
+  <div class="card">
+    <h3>Sync</h3>
+    <p class="small muted">
+      Sync reading progress, saved words and practice across your devices. Theme and text size stay on
+      this device.
+    </p>
+    <form v-if="!connected" class="row" @submit.prevent="connect">
+      <input
+        v-model="secret"
+        type="password"
+        aria-label="Sync key"
+        placeholder="Sync key"
+        autocomplete="off"
+        style="flex: 1; min-width: 0"
+        required
+      />
+      <button class="btn sm" :disabled="busy">Connect</button>
+    </form>
+    <div v-else class="row">
+      <button class="btn sm" :disabled="busy" @click="sync()">Sync now</button>
+      <button class="btn sm ghost" :disabled="busy" @click="disconnect">Disconnect</button>
+    </div>
+    <p v-if="status" role="status" class="small">{{ status }}</p>
   </div>
   <div class="card">
     <h3>Progress</h3>

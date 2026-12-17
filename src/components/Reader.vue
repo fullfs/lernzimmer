@@ -77,7 +77,7 @@ function schedule() {
 function hide() {
   if (document.hidden) save()
 }
-onMounted(() => {
+function restorePosition() {
   const pos = a.data.read.pos[t.id]
   const index = typeof pos === 'number' ? pos : pos?.index
   const target = reader.value!.querySelector('.s[data-i="' + index + '"]')
@@ -88,6 +88,16 @@ onMounted(() => {
       target.getBoundingClientRect().top - edge() - (typeof pos === 'number' ? 0 : pos.offset),
     )
   updateProgress()
+}
+watch(
+  () => a.data.read,
+  (read, previous) => {
+    if (JSON.stringify(read.pos[t.id]) !== JSON.stringify(previous.pos[t.id])) restorePosition()
+  },
+  { flush: 'post' },
+)
+onMounted(() => {
+  restorePosition()
   window.addEventListener('resize', updateProgress)
   window.addEventListener('scroll', schedule, { passive: true })
   window.addEventListener('pagehide', save)
