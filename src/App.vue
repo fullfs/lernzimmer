@@ -11,6 +11,11 @@ import Sheet from './components/Sheet.vue'
 import { updateReady, register } from './pwa'
 const a = useApp()
 
+function home() {
+  if (a.tab === 'texts' && !a.chapter && !a.settings) window.scrollTo(0, 0)
+  a.open(null)
+  go('texts')
+}
 function go(t: Tab) {
   if (t === a.tab && !a.settings) {
     if (t === 'texts') a.open(null)
@@ -39,20 +44,24 @@ function reload() {
 </script>
 <template>
   <header class="top">
-    <svg
-      aria-hidden="true"
-      width="46"
-      height="46"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.7"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21" />
-    </svg>
-    <h1>Lernzimmer<small>Deutsch · A2–B1</small></h1>
+    <h1>
+      <button class="home" aria-label="Lernzimmer home" @click="home">
+        <svg
+          aria-hidden="true"
+          width="46"
+          height="46"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21" />
+        </svg>
+        <span>Lernzimmer<small>Deutsch · A2–B1</small></span>
+      </button>
+    </h1>
     <div class="sp"></div>
     <button class="iconbtn" id="setBtn" @click="a.settings = !a.settings" aria-label="Settings">
       <svg

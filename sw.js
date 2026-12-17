@@ -1,5 +1,5 @@
 /* Lernzimmer — работа без интернета и автообновление */
-const BUILD = "009990fc2e3f0d1a";
+const BUILD = "c10e0f4c36c30ac5";
 const CACHE = "lz-" + BUILD;
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png?v=book3", "icon-512.png?v=book3", "icon-maskable-512.png?v=book3"];
 self.addEventListener("install", e => {
