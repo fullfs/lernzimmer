@@ -48,3 +48,9 @@ Connect a remote Streamable HTTP client to `https://lernzimmer-xi.vercel.app/api
 - `publish_chapter` takes the same revision and chapter fields as REST. Send all sentences and wait for explicit user approval before publishing. The server preserves an omitted cover, glossary, words or exercises on an update. A conflict requires reading the latest revision again.
 
 Consent grants publication rights to all chapters. The client receives an hour-long access token and a rotating refresh token valid for 30 days. Tokens do not grant progress access. To revoke all MCP sessions immediately, delete rows from the dedicated lernzimmer_oauth table in Neon. This also invalidates pending authorization codes.
+
+## Removing a chapter
+
+Use `delete_chapter` over MCP with the chapters.write permission, or `DELETE /api/chapters?id=demo&revision=2` with the publishing key. Always obtain the current revision from the catalog and act only on an explicit request for that chapter. A conflict requires another review. The operation removes the chapter from public reading and returns the ID and the new deletion revision. Clients clear the cached chapter on the next successful catalog refresh. Offline copies may remain until then.
+
+To restore, fetch a previous revision with the content key and PUT its chapter with the deletion revision returned at removal. Keep this revision number for recovery. Personal reading progress and saved words remain intact.

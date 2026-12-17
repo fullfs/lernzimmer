@@ -5,9 +5,9 @@ import { useApp } from '../store'
 import Reader from './Reader.vue'
 const { chapter: t } = defineProps<{ chapter: Chapter }>()
 const a = useApp()
-const siblings = books.filter((b) => b.series === t.series).sort((a, b) => a.num - b.num)
-const prev = siblings[siblings.indexOf(t) - 1],
-  next = siblings[siblings.indexOf(t) + 1]
+const siblings = computed(() => books.filter((b) => b.series === t.series).sort((a, b) => a.num - b.num))
+const prev = computed(() => siblings.value[siblings.value.indexOf(t) - 1]),
+  next = computed(() => siblings.value[siblings.value.indexOf(t) + 1])
 const revealed = ref(new Set<string>())
 const done = computed(() => a.data.read.done[t.id] || {})
 function mark(i: number) {

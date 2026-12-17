@@ -2,7 +2,7 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
-import { publication, chapter } from './chapters.js'
+import { publication, chapter, deletion } from './chapters.js'
 import { challenge, scope, resource, issuer } from './oauth.js'
 
 const read = z.strictObject({
@@ -44,6 +44,12 @@ const tools = [
     publication,
     true,
   ),
+  tool(
+    'delete_chapter',
+    'Remove one published chapter only on explicit user request. Use the exact ID and current revision from list_chapters. Never retry a conflict automatically. Historical revisions are retained.',
+    deletion,
+    true,
+  ),
 ]
 const result = (data, isError = false) => ({
   content: [{ type: 'text', text: JSON.stringify(data) }],
@@ -66,12 +72,17 @@ export async function callTool(name, args, run, authorized) {
         chapter: { ...meta, glossary: includeGlossary ? glossary : undefined, sentences: slice },
       })
     }
-    if (name !== 'publish_chapter') return result({ error: 'Unknown tool' }, true)
+    if (name !== 'publish_chapter' && name !== 'delete_chapter')
+      return result({ error: 'Unknown tool' }, true)
     if (!(await authorized()))
       return {
-        ...result({ error: 'Connect Lernzimmer to publish.' }, true),
+        ...result({ error: 'Connect Lernzimmer to manage chapters.' }, true),
         _meta: { 'mcp/www_authenticate': [challenge] },
       }
+    if (name === 'delete_chapter') {
+      const row = await run('delete', deletion.parse(args))
+      return row ? result(row) : result({ error: 'Chapter missing or revision conflict' }, true)
+    }
     const { revision, chapter: c } = publication.parse(args)
     if (revision) {
       const current = await run('read', { id: c.id, revision: null })

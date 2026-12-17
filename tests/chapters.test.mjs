@@ -73,7 +73,18 @@ test('Publish, validate, read history and reject stale edits', async (t) => {
     (await request('GET', { id: 'demo' }, null, env.SYNC_SECRET)).value.chapter.title,
     'Revision',
   )
+  const remove = (revision, key) => request('DELETE', { id: 'demo', revision }, null, key)
+  assert.equal((await remove('2', '')).code, 401)
+  assert.equal((await remove('2', env.SYNC_SECRET)).code, 403)
+  assert.equal((await remove('0')).code, 400)
+  assert.equal((await remove('1')).code, 409)
+  assert.equal((await remove('2')).value.revision, 3)
+  assert.equal((await remove('3')).code, 409)
+  assert.deepEqual((await request('GET')).value, [])
+  assert.equal((await request('GET', { id: 'demo' })).code, 404)
   assert.deepEqual((await request('GET', { id: 'demo', revision: '1' })).value.chapter, chapter)
+  assert.equal((await put(0)).code, 409)
+  assert.equal((await put(3)).value.revision, 4)
 })
 
 test('OpenAPI is public and documents only the content API', async () => {

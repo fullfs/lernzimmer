@@ -64,9 +64,7 @@ async function fresh(t, width = 390, cached = true) {
         localStorage.setItem('lz.chapter.' + id, JSON.stringify({ revision: 1, chapter }))
       }
     })
-  await page.route('https://lernzimmer-xi.vercel.app/api/chapters*', (route) =>
-    route.fulfill({ json: [] }),
-  )
+  await page.route('https://lernzimmer-xi.vercel.app/api/chapters*', (route) => route.abort())
   const errors = []
   page.setDefaultTimeout(4000)
   page.on('pageerror', (err) => {
@@ -395,9 +393,7 @@ test('Sync merges offline words and transfers reading position between devices',
     conflict = false
   const secret = 'x'.repeat(64)
   for (const p of [mobile, desktop]) {
-    await p.route('https://lernzimmer-xi.vercel.app/api/chapters', (route) =>
-      route.fulfill({ json: [] }),
-    )
+    await p.route('https://lernzimmer-xi.vercel.app/api/chapters', (route) => route.abort())
     await p.route('https://lernzimmer-xi.vercel.app/api/sync', async (route) => {
       const req = route.request()
       if (offline && p === mobile) return route.abort()
@@ -502,4 +498,18 @@ test('Downloaded chapter renders its translations, defers edits and survives off
   await p.route('https://lernzimmer-xi.vercel.app/**', (route) => route.abort())
   await p.reload()
   await p.waitForSelector('[data-id=stern] .t:text-is("Der Stern")')
+})
+
+test('Unpublishing clears the open chapter and cache without removing other books', async (t) => {
+  const p = await fresh(t)
+  await p.goto(url)
+  await p.click('[data-id=regeln01]')
+  await p.waitForSelector('#reader')
+  await p.route('https://lernzimmer-xi.vercel.app/api/chapters', (route) =>
+    route.fulfill({ json: [{ id: 'arven01', revision: 1 }] }),
+  )
+  await p.evaluate(() => window.dispatchEvent(new Event('online')))
+  await p.waitForSelector('[data-id=arven01]')
+  assert.equal(await p.locator('[data-id=regeln01]').count(), 0)
+  assert.equal(await p.evaluate(() => localStorage.getItem('lz.chapter.regeln01')), null)
 })

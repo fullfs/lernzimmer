@@ -95,11 +95,11 @@ function form(p, nonce) {
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect Lernzimmer</title>
  <style>body{color-scheme:light dark;font:17px/1.5 system-ui;background:#16181d;color:#d1d4d8;max-width:26rem;margin:10vh auto;padding:1.4rem}form{background:#22252b;border:1px solid #353a43;border-radius:12px;padding:1.4rem}input,button{box-sizing:border-box;width:100%;padding:12px;border:1px solid #596272;border-radius:8px;margin:6px 0;font:inherit}button{background:#80baff;color:#101c2c;font-weight:600}button:last-child{background:transparent;color:inherit}</style>
  <form method="post" action="/api/oauth?op=authorize"><strong>Lernzimmer</strong><h2>Connect ${client}?</h2>
- <p>This client will be able to publish and edit all chapters. Your reading progress stays private.</p>
+ <p>This client will be able to publish, edit and remove chapters. Your reading progress stays private.</p>
  <p>Only approve if you started this connection. Use your publishing key, not your sync key.</p>
  <input type="hidden" name="request" value="${escape(JSON.stringify(p))}"><input type="hidden" name="nonce" value="${nonce}">
  <label>Content key<input type="password" name="key" autocomplete="off" required></label>
- <button name="choice" value="allow">Allow publishing</button><button name="choice" value="deny" formnovalidate>Cancel</button></form></html>`
+ <button name="choice" value="allow">Allow chapter management</button><button name="choice" value="deny" formnovalidate>Cancel</button></form></html>`
 }
 export async function oauth(req, res, secret, store) {
   const { op, ...query } = req.query
@@ -138,16 +138,14 @@ export async function oauth(req, res, secret, store) {
       const uri = data?.redirect_uris?.[0]
       if (!Array.isArray(data?.redirect_uris) || data.redirect_uris.length !== 1 || !allowed(uri))
         return fail('invalid_redirect_uri')
-      return res
-        .status(201)
-        .json({
-          client_id: clientId(uri),
-          redirect_uris: [uri],
-          token_endpoint_auth_method: 'none',
-          grant_types: ['authorization_code', 'refresh_token'],
-          response_types: ['code'],
-          scope,
-        })
+      return res.status(201).json({
+        client_id: clientId(uri),
+        redirect_uris: [uri],
+        token_endpoint_auth_method: 'none',
+        grant_types: ['authorization_code', 'refresh_token'],
+        response_types: ['code'],
+        scope,
+      })
     }
     if (op === 'authorize' && (post || req.method === 'GET')) {
       res.setHeader(

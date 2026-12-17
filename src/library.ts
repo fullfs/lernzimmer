@@ -102,7 +102,28 @@ export async function refreshLibrary(app: ReturnType<typeof useApp>) {
     return res.json()
   }
   try {
-    for (const { id, revision } of await get()) {
+    const catalog = await get()
+    if (
+      !Array.isArray(catalog) ||
+      !catalog.every((c) => typeof c?.id === 'string' && Number.isInteger(c.revision) && c.revision > 0)
+    )
+      throw Error()
+    const live = new Set(catalog.map((c) => c.id))
+    for (const id of revisions.keys()) {
+      if (live.has(id)) continue
+      if (app.chapter === id) {
+        app.open(null)
+        app.notify('This chapter is no longer available.')
+      }
+      pending.delete(id)
+      revisions.delete(id)
+      const index = books.findIndex((c) => c.id === id)
+      if (index >= 0) books.splice(index, 1)
+      try {
+        localStorage.removeItem(prefix + id)
+      } catch {}
+    }
+    for (const { id, revision } of catalog) {
       if (revision <= (revisions.get(id) ?? 0)) continue
       const item: Published = await get('?id=' + encodeURIComponent(id))
       if (item.chapter.id !== id) throw Error()

@@ -49,6 +49,7 @@ export const chapter = z.strictObject({
     .optional(),
 })
 export const publication = z.strictObject({ revision: z.number().int().min(0).max(2147483646), chapter })
+export const deletion = z.strictObject({ id, revision: z.number().int().min(1).max(2147483646) })
 export function repository(sql) {
   let ready
   return async function run(action, params) {
@@ -63,13 +64,21 @@ export function repository(sql) {
       })
     await ready
     if (action === 'list')
-      return sql`SELECT DISTINCT ON (id) id, revision, payload->>'series' as series,
-     (payload->>'num')::int as num, payload->>'title' as title FROM lernzimmer_chapters ORDER BY id,revision DESC`
+      return sql`SELECT id, revision, payload->>'series' as series,
+     (payload->>'num')::int as num, payload->>'title' as title FROM (SELECT DISTINCT ON (id) id,revision,payload FROM lernzimmer_chapters ORDER BY id,revision DESC) latest WHERE payload <> 'null'::jsonb ORDER BY id`
     const { id, revision } = params
     if (action === 'read') {
       const [row] = await sql`SELECT revision,payload AS chapter FROM lernzimmer_chapters
        WHERE id=${id} AND (${revision}::int IS NULL OR revision=${revision}) ORDER BY revision DESC LIMIT 1`
-      return row
+      return row?.chapter ? row : undefined
+    }
+    if (action === 'delete') {
+      // The next revision is a tombstone. A concurrent edit competes for the same primary key.
+      const [removed] = await sql`INSERT INTO lernzimmer_chapters(id,revision,payload)
+        SELECT id, revision+1, 'null'::jsonb FROM lernzimmer_chapters
+        WHERE id=${id} AND revision=${revision} AND payload <> 'null'::jsonb
+        ON CONFLICT DO NOTHING RETURNING id,revision`
+      return removed
     }
     const [row] = await sql`INSERT INTO lernzimmer_chapters(id,revision,payload)
      SELECT ${id},${revision + 1},${JSON.stringify(params.chapter)}::jsonb
@@ -119,9 +128,16 @@ export async function handle(req, res, env, run) {
       }
       return res.status(200).json(row)
     }
-    if (req.method !== 'PUT') return fail(405, 'Method not allowed')
+    if (req.method !== 'PUT' && req.method !== 'DELETE') return fail(405, 'Method not allowed')
     if (!authenticated) return fail(401, 'Unauthorized')
     if (!editor) return fail(403, 'Content key required')
+    if (req.method === 'DELETE') {
+      const parsed = deletion.safeParse({ ...req.query, revision: Number(req.query.revision) })
+      if (!parsed.success || !/^[1-9]\d*$/.test(req.query.revision))
+        return fail(400, 'Expected chapter id and positive revision')
+      const row = await run('delete', parsed.data)
+      return row ? res.status(200).json(row) : fail(409, 'Chapter missing or revision conflict')
+    }
     if (req.headers['content-type']?.split(';')[0] !== 'application/json')
       return fail(415, 'Expected JSON')
     let body

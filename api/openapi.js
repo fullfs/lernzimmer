@@ -14,7 +14,7 @@ const item = {
 }
 const doc = {
   openapi: '3.1.0',
-  info: { title: 'Lernzimmer content', version: '1.1.0' },
+  info: { title: 'Lernzimmer content', version: '1.2.0' },
   servers: [{ url: 'https://lernzimmer-xi.vercel.app' }],
   components: {
     securitySchemes: { bearer: { type: 'http', scheme: 'bearer' } },
@@ -44,6 +44,27 @@ const doc = {
           },
           401: { description: 'Revision history requires authentication' },
           404: { description: 'Unknown chapter or version' },
+        },
+      },
+      delete: {
+        operationId: 'deleteChapter',
+        description:
+          'Unpublish a chapter on explicit request. Pass its current revision. History is preserved. Never retry conflicts automatically.',
+        parameters: ['id', 'revision'].map((name) => ({
+          name,
+          in: 'query',
+          required: true,
+          schema: fields[name],
+        })),
+        responses: {
+          200: {
+            description: 'Removed, returns deletion revision',
+            content: json({ type: 'object', properties: fields }),
+          },
+          400: { description: 'Invalid query' },
+          401: { description: 'Missing or invalid key' },
+          403: { description: 'Content key required' },
+          409: { description: 'Chapter missing or revision conflict' },
         },
       },
       put: {

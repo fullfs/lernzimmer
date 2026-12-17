@@ -69,7 +69,7 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
     return data.result
   }
   const list = await rpc('tools/list', {})
-  assert.equal(list.tools.length, 3)
+  assert.equal(list.tools.length, 4)
   assert.equal(list.tools[2].securitySchemes[0].type, 'oauth2')
   const chapter = {
     id: 'demo',
@@ -148,4 +148,10 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
     (await run('read', { id: 'demo', revision: null })).chapter.glossary,
     chapter.glossary,
   )
+
+  const remove = { name: 'delete_chapter', arguments: { id: 'demo', revision: 2 } }
+  assert.ok((await rpc('tools/call', remove)).isError)
+  assert.equal((await rpc('tools/call', remove, renewed.access_token)).isError, false)
+  assert.deepEqual(await run('list'), [])
+  assert.ok((await rpc('tools/call', remove, renewed.access_token)).isError)
 })
