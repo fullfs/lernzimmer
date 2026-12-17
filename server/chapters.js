@@ -25,9 +25,15 @@ export const chapter = z.strictObject({
   num: z.number().int().min(1).max(10000),
   title: text.max(240),
   genre: text.max(160),
+  cover: z
+    .string()
+    .max(120000)
+    .regex(/^data:image\/(?:svg\+xml|png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/)
+    .optional()
+    .describe('Optional base64 image data URL. Preserve on edits.'),
   sentences: z.array(sentence).min(1).max(3000),
   glossary: z
-    .array(pair)
+    .array(pair.extend({ forms: z.array(text).max(100).optional() }))
     .max(4000)
     .optional()
     .describe('Use the exact German word form as it appears in the chapter.'),
