@@ -33,9 +33,37 @@ after(async () => {
   server?.close()
   await browser?.close()
 })
-async function fresh(t, width = 390) {
+async function fresh(t, width = 390, cached = true) {
   const context = await browser.newContext({ viewport: { width, height: 844 }, acceptDownloads: true })
   const page = await context.newPage()
+  if (cached)
+    await page.addInitScript(() => {
+      if (sessionStorage.seedLibrary) return
+      sessionStorage.seedLibrary = '1'
+      for (const id of ['regeln01', 'arven01']) {
+        const chapter = {
+          id,
+          series: id === 'regeln01' ? 'Jenseits der Regeln' : 'Example',
+          title: 'Test',
+          num: 1,
+          genre: 'A2',
+          sentences: Array.from({ length: 220 }, (_, i) => ({
+            de: 'Test zwischen den Zeilen ' + i + '.',
+            en: 'Test between the lines.',
+            paragraph: true,
+            ...(i % 30 === 1 && i < 180 ? { panel: 'title' } : {}),
+          })),
+          glossary: [
+            { de: 'der', en: 'the (definite article), who, which' },
+            { de: 'zwischen', en: 'between' },
+            { de: 'Zimtschnecken-Gebäck', en: 'cinnamon roll' },
+          ],
+          words: [{ t: 'Test', items: [{ de: 'Zeilen', en: 'lines' }] }],
+          ex: [{ t: 'Test', items: [{ n: '1', q: 'Test?', a: 'Test', f: 'zwischen' }] }],
+        }
+        localStorage.setItem('lz.chapter.' + id, JSON.stringify({ revision: 1, chapter }))
+      }
+    })
   const errors = []
   page.setDefaultTimeout(4000)
   page.on('pageerror', (err) => {
@@ -75,7 +103,7 @@ for (const width of [390, 1466])
     await p.goto(url)
     await p.click('[data-id=regeln01]')
     await p.waitForSelector('#reader')
-    assert.equal(await p.locator('#reader .s').count(), 313)
+    assert.equal(await p.locator('#reader .s').count(), 220)
     assert.equal(await p.locator('.system-panel').count(), 6)
     assert.ok(Math.abs((await p.locator('.s[data-i="90"]').boundingBox()).y - 120) < 20)
     await p.evaluate(() => scrollTo(0, 5832))
@@ -101,7 +129,7 @@ for (const width of [390, 1466])
     await p.click('#sheet .x')
     await p.click('[data-act=closeText]')
     await p.click('[data-id=arven01]')
-    assert.equal(await p.locator('#reader .s').count(), 301)
+    assert.equal(await p.locator('#reader .s').count(), 220)
     await p.click('[data-v=ex]')
     assert.equal(await p.locator('.heart.on').count(), 1)
     await p.click('.heart')
@@ -433,7 +461,7 @@ test('Sync merges offline words and transfers reading position between devices',
 })
 
 test('Downloaded chapter renders its translations, defers edits and survives offline reload', async (t) => {
-  const p = await fresh(t)
+  const p = await fresh(t, 390, false)
   let revision = 1
   const chapter = {
     id: 'stern',

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useApp, base, lessons, type Word } from '../store'
-import { books, G, glossIdx } from '../content'
+import { books, lookup } from '../content'
 import { bare, norm } from '../utils'
 import vocab from '../data/vocab.json'
 import Links from './Links.vue'
@@ -10,7 +10,7 @@ const a = useApp(),
 const fold = (s: string) =>
   norm(bare(s.toLowerCase())).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u')
 const items = computed(() => {
-  const list: Word[] = G.e.map(([de, ru]) => ({ de, ru, src: 'From texts' }))
+  const list: Word[] = []
   for (const c of base)
     list.push({
       ...c,
@@ -31,7 +31,7 @@ const results = computed(() => {
   const q = query.value.trim()
   if (!q) return []
   const key = fold(q)
-  const exact = G.e[glossIdx(q)]?.[0]
+  const exact = lookup(q)?.[0]
   function rank(text: string, query: string) {
     if (!query) return Infinity
     const index = text.indexOf(query)
@@ -95,8 +95,7 @@ const results = computed(() => {
         <Links
           :query="query.trim()"
           :english="
-            !!results[0]?.ru.toLowerCase().includes(query.trim().toLowerCase()) &&
-            glossIdx(query.trim()) < 0
+            !!results[0]?.ru.toLowerCase().includes(query.trim().toLowerCase()) && !lookup(query.trim())
           "
       /></template>
     </div>

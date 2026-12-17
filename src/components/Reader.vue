@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useApp } from '../store'
-import { type Chapter, G, glossIdx } from '../content'
+import { type Chapter, lookup } from '../content'
 import { Tokens } from './Tokens'
 import Panel from './Panel.vue'
 const { chapter: t } = defineProps<{ chapter: Chapter }>()
@@ -18,8 +18,7 @@ function tap(e: MouseEvent) {
   const el = w.closest<HTMLElement>('.s')!
   const sentence = t.sents[Number(el.dataset.i)]
   const word = w.textContent!
-  const meaning = t.glossary?.get(word) ?? t.glossary?.get(word.toLowerCase())
-  const [de, ru] = meaning ? [word, meaning] : (G.e[glossIdx(word)] ?? [word, 'Not in the glossary'])
+  const [de, ru] = lookup(word, t) ?? [word, 'Not in the glossary']
   const whole = last === w && Date.now() - time < 380
   last = whole ? undefined : w
   time = Date.now()

@@ -37,4 +37,4 @@ For rollback, fetch the desired version with `GET /api/chapters?id=nacht01&revis
 
 The server uses DATABASE_URL and SYNC_SECRET from the existing Vercel project. Set a distinct random CONTENT_SECRET (32 random bytes encoded in hex) in Vercel before deploying. Only the content key can publish. The reader uses the existing sync key to download chapters after successful progress sync. Cached chapters stay on the device when disconnected.
 
-Run `node tools/import-books.mjs` to validate both bundled chapters locally. After deployment, run `node tools/import-books.mjs --publish` with CONTENT_SECRET in the environment to seed missing IDs. This sends data to https://lernzimmer-xi.vercel.app and skips existing IDs. The built-in glossary and cover artwork remain bundled with the app.
+The API is the source of all chapters. Preserve the optional cover data URL and glossary forms when editing.

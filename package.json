@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "check": "vue-tsc --noEmit && node tools/check-books.mjs",
+    "check": "vue-tsc --noEmit",
     "build": "npm run check && vite build && node tools/publish.mjs",
     "test": "node --test tests/*.test.mjs"
   },

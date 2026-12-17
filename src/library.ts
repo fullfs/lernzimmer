@@ -1,6 +1,6 @@
-import { watch } from 'vue'
+import { ref, watch } from 'vue'
 import { books, type Chapter, type Pair } from './content'
-import type { useApp } from './store'
+import { updateTranslations, type useApp } from './store'
 
 type Translation = { de: string; en: string }
 type Published = {
@@ -13,7 +13,8 @@ type Published = {
       phrases?: Translation[]
     })[]
     words?: { t: string; items: Translation[] }[]
-    glossary?: Translation[]
+    cover?: string
+    glossary?: (Translation & { forms?: string[] })[]
   }
 }
 const pair = ({ de, en }: Translation): Pair => [de, en]
@@ -27,8 +28,17 @@ function convert({ chapter: c }: Published): Chapter {
     paras.at(-1)!.push(i)
     return { de: s.de, ru: s.en, ph: (s.phrases ?? []).map(pair), panel: s.panel }
   })
+  const forms = new Map<string, Pair>()
+  for (const entry of glossary ?? []) {
+    const value = pair(entry)
+    for (const word of [entry.de, ...(entry.forms ?? [])]) {
+      forms.set(word, value)
+      if (!forms.has(word.toLowerCase())) forms.set(word.toLowerCase(), value)
+    }
+  }
   return {
     ...meta,
+    forms,
     scenes,
     sents,
     words: words?.map((w) => ({ t: w.t, items: w.items.map(pair) })),
@@ -59,7 +69,8 @@ export function loadLibrary() {
     }
   } catch {}
 }
-let fetching = false
+export const fetching = ref(false)
+export const libraryError = ref(false)
 export function trackChapter(app: ReturnType<typeof useApp>) {
   watch(
     () => app.chapter,
@@ -72,8 +83,9 @@ export function trackChapter(app: ReturnType<typeof useApp>) {
   )
 }
 export async function refreshLibrary(app: ReturnType<typeof useApp>, secret: string) {
-  if (fetching) return
-  fetching = true
+  if (fetching.value) return
+  fetching.value = true
+  libraryError.value = false
   const get = async (query = '') => {
     const res = await fetch('https://lernzimmer-xi.vercel.app/api/chapters' + query, {
       headers: { Authorization: 'Bearer ' + secret },
@@ -88,6 +100,7 @@ export async function refreshLibrary(app: ReturnType<typeof useApp>, secret: str
       const item: Published = await get('?id=' + encodeURIComponent(id))
       if (item.chapter.id !== id) throw Error()
       install(item, app.chapter)
+      updateTranslations(app.data.words)
       try {
         localStorage.setItem(prefix + id, JSON.stringify(item))
       } catch {
@@ -95,8 +108,8 @@ export async function refreshLibrary(app: ReturnType<typeof useApp>, secret: str
       }
     }
   } catch {
-    /* Keep the last downloaded library offline. */
+    libraryError.value = true
   } finally {
-    fetching = false
+    fetching.value = false
   }
 }

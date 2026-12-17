@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { useApp } from '../store'
 import { books, book, cover, type Chapter } from '../content'
+import { connected, sync } from '../sync'
+import { fetching, libraryError } from '../library'
 const a = useApp()
 const last = computed(() => book(a.data.read.last?.id ?? null))
 const series = computed(() => [...new Set(books.map((b) => b.series))])
@@ -35,6 +37,17 @@ function greet() {
         Tap a word for its translation. Double-tap to translate the whole sentence.
       </div>
     </div>
+  </div>
+  <div v-if="!books.length" class="card">
+    <template v-if="!connected">
+      <p>Connect Sync to download your library for offline reading.</p>
+      <button class="btn sm" @click="a.settings = true">Open settings</button>
+    </template>
+    <p v-else-if="fetching">Loading library…</p>
+    <template v-else>
+      <p>{{ libraryError ? 'Could not load the library.' : 'No chapters yet.' }}</p>
+      <button class="btn sm" @click="sync()">Refresh</button>
+    </template>
   </div>
   <button v-if="last" class="card chapter" data-act="open" :data-id="last.id" @click="a.open(last.id)">
     <div class="small muted" style="font-weight: 800">CONTINUE READING</div>

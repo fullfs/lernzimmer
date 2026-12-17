@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import { book, books, G, type Sentence } from './content'
+import { book, books, lookup, type Sentence } from './content'
 import { load, persist } from './storage'
 import vocab from './data/vocab.json'
 export type Theme = 'system' | 'light' | 'dark'
@@ -76,7 +76,7 @@ export function updateTranslations(words: Record<string, Word>) {
     const translation =
       pairs?.find(([de]) => de === word.de)?.[1] ??
       (chapter || word.src === 'From texts' || word.src === 'из текстов'
-        ? G.e.find(([de]) => de === word.de)?.[1]
+        ? lookup(word.de, chapter)?.[1]
         : base.find((c) => lessons[c.l] === word.src && c.de === word.de)?.ru)
     if (translation) word.ru = translation
   }
@@ -104,7 +104,6 @@ export const useApp = defineStore('app', () => {
   }
   async function init() {
     data.value = await load(structuredClone(defaults))
-    updateTranslations(data.value.words)
     chapter.value = book(data.value.activeReader)?.id ?? null
     for (const key of Object.keys(defaults) as (keyof typeof defaults)[]) {
       watch(
@@ -113,6 +112,7 @@ export const useApp = defineStore('app', () => {
         { deep: true, flush: 'sync' },
       )
     }
+    updateTranslations(data.value.words)
     watch(
       reading,
       (id) => {

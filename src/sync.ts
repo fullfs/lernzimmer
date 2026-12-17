@@ -58,6 +58,8 @@ function schedule() {
 }
 export async function sync(secret = key) {
   if (busy.value || !secret) return
+  const refreshExisting = secret === key
+  if (refreshExisting) void refreshLibrary(app, secret)
   clearTimeout(timer)
   busy.value = true
   status.value = 'Syncing…'
@@ -97,7 +99,7 @@ export async function sync(secret = key) {
         Object.assign(app.data, applied)
       }
       if (!same(applied, next)) schedule()
-      void refreshLibrary(app, secret)
+      if (!refreshExisting) void refreshLibrary(app, secret)
       status.value = 'Synced'
       return
     }
