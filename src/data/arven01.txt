@@ -455,13 +455,11 @@ Noch drei Stunden bis zum Abend.
 Er kontrollierte die Anzeige seines Motors.
 = Он проверил показания двигателя.
 
-ANTRIEBSSYSTEM · STATUS
+[system title] ANTRIEBSSYSTEM · STATUS
 = СИСТЕМА ПРИВОДА · СОСТОЯНИЕ
-
-Ring 1: 98 % — Ring 2: 96 % — Ring 3: 71 %
+[system] Ring 1: 98 % — Ring 2: 96 % — Ring 3: 71 %
 = Кольцо 1: 98 % — Кольцо 2: 96 % — Кольцо 3: 71 %
-
-Tragfeld: STABIL
+[system success] Tragfeld: STABIL
 = Несущее поле: СТАБИЛЬНО
 
 Tarek fuhr langsam auf die Brücke.
@@ -572,19 +570,19 @@ Er schaltete es ein und hielt es über den Rand der Brücke.
 Das Gerät zeigte:
 = Прибор показывал:
 
-Feldstärke: 18
+[system] Feldstärke: 18
 = Напряжённость поля: 18
 
 Tarek bewegte es einen Meter nach rechts.
 = Тарек переместил прибор на метр вправо.
 
-Feldstärke: 43
+[system] Feldstärke: 43
 = Напряжённость поля: 43
 
 Noch einen Meter.
 = Ещё на метр.
 
-Feldstärke: 79
+[system] Feldstärke: 79
 = Напряжённость поля: 79
 
 „Das erklärt einiges“, murmelte er.
@@ -669,7 +667,7 @@ Der dritte blieb rot.
 Die Anzeige zeigte:
 = На дисплее было:
 
-TRAGFELD: 31 %
+[system warning] TRAGFELD: 31 %
 = НЕСУЩЕЕ ПОЛЕ: 31 %
 
 Er gab vorsichtig Gas.
@@ -799,7 +797,7 @@ Das Gerät machte ein leises Geräusch.
 Sie zeigte auf die Anzeige.
 = Она указала на дисплей.
 
-Feldstärke: 12
+[system] Feldstärke: 12
 = Напряжённость поля: 12
 
 „Weil die Brücke gerade abschaltet.“

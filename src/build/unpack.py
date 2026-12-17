@@ -23,7 +23,11 @@ for t in data['texts']:
             if not first: lines.append('')
             first = False
             for i in para:
-                s = t['sents'][i]; lines += [s['de'], '= ' + s['ru']] + [f'+ {a} = {b}' for a, b in s.get('ph', [])]
+                s = t['sents'][i]
+                prefix = ''
+                if 'panel' in s:
+                    prefix = '[system] ' if s['panel'] == 'message' else f"[system {s['panel']}] "
+                lines += [prefix + s['de'], '= ' + s['ru']] + [f'+ {a} = {b}' for a, b in s.get('ph', [])]
     open(D(t['id'] + '.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     ex = []
     for e in t.get('ex', []):
@@ -39,7 +43,7 @@ for t in data['texts']:
         ex.append('## W. ' + w['t']); ex += ['- ' + a + ' — ' + b for a, b in w['items']]; ex.append('')
     exf = 'ex_' + t['id'] + '.txt'
     open(D(exf), 'w', encoding='utf-8').write('\n'.join(ex))
-    manifest.append(dict(id=t['id'], file=t['id'] + '.txt', ex=exf, num=t['num']))
+    manifest.append(dict(id=t['id'], file=t['id'] + '.txt', ex=exf, num=t['num'], genre=t.get('genre', '')))
 json.dump(manifest, open(D('texts.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 forms = {}
 for f, i in data['gloss']['f'].items(): forms.setdefault(i, []).append(f)

@@ -214,6 +214,38 @@ details[open] summary::after{content:" ▴"}
 .reader .w{cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(hover:hover){.btn:hover,.iconbtn:hover,.tabs button:hover,button.card:hover,.reader .w:hover{background:#e8f1ff;color:#00469e}}
+.reader .system-panel{
+  --hl:#315780;--hl2:#223c51;
+  background:#101820;color:#dce8f1;border-radius:12px;padding:.85em 1em;
+  font-size:.92em;line-height:1.45;margin:1em 0;overflow-wrap:anywhere
+}
+.system-panel .s{display:block}
+.system-panel .s + .s{margin-top:.75em}
+.system-panel .title{color:#8fbbd6;font-size:.85em;letter-spacing:.06em;text-transform:uppercase}
+.system-panel .reading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;column-gap:.6em;color:#a6bac9}
+.system-panel .reading + .reading{margin-top:.65em}
+.system-panel strong{color:#f4f7fa;font-variant-numeric:tabular-nums;margin-left:auto}
+.system-panel .meter{flex:0 0 100%;height:5px;border-radius:3px;background:#304451;margin-top:.32em}
+.system-panel .meter span{display:block;background:#83b9d6;border-radius:inherit;height:100%}
+.system-panel .success,.system-panel .success strong{color:#8cd6ac}
+.system-panel .warning,.system-panel .warning strong{color:#ff9999}
+.system-panel .warning .meter span{background:#ff9999}
+.system-panel .s + .success,.system-panel .s + .warning{border-top:1px solid #354957;padding-top:.7em}
+.system-panel .headline{font-weight:700;font-size:1.12em}
+.system-panel .emphasis{font-weight:600}
+.system-panel .detail,.system-panel .caution{font-size:.87em}
+.system-panel .detail{color:#a7c7db}
+.system-panel .caution,.system-panel .low strong{color:#ffa3a3}
+.system-panel .footer,.system-panel .s + .title,.system-panel .success + .stat{border-top:1px solid #354957;padding-top:.7em}
+.system-panel .stat + .stat,.system-panel .low,.system-panel .low + .stat{margin-top:.35em}
+.system-panel .progress::after{content:"";display:block;height:5px;border-radius:4px;background:#83b9d6;margin-top:.7em}
+.system-panel .progress + .success,.system-panel .title + .success{border:0;padding:0}
+.system-panel.danger{background:#29191f;color:#ffbaba}
+.system-panel .alert{font-size:.85em;color:#ff9999}
+.system-panel.prompt-panel{text-align:center}
+.prompt-panel .title{text-align:left;border-bottom:1px solid #354957;padding-bottom:.5em}
+.system-panel .choice{display:flex;gap:.6em}
+.system-panel .choice .w{flex:1;padding:.28em;border:1px solid #486275;color:#aed5ef;font-weight:600}
 </style>
 </head>
 <body>
@@ -476,8 +508,8 @@ function vTexts(){
         <div class="sub">Kapitel ${t.num} · ${t.sents.length} ${plural(t.sents.length, "предложение", "предложения", "предложений")}${seen ? " · открыт" : ""}</div>
         ${n ? `<div class="bar"><i style="width:${Math.round(100 * d / n)}%"></i></div><div class="sub">Упражнения: ${d} из ${n}</div>` : ""}</div></div></button>`;
     }
+    if (list[0].genre) h += `<p class="small muted" style="text-align:center">${esc(list[0].genre)}</p>`;
   }
-  h += `<p class="small muted" style="text-align:center;margin-top:18px">Science-Fiction · Abenteuer · A2–B1</p>`;
   return h;
 }
 function greet(){ const hr = new Date().getHours(); return hr < 5 ? "Gute Nacht!" : hr < 11 ? "Guten Morgen!" : hr < 18 ? "Hallo!" : "Guten Abend!"; }
@@ -486,7 +518,7 @@ function openText(id){ V.text = id; V.sub = "read"; EP = textById(id); READ.last
 function vEpisode(){
   const t = EP;
   let h = `<button class="back" data-act="closeText">‹ Все тексты</button>
-  <div class="seg"><button data-act="sub" data-v="read" class="${V.sub === "read" ? "on" : ""}"> Текст</button><button data-act="sub" data-v="ex" class="${V.sub === "ex" ? "on" : ""}"> Задания</button><button data-act="sub" data-v="voc" class="${V.sub === "voc" ? "on" : ""}"> Слова</button></div>`;
+  <div class="seg"><button data-act="sub" data-v="read" class="${V.sub === "read" ? "on" : ""}"> Текст</button>${t.ex?.length ? `<button data-act="sub" data-v="ex" class="${V.sub === "ex" ? "on" : ""}"> Задания</button>` : ""}<button data-act="sub" data-v="voc" class="${V.sub === "voc" ? "on" : ""}"> Слова</button></div>`;
   const pv = sibling(t, -1), nx = sibling(t, 1);
   h += `<div class="titlebox"><div class="ser">${esc(t.series)}</div><div class="tt">${esc(t.title)}</div></div>`;
   if (pv || nx) h += `<div class="chnav">${pv ? `<button class="btn sm ghost" data-act="open" data-id="${pv.id}">‹ Kapitel ${pv.num}</button>` : "<span></span>"}${nx ? `<button class="btn sm ghost" data-act="open" data-id="${nx.id}">Kapitel ${nx.num} ›</button>` : "<span></span>"}</div>`;
@@ -495,33 +527,60 @@ function vEpisode(){
   else h += vocHTML(t);
   return h;
 }
-function sentHTML(s, i){
-  let out = "", last = 0; const txt = s.de; TOK.lastIndex = 0; let m;
+function wordHTML(txt){
+  let out = "", last = 0; TOK.lastIndex = 0; let m;
   while ((m = TOK.exec(txt))){ out += esc(txt.slice(last, m.index)) + `<span class="w">${esc(m[0])}</span>`; last = m.index + m[0].length; }
   out += esc(txt.slice(last));
-  return `<span class="s" data-i="${i}">${out}</span>`;
+  return out;
+}
+function sentHTML(s, i){
+  return `<span class="s" data-i="${i}">${wordHTML(s.de)}</span>`;
+}
+function panelHTML(t, para){
+  const variant = t.sents[para[0]].panel === "alert" ? " danger" : para.some(i => t.sents[i].panel === "choice") ? " prompt-panel" : "";
+  return `<div class="system-panel${variant}">` + para.map(i => {
+    const s = t.sents[i];
+    const rows = s.de.split(" — ").map(line => {
+      if (s.panel === "caution") return wordHTML(line);
+      const cut = line.indexOf(": ");
+      if (cut < 1) return wordHTML(line);
+      const value = line.slice(cut + 2);
+      const percent = value.match(/^(100|[0-9]{1,2})\s*%$/);
+      const bar = percent ? `<span class="meter" aria-hidden="true"><span style="width:${percent[1]}%"></span></span>` : "";
+      return `<span class="reading"><span>${wordHTML(line.slice(0,cut))}</span><strong>${wordHTML(value)}</strong>${bar}</span>`;
+    });
+    return `<span class="s ${s.panel}" data-i="${i}">${rows.join("")}</span>`;
+  }).join("") + '</div>';
 }
 function readerHTML(t){
   let h = `<div class="reader" id="reader">`;
   for (const sc of t.scenes){
-    h += `<h3 class="scene">${esc(sc.h)}</h3>`;
-    for (const p of sc.paras) h += `<p>${p.map(i => sentHTML(t.sents[i], i)).join(" ")}</p>`;
+    if (sc.h) h += `<h3 class="scene">${esc(sc.h)}</h3>`;
+    for (const p of sc.paras) h += t.sents[p[0]].panel ? panelHTML(t,p) : `<p>${p.map(i => sentHTML(t.sents[i], i)).join(" ")}</p>`;
   }
   const nx = sibling(t, 1);
   h += `<p class="hint">Ende von Kapitel ${t.num} </p></div>
   <div class="row" style="justify-content:center;margin:14px 0">${(t.ex || []).length ? `<button class="btn ghost" data-act="sub" data-v="ex"> К заданиям</button>` : ""}${nx ? `<button class="btn" data-act="open" data-id="${nx.id}">Kapitel ${nx.num} →</button>` : ""}</div>`;
   return h;
 }
-let lastTap = {t:0, i:-1}, scrollSaveT = 0;
+let lastTap = null, scrollSaveT = 0;
 function bindReader(){
   const r = $("#reader"); if (!r) return;
   r.addEventListener("click", e => {
-    const s = e.target.closest(".s"); if (!s) return;
-    const i = +s.dataset.i, now = Date.now();
-    if (now - lastTap.t < 380 && lastTap.i === i){ lastTap.t = 0; showSentence(i); return; }
-    lastTap = {t:now, i};
-    const w = e.target.closest(".w");
-    if (w) showWord(i, w); else showSentence(i);
+    const w = e.target.closest(".s .w");
+    if (!w){
+      if ($("#sheet").classList.contains("on")) closeSheet();
+      return;
+    }
+    const i = +w.closest(".s").dataset.i;
+    const now = Date.now();
+    if (lastTap?.word === w && now - lastTap.t < 380){
+      lastTap = null;
+      showSentence(i);
+      return;
+    }
+    lastTap = {t:now, word:w};
+    showWord(i, w);
   });
 }
 window.addEventListener("scroll", () => {
@@ -562,7 +621,7 @@ function showSentence(i){
 function openSheet(h, el){ $("#sheetIn").innerHTML = h; $("#sheet").classList.add("on"); $("#sheetIn").scrollTop = 0;
   const sh = $("#sheetIn").offsetHeight + 16; document.body.style.paddingBottom = (sh + 20) + "px";
   if (el){ const r = el.getBoundingClientRect(), lim = window.innerHeight - sh - 24; if (r.bottom > lim) window.scrollBy({top:r.bottom - lim + 12, behavior:"smooth"}); else if (r.top < 80) window.scrollBy({top:r.top - 100, behavior:"smooth"}); } }
-function closeSheet(){ $("#sheet").classList.remove("on"); clearMarks(); document.body.style.paddingBottom = ""; }
+function closeSheet(){ lastTap = null; $("#sheet").classList.remove("on"); clearMarks(); document.body.style.paddingBottom = ""; }
 function findInText(q){
   V.sub = "read"; render(); closeSheet();
   const needle = q.toLowerCase(); let idx = EP.sents.findIndex(s => s.de.toLowerCase().includes(needle));
@@ -846,7 +905,11 @@ $("#tabs").addEventListener("click", e => { const b = e.target.closest("button")
   if (t === V.tab && !V.setOpen){ if (t === "texts"){ V.text = null; EP = null; } if (t === "words" && V.words !== "session") V.words = "home"; if (t === "drills" && V.drill !== "run") V.drill = null; }
   go(t); });
 $("#setBtn").addEventListener("click", () => { V.setOpen = !V.setOpen; closeSheet(); render(); window.scrollTo(0, 0); });
-document.addEventListener("click", e => { if (!$("#sheet").classList.contains("on")) return; if (e.target.closest("#sheet") || e.target.closest("#reader") || e.target.closest(".res") || e.target.closest("[data-act]")) return; closeSheet(); });
+document.addEventListener("click", e => {
+  if (!$("#sheet").classList.contains("on")) return;
+  if (e.target.closest('#sheetIn, #reader, [data-act="dres"]')) return;
+  closeSheet();
+}, true);
 /* ================= start ================= */
 document.documentElement.style.setProperty("--fs", (SET.fs || 19) + "px");
 

@@ -26,7 +26,7 @@ def parse_text(path):
         if line.startswith('@ '):
             ser, title = [x.strip() for x in line[2:].split('|', 1)]
             t['series'], t['title'] = ser, title
-        elif line.startswith('# '):
+        elif line == '#' or line.startswith('# '):
             scene = dict(h=line[2:].strip(), paras=[]); t['scenes'].append(scene); para = None
         elif not line.strip():
             para = None
@@ -37,10 +37,16 @@ def parse_text(path):
             de, ru = body.split(' = ', 1)
             t['sents'][-1].setdefault('ph', []).append([de.strip(), ru.strip()])
         else:
+            tag = re.match(r'^\[system(?: (title|success|warning|headline|emphasis|choice|caution|progress|stat|low|footer|detail|alert))?\] (.+)$', line)
+            if para and bool(tag) != ('panel' in t['sents'][para[0]]):
+                para = None
             if para is None:
                 para = []; scene['paras'].append(para)
             para.append(len(t['sents']))
-            t['sents'].append(dict(de=line.strip()))
+            sent = dict(de=line.strip())
+            if tag:
+                sent.update(panel=tag[1] or 'message', de=tag[2].strip())
+            t['sents'].append(sent)
     for s in t['sents']:
         assert 'ru' in s, s
     return t
@@ -82,6 +88,7 @@ def main():
     for spec in TEXTS:
         t = parse_text(D(spec['file']))
         t['id'] = spec['id']; t['num'] = spec['num']
+        if spec.get('genre'): t['genre'] = spec['genre']
         if spec.get('ex'):
             t['ex'], t['words'] = parse_ex(D(spec['ex']))
         texts.append(t)
