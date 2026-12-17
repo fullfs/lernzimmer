@@ -1,7 +1,7 @@
 /* Lernzimmer — работа без интернета и автообновление */
 const BUILD = "__BUILD__";
 const CACHE = "lz-" + BUILD;
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png?v=book2", "icon-512.png?v=book2", "icon-maskable-512.png?v=book2"];
+const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png?v=book3", "icon-512.png?v=book3", "icon-maskable-512.png?v=book3"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE)
     .then(c => c.addAll(FILES.map(u => new Request(u, {cache: "reload"}))))
