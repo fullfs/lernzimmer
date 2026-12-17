@@ -35,6 +35,6 @@ For rollback, fetch the desired version with `GET /api/chapters?id=nacht01&revis
 
 ## Deployment
 
-The server uses DATABASE_URL and SYNC_SECRET from the existing Vercel project. Set a distinct random CONTENT_SECRET (32 random bytes encoded in hex) in Vercel before deploying. Only the content key can publish. The reader uses the existing sync key to download chapters after successful progress sync. Cached chapters stay on the device when disconnected.
+The server uses DATABASE_URL and SYNC_SECRET from the existing Vercel project. Set a distinct random CONTENT_SECRET (32 random bytes encoded in hex) in Vercel before deploying. Only the content key can publish. The catalog and latest chapters are public. Use `GET /api/chapters?id=regeln01&format=text` for bilingual plain text. Revision history requires authentication. Cached chapters stay on the device when disconnected.
 
 The API is the source of all chapters. Preserve the optional cover data URL and glossary forms when editing.

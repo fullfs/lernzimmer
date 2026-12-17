@@ -17,7 +17,12 @@ test('Publish, validate, read history and reject stale edits', async (t) => {
   const env = { SYNC_SECRET: 'x'.repeat(64), CONTENT_SECRET: 'y'.repeat(64) }
   async function request(method, query = {}, body, key = env.CONTENT_SECRET) {
     const res = {
-      setHeader() {},
+      setHeader(k, v) {
+        this[k] = v
+      },
+      end(value) {
+        this.value = value
+      },
       status(code) {
         this.code = code
         return this
@@ -30,7 +35,10 @@ test('Publish, validate, read history and reject stale edits', async (t) => {
       {
         method,
         query,
-        headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
+        headers: {
+          ...(key ? { authorization: 'Bearer ' + key } : {}),
+          'content-type': 'application/json',
+        },
         body,
       },
       res,
@@ -52,6 +60,11 @@ test('Publish, validate, read history and reject stale edits', async (t) => {
   assert.equal((await put(0, chapter, env.SYNC_SECRET)).code, 403)
   assert.equal((await put(0, { ...chapter, sentences: [{ de: 'Hallo' }] })).code, 422)
   assert.equal((await put(0)).code, 201)
+  assert.equal((await request('GET', {}, null, '')).value[0].id, 'demo')
+  assert.deepEqual((await request('GET', { id: 'demo' }, null, '')).value.chapter, chapter)
+  const plain = await request('GET', { id: 'demo', format: 'text' }, null, '')
+  assert.match(plain.value, /Ein Stern\.\nA star\./)
+  assert.equal((await request('GET', { id: 'demo', revision: '1' }, null, '')).code, 401)
   assert.equal((await put(0)).code, 409)
   assert.equal((await put(1, { ...chapter, title: 'Revision' })).code, 200)
   assert.equal((await put(1)).code, 409)
@@ -78,6 +91,7 @@ test('OpenAPI is public and documents only the content API', async () => {
     },
   }
   openapi({}, res)
+  assert.deepEqual(res.doc.paths['/api/chapters'].get.security, [])
   assert.equal(res.code, 200)
   assert.equal(res['Access-Control-Allow-Origin'], '*')
   assert.deepEqual(Object.keys(res.doc.paths), ['/api/chapters'])

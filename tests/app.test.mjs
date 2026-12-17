@@ -64,6 +64,9 @@ async function fresh(t, width = 390, cached = true) {
         localStorage.setItem('lz.chapter.' + id, JSON.stringify({ revision: 1, chapter }))
       }
     })
+  await page.route('https://lernzimmer-xi.vercel.app/api/chapters*', (route) =>
+    route.fulfill({ json: [] }),
+  )
   const errors = []
   page.setDefaultTimeout(4000)
   page.on('pageerror', (err) => {
@@ -480,8 +483,9 @@ test('Downloaded chapter renders its translations, defers edits and survives off
       json: route.request().url().includes('?') ? { chapter, revision } : [{ id: chapter.id, revision }],
     }),
   )
-  await p.addInitScript(() => localStorage.setItem('lz.sync.key', 'x'.repeat(64)))
+  const publicRequest = p.waitForRequest('https://lernzimmer-xi.vercel.app/api/chapters')
   await p.goto(url)
+  assert.equal((await publicRequest).headers().authorization, undefined)
   await p.click('[data-id=stern]')
   await p.locator('#reader .w').last().click()
   await p.waitForSelector('#sheet.on')

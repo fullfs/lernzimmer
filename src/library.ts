@@ -72,6 +72,13 @@ export function loadLibrary() {
 export const fetching = ref(false)
 export const libraryError = ref(false)
 export function trackChapter(app: ReturnType<typeof useApp>) {
+  const refresh = () => {
+    if (!document.hidden) void refreshLibrary(app)
+  }
+  window.addEventListener('online', refresh)
+  document.addEventListener('visibilitychange', refresh)
+  window.setInterval(refresh, 60000)
+  refresh()
   watch(
     () => app.chapter,
     (_, previous) => {
@@ -82,13 +89,13 @@ export function trackChapter(app: ReturnType<typeof useApp>) {
     },
   )
 }
-export async function refreshLibrary(app: ReturnType<typeof useApp>, secret: string) {
+export async function refreshLibrary(app: ReturnType<typeof useApp>) {
   if (fetching.value) return
   fetching.value = true
   libraryError.value = false
   const get = async (query = '') => {
     const res = await fetch('https://lernzimmer-xi.vercel.app/api/chapters' + query, {
-      headers: { Authorization: 'Bearer ' + secret },
+      credentials: 'omit',
       signal: AbortSignal.timeout(15000),
     })
     if (!res.ok) throw Error()

@@ -87,22 +87,40 @@ export async function handle(req, res, env, run) {
     key?.length >= 32 &&
     timingSafeEqual(digest(req.headers.authorization || ''), digest('Bearer ' + key))
   const editor = env.CONTENT_SECRET !== env.SYNC_SECRET && matches(env.CONTENT_SECRET)
-  if (!editor && !matches(env.SYNC_SECRET)) return fail(401, 'Unauthorized')
+  const authenticated = editor || matches(env.SYNC_SECRET)
   try {
     if (req.method === 'GET') {
+      res.setHeader('Access-Control-Allow-Origin', '*')
       const query = z
         .strictObject({
           id: id.optional(),
+          format: z.enum(['json', 'text']).optional(),
           revision: z.coerce.number().int().positive().max(2147483647).optional(),
         })
         .safeParse(req.query)
-      if (!query.success || (!query.data.id && query.data.revision))
+      if (!query.success || (!query.data.id && (query.data.revision || query.data.format === 'text')))
         return fail(400, 'Invalid chapter query')
       if (!query.data.id) return res.status(200).json(await run('list'))
+      if (query.data.revision && !authenticated)
+        return fail(401, 'Authentication required for revision history')
       const row = await run('read', { id: query.data.id, revision: query.data.revision ?? null })
-      return row ? res.status(200).json(row) : fail(404, 'Chapter not found')
+      if (!row) return fail(404, 'Chapter not found')
+      if (query.data.format === 'text') {
+        const { series, num, title, sentences } = row.chapter
+        const lines = [series, 'Kapitel ' + num + ' · ' + title, '']
+        for (const s of sentences) {
+          if (s.scene) lines.push('', s.scene)
+          if (s.paragraph) lines.push('')
+          lines.push(s.de, s.en)
+        }
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+        res.setHeader('X-Content-Type-Options', 'nosniff')
+        return res.status(200).end(lines.join('\n'))
+      }
+      return res.status(200).json(row)
     }
     if (req.method !== 'PUT') return fail(405, 'Method not allowed')
+    if (!authenticated) return fail(401, 'Unauthorized')
     if (!editor) return fail(403, 'Content key required')
     if (req.headers['content-type']?.split(';')[0] !== 'application/json')
       return fail(415, 'Expected JSON')
