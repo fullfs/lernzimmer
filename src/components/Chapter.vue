@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, nextTick } from 'vue'
-import { books, type Chapter } from '../content'
+import { books, cover, type Chapter } from '../content'
 import { useApp } from '../store'
 import Reader from './Reader.vue'
 const { chapter: t } = defineProps<{ chapter: Chapter }>()
@@ -67,6 +67,7 @@ async function find(q: string) {
     </button>
   </div>
   <div class="titlebox">
+    <img v-if="cover(t.id)" class="cover" :src="cover(t.id)" width="80" height="80" alt="" />
     <div class="ser">{{ t.series }}</div>
     <div class="tt">{{ t.title }}</div>
   </div>
@@ -148,3 +149,10 @@ async function find(q: string) {
     </div>
   </template>
 </template>
+<style scoped>
+.cover {
+  display: block;
+  margin: 16px auto 10px;
+  border-radius: 16px;
+}
+</style>

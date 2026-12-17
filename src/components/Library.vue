@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useApp } from '../store'
-import { books, book, type Chapter } from '../content'
+import { books, book, cover, type Chapter } from '../content'
 const a = useApp()
 const last = computed(() => book(a.data.read.last?.id ?? null))
 const series = [...new Set(books.map((b) => b.series))]
@@ -39,7 +39,8 @@ function greet() {
   <button v-if="last" class="card chapter" data-act="open" :data-id="last.id" @click="a.open(last.id)">
     <div class="small muted" style="font-weight: 800">CONTINUE READING</div>
     <div class="ep" style="margin-top: 6px">
-      <div class="num">{{ last.num }}</div>
+      <img v-if="cover(last.id)" class="num" :src="cover(last.id)" alt="" />
+      <div v-else class="num">{{ last.num }}</div>
       <div>
         <div class="t">{{ last.title }}</div>
         <div class="sub">{{ last.series }}</div>
@@ -57,7 +58,8 @@ function greet() {
       @click="a.open(t.id)"
     >
       <div class="ep">
-        <div class="num">{{ t.num }}</div>
+        <img v-if="cover(t.id)" class="num" :src="cover(t.id)" alt="" />
+        <div v-else class="num">{{ t.num }}</div>
         <div style="flex: 1; min-width: 0">
           <div class="t">{{ t.title }}</div>
           <div class="sub">

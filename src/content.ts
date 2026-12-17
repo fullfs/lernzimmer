@@ -62,6 +62,12 @@ export function parse(meta: ChapterMeta, source: string): Chapter {
   for (const s of sents) if (!s.ru) throw Error('Missing translation: ' + s.de)
   return { ...meta, sents, scenes }
 }
+const covers = import.meta.glob<string>('./books/covers/*.svg', {
+  eager: true,
+  query: '?inline',
+  import: 'default',
+})
+export const cover = (id: string) => covers[`./books/covers/${id}.svg`]
 const sources = import.meta.glob<string>('./books/*.md', {
   query: '?raw',
   import: 'default',
