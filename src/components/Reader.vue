@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
-import { useApp } from '../store'
+import { resumeRevision } from '../sync'
+import { useApp, type Position } from '../store'
 import { type Chapter, lookup } from '../content'
 import { Tokens } from './Tokens'
 import Panel from './Panel.vue'
@@ -46,14 +47,23 @@ function updateProgress() {
   progress.value = max <= 0 || y >= max - 1 ? 100 : Math.floor((100 * y) / max)
 }
 let timer = 0
+let pending: Position | undefined
+let lastY = 0
+let moved = false
+let suspended = document.hidden
+function flush() {
+  clearTimeout(timer)
+  timer = 0
+  if (pending) a.data.read.pos[t.id] = pending
+  pending = undefined
+}
 function edge() {
   const tabs = document.querySelector<HTMLElement>('.seg')!
   return parseFloat(getComputedStyle(tabs).top) + tabs.offsetHeight + 8
 }
-function save() {
-  clearTimeout(timer)
-  timer = 0
-  const ss = reader.value?.querySelectorAll<HTMLElement>('.s')
+let sentences: NodeListOf<HTMLElement> | undefined
+function capture() {
+  const ss = (sentences ??= reader.value?.querySelectorAll<HTMLElement>('.s'))
   if (!ss?.length) return
   const top = edge()
   let lo = 0,
@@ -64,7 +74,15 @@ function save() {
     else hi = mid
   }
   const anchor = ss[Math.min(lo, ss.length - 1)]
-  a.data.read.pos[t.id] = {
+  // A sentence can span many more lines on a phone. Locate the first
+  // readable word, keeping the sentence offset for older clients.
+  const words = anchor.querySelectorAll<HTMLElement>('.w')
+  const word = Array.from(words).findIndex((w) => {
+    const rect = w.getBoundingClientRect()
+    return rect.top + rect.height / 2 >= top - 8
+  })
+  pending = {
+    ...(word >= 0 ? { word, wordOffset: words[word].getBoundingClientRect().top - top } : {}),
     index: Number(anchor.dataset.i),
     anchor: t.sents[Number(anchor.dataset.i)].de,
     offset: anchor.getBoundingClientRect().top - top,
@@ -72,11 +90,30 @@ function save() {
   }
 }
 function schedule() {
+  if (suspended || document.hidden || window.scrollY === lastY) return
+  lastY = window.scrollY
+  moved = true
   updateProgress()
-  if (!timer) timer = window.setTimeout(save, 200)
+  capture()
+  if (!timer) timer = window.setTimeout(flush, 200)
 }
-function hide() {
-  if (document.hidden) save()
+function suspend() {
+  // A locked phone can report a different layout. Keep the last visible anchor.
+  suspended = true
+  flush()
+}
+function visibility() {
+  if (document.hidden) suspend()
+  else if (suspended) {
+    suspended = false
+    moved = false
+    restorePosition()
+  }
+}
+function leave() {
+  // A quick reload may precede the browser's first scroll event.
+  schedule()
+  suspend()
 }
 function restorePosition() {
   const pos = a.data.read.pos[t.id]
@@ -89,17 +126,22 @@ function restorePosition() {
   }
   const target = reader.value!.querySelector('.s[data-i="' + index + '"]')
   if (!target || !pos || (typeof pos === 'object' && pos.start)) window.scrollTo(0, 0)
-  else
-    window.scrollBy(
-      0,
-      target.getBoundingClientRect().top - edge() - (typeof pos === 'number' ? 0 : pos.offset),
-    )
+  else {
+    const word =
+      typeof pos === 'object' && pos.word !== undefined && pos.anchor === t.sents[index]?.de
+        ? target.querySelectorAll('.w')[pos.word]
+        : undefined
+    const offset = typeof pos === 'number' ? 0 : word ? (pos.wordOffset ?? 0) : pos.offset
+    window.scrollBy(0, (word ?? target).getBoundingClientRect().top - edge() - offset)
+  }
+  lastY = window.scrollY
   updateProgress()
 }
+// Background sync updates the bookmark, never the active viewport.
 watch(
-  () => a.data.read,
-  (read, previous) => {
-    if (JSON.stringify(read.pos[t.id]) !== JSON.stringify(previous.pos[t.id])) restorePosition()
+  resumeRevision,
+  () => {
+    if (!suspended && !document.hidden && !moved) restorePosition()
   },
   { flush: 'post' },
 )
@@ -107,15 +149,15 @@ onMounted(() => {
   restorePosition()
   window.addEventListener('resize', updateProgress)
   window.addEventListener('scroll', schedule, { passive: true })
-  window.addEventListener('pagehide', save)
-  document.addEventListener('visibilitychange', hide)
+  window.addEventListener('pagehide', leave)
+  document.addEventListener('visibilitychange', visibility)
 })
 onBeforeUnmount(() => {
-  save()
+  leave()
   window.removeEventListener('resize', updateProgress)
   window.removeEventListener('scroll', schedule)
-  window.removeEventListener('pagehide', save)
-  document.removeEventListener('visibilitychange', hide)
+  window.removeEventListener('pagehide', leave)
+  document.removeEventListener('visibilitychange', visibility)
 })
 </script>
 <template>

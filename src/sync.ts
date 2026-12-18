@@ -8,6 +8,7 @@ const keyName = 'lz.sync.key'
 const baseName = 'lz.sync.base'
 export const connected = ref(false)
 export const status = ref('')
+export const resumeRevision = ref(0)
 export const busy = ref(false)
 let key = ''
 let timer = 0
@@ -51,13 +52,17 @@ function merge(base: unknown, local: unknown, remote: unknown, path = ''): unkno
   return Object.fromEntries(result)
 }
 function schedule() {
-  if (!key) return
-  clearTimeout(timer)
-  timer = window.setTimeout(() => sync(), 1500)
+  // Continuous scrolling must not postpone uploading indefinitely.
+  if (!key || timer) return
+  timer = window.setTimeout(() => {
+    timer = 0
+    void sync()
+  }, 1500)
 }
 export async function sync(secret = key) {
   if (busy.value || !secret) return
   clearTimeout(timer)
+  timer = 0
   busy.value = true
   status.value = 'Syncing…'
   const headers = { Authorization: 'Bearer ' + secret }
@@ -97,7 +102,7 @@ export async function sync(secret = key) {
       }
       if (!same(applied, next)) schedule()
       status.value = 'Synced'
-      return
+      return true
     }
     throw Error()
   } catch {
@@ -108,6 +113,7 @@ export async function sync(secret = key) {
 }
 export function disconnect() {
   clearTimeout(timer)
+  timer = 0
   localStorage.removeItem(keyName)
   localStorage.removeItem(baseName)
   key = ''
@@ -134,8 +140,11 @@ export function startSync(a: App) {
   const refresh = () => {
     if (!document.hidden) void sync()
   }
+  const resume = async () => {
+    if (!document.hidden && (await sync())) resumeRevision.value++
+  }
   window.addEventListener('online', refresh)
-  document.addEventListener('visibilitychange', refresh)
+  document.addEventListener('visibilitychange', resume)
   window.setInterval(refresh, 60000)
-  refresh()
+  void resume()
 }

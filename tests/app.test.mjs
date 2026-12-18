@@ -48,7 +48,10 @@ async function fresh(t, width = 390, cached = true) {
           num: 1,
           genre: 'A2',
           sentences: Array.from({ length: 220 }, (_, i) => ({
-            de: 'Test zwischen den Zeilen ' + i + '.',
+            de:
+              i === 85
+                ? 'Eine lange Zeile mit vielen verschiedenen Wörtern '.repeat(15) + 'Ende.'
+                : 'Test zwischen den Zeilen ' + i + '.',
             en: 'Test between the lines.',
             paragraph: true,
             ...(i % 30 === 1 && i < 180 ? { panel: 'title' } : {}),
@@ -512,4 +515,92 @@ test('Unpublishing clears the open chapter and cache without removing other book
   await p.waitForSelector('[data-id=arven01]')
   assert.equal(await p.locator('[data-id=regeln01]').count(), 0)
   assert.equal(await p.evaluate(() => localStorage.getItem('lz.chapter.regeln01')), null)
+})
+
+test('Locking an idle phone cannot move the desktop reader', async (t) => {
+  const desktop = await fresh(t, 1280),
+    phone = await fresh(t)
+  let data = null,
+    revision = 0
+  for (const p of [desktop, phone]) {
+    await p.addInitScript(() => localStorage.setItem('lz.sync.key', 'x'.repeat(64)))
+    await p.route('https://lernzimmer-xi.vercel.app/api/sync', async (route) => {
+      if (route.request().method() === 'PUT') {
+        data = route.request().postDataJSON().data
+        revision++
+      }
+      await route.fulfill({ json: { revision, data } })
+    })
+    await p.goto(url)
+    await p.waitForFunction(() => localStorage.getItem('lz.sync.base'))
+    await p.click('[data-id=regeln01]')
+    await p.waitForSelector('#reader')
+    if (p === desktop) {
+      await p.evaluate(() =>
+        scrollTo(0, Math.ceil(0.07 * (document.documentElement.scrollHeight - innerHeight))),
+      )
+      await p.waitForFunction(() => JSON.parse(localStorage['lz.sync.base']).read.pos.regeln01)
+    }
+  }
+  const bookmark = data.read.pos.regeln01
+  const y = await desktop.evaluate(() => scrollY)
+  assert.ok(await phone.evaluate(() => scrollY > 0))
+  await phone.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    scrollTo(0, 0.43 * (document.documentElement.scrollHeight - innerHeight))
+    document.dispatchEvent(new Event('visibilitychange'))
+    window.dispatchEvent(new Event('pagehide'))
+  })
+  await phone.waitForTimeout(350)
+  assert.deepEqual(
+    await phone.evaluate(() => JSON.parse(localStorage['lz.arven.read']).pos.regeln01),
+    bookmark,
+  )
+  // A different device subsequently saves a genuine new position.
+  data.read.pos.regeln01 = { index: 100, offset: 0, start: false }
+  revision++
+  await desktop.evaluate(() => window.dispatchEvent(new Event('online')))
+  await desktop.waitForFunction(
+    () => JSON.parse(localStorage['lz.sync.base']).read.pos.regeln01.index === 100,
+  )
+  assert.equal(await desktop.evaluate(() => scrollY), y)
+  await phone.evaluate(() => {
+    delete document.hidden
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await phone.waitForFunction(
+    () => JSON.parse(localStorage['lz.sync.base']).read.pos.regeln01.index === 100,
+  )
+  await phone.waitForFunction(
+    () => Math.abs(document.querySelector('.s[data-i="100"]').getBoundingClientRect().top) < 150,
+  )
+  // The desktop stops midway through a long sentence while the phone sleeps.
+  await phone.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  const marker = await desktop.evaluate(() => {
+    const words = [...document.querySelectorAll('.s[data-i="85"] .w')]
+    const top = document.querySelector('.seg').getBoundingClientRect().bottom + 8
+    scrollBy(0, words[52].getBoundingClientRect().top - top)
+    return words.findIndex((w) => w.getBoundingClientRect().top >= top - 1)
+  })
+  assert.ok(marker > 0)
+  await desktop.waitForFunction(
+    () => JSON.parse(localStorage['lz.sync.base']).read.pos.regeln01.index === 85,
+  )
+  await phone.evaluate(() => {
+    delete document.hidden
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await phone.waitForFunction(
+    () => JSON.parse(localStorage['lz.sync.base']).read.pos.regeln01.index === 85,
+  )
+  const distance = await phone.evaluate((i) => {
+    const word = document.querySelectorAll('.s[data-i="85"] .w')[i]
+    return (
+      word.getBoundingClientRect().top - document.querySelector('.seg').getBoundingClientRect().bottom
+    )
+  }, marker)
+  assert.ok(Math.abs(distance - 8) < 2, 'Word offset below tabs: ' + distance)
 })
