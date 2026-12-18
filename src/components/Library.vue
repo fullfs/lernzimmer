@@ -9,7 +9,9 @@ const series = computed(() => [...new Set(books.map((b) => b.series))])
 const done = (t: Chapter) => t.ex?.filter((_, i) => a.data.read.done[t.id]?.[i]).length || 0
 const chapters = (name: string) => books.filter((b) => b.series === name).sort((a, b) => a.num - b.num)
 // Share of the chapter read, from the saved reading position; null if never opened.
+// A chapter scrolled to the end counts as read even after scrolling back.
 function progress(t: Chapter) {
+  if (a.data.read.seen[t.id] === 2) return 100
   const pos = a.data.read.pos[t.id]
   if (pos === undefined && !a.data.read.seen[t.id]) return null
   const index = typeof pos === 'number' ? pos : (pos?.index ?? 0)
@@ -92,8 +94,7 @@ function greet() {
           <span class="sub">Exercises: {{ done(t) }} of {{ t.ex.length }}</span>
         </template>
       </span>
-      <span v-if="progress(t) === 100" class="state done">✓</span>
-      <span v-else-if="progress(t) !== null" class="state">{{ progress(t) }}%</span>
+      <span v-if="progress(t) !== null" class="state">{{ progress(t) }}%</span>
       <span v-else class="state new">new</span>
       <span class="go" aria-hidden="true">›</span>
     </button>
@@ -165,9 +166,6 @@ function greet() {
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--muted);
-}
-.row-ch .state.done {
-  color: var(--ok);
 }
 .row-ch .state.new {
   color: var(--accent);

@@ -388,6 +388,11 @@ test('Reading progress follows scrolling and restores with the chapter', async (
   await p.getByText('50%').waitFor({ timeout: 3000 })
   await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await p.getByText('100%').waitFor({ timeout: 3000 })
+  // Reaching the end marks the chapter as read even after scrolling back.
+  await p.evaluate(() => window.scrollTo(0, 0))
+  await p.getByText('0%').waitFor({ timeout: 3000 })
+  await p.click('.home')
+  await p.locator(open + ' .state', { hasText: '100%' }).waitFor({ timeout: 3000 })
 })
 
 test('Sync merges offline words and transfers reading position between devices', async (t) => {

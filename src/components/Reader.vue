@@ -94,6 +94,8 @@ function schedule() {
   lastY = window.scrollY
   moved = true
   updateProgress()
+  // The saved anchor is the top line, which never reaches the last sentence.
+  if (progress.value === 100 && a.data.read.seen[t.id] !== 2) a.data.read.seen[t.id] = 2
   capture()
   if (!timer) timer = window.setTimeout(flush, 200)
 }

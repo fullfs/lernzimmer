@@ -141,7 +141,8 @@ export const useApp = defineStore('app', () => {
     sub.value = 'read'
     if (id) {
       data.value.read.last = { id }
-      data.value.read.seen[id] = 1
+      // 1 = opened, 2 = scrolled to the end at least once.
+      data.value.read.seen[id] ||= 1
     }
   }
   const cards = computed<Card[]>(() => [
