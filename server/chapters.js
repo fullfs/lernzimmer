@@ -47,6 +47,35 @@ export const chapter = z.strictObject({
       }),
     )
     .optional(),
+  drills: z
+    .strictObject({
+      nouns: z
+        .array(
+          z.strictObject({
+            de: text.max(200).regex(/^(der|die|das) \S/),
+            pl: text.max(200).optional(),
+            en: text,
+          }),
+        )
+        .max(2000)
+        .optional(),
+      verbs: z
+        .array(
+          z.strictObject({
+            de: text.max(200),
+            pres: text.max(200),
+            prat: text.max(200),
+            perf: text.max(200),
+            en: text,
+          }),
+        )
+        .max(1000)
+        .optional(),
+    })
+    .optional()
+    .describe(
+      'Practice data for the Drills tab. nouns: base form with der/die/das, pl is the plural without article (alternatives separated by " / "), omit pl for nouns without a plural. verbs: irregular and mixed verbs only, as infinitive, er-form Präsens, er-form Präteritum and Perfekt with hat/ist (e.g. fahren, fährt, fuhr, ist gefahren).',
+    ),
 })
 export const publication = z.strictObject({ revision: z.number().int().min(0).max(2147483646), chapter })
 export const deletion = z.strictObject({ id, revision: z.number().int().min(1).max(2147483646) })

@@ -63,6 +63,10 @@ async function fresh(t, width = 390, cached = true) {
           ],
           words: [{ t: 'Test', items: [{ de: 'Zeilen', en: 'lines' }] }],
           ex: [{ t: 'Test', items: [{ n: '1', q: 'Test?', a: 'Test', f: 'zwischen' }] }],
+          drills: {
+            nouns: [{ de: 'die Zeile', pl: 'Zeilen', en: 'line' }],
+            verbs: [{ de: 'laufen', pres: 'läuft', prat: 'lief', perf: 'ist gelaufen', en: 'to run' }],
+          },
         }
         localStorage.setItem('lz.chapter.' + id, JSON.stringify({ revision: 1, chapter }))
       }
@@ -134,12 +138,7 @@ for (const width of [390, 1466])
     await p.click('[data-act=closeText]')
     await p.click('[data-id=arven01]')
     assert.equal(await p.locator('#reader .s').count(), 220)
-    await p.click('[data-v=ex]')
-    assert.equal(await p.locator('.heart.on').count(), 1)
-    await p.click('.heart')
-    await p.click('.it >> nth=0')
-    await p.click('.find >> nth=0')
-    await p.waitForSelector('.flash')
+    assert.equal(await p.locator('[data-v=ex]').count(), 0)
     await p.click('[data-tab=words]')
     assert.equal(await p.locator('.counts b').last().textContent(), '1')
     await p.click('[data-det=mine] summary')
@@ -162,7 +161,7 @@ for (const width of [390, 1466])
     const backup = JSON.parse(Buffer.from(await p.inputValue('#bk'), 'base64').toString('utf8'))
     assert.equal(backup.set.fs, 20)
     assert.equal(backup.drills.g.abc[0], 3)
-    assert.equal(backup.read.done.arven01[0], false)
+    assert.equal(backup.read.done.arven01[0], true)
     assert.equal(backup.vset.perDay, 10)
   })
 test('Standalone dictionary, lesson and drills', async (t) => {
@@ -180,6 +179,8 @@ test('Standalone dictionary, lesson and drills', async (t) => {
   await p.click('[data-r=mid]')
   await p.click('[data-tab=drills]')
   assert.equal(await p.locator('.tile').count(), 4)
+  // Eight built-in verbs plus one published with a chapter.
+  assert.match(await p.locator('.tile').first().innerText(), /of 9\b/)
   for (const id of ['v', 'vr', 'p', 'g']) {
     await p.click('[data-t=' + id + ']')
     if (id === 'g' || id === 'vr') await p.locator('.choices button').first().click()

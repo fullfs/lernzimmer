@@ -40,7 +40,7 @@ const tools = [
   ),
   tool(
     'publish_chapter',
-    'Publish only on explicit user request. Send the complete chapter, never an excerpt. Use revision 0 for a new ID or the current revision for edits. Omitted cover, glossary, words and ex are preserved on edits. Fetch again on conflict.',
+    'Publish only on explicit user request. Send the complete chapter, never an excerpt. Use revision 0 for a new ID or the current revision for edits. Omitted cover, glossary, words, ex and drills are preserved on edits. Fetch again on conflict.',
     publication,
     true,
   ),
@@ -88,7 +88,7 @@ export async function callTool(name, args, run, authorized) {
       const current = await run('read', { id: c.id, revision: null })
       if (current?.revision !== revision)
         return result({ error: 'Revision conflict. Fetch the latest chapter.' }, true)
-      for (const key of ['cover', 'words', 'glossary', 'ex'])
+      for (const key of ['cover', 'words', 'glossary', 'ex', 'drills'])
         if (c[key] === undefined) c[key] = current.chapter[key]
     }
     if (Buffer.byteLength(JSON.stringify(c)) > 524288)

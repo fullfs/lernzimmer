@@ -18,6 +18,10 @@ interface ChapterMeta {
   genre: string
   words?: { t: string; items: string[][] }[]
   ex?: { t: string; note?: string; items: { q: string; a: string; n: string; f?: string }[] }[]
+  drills?: {
+    nouns?: { de: string; pl?: string; en: string }[]
+    verbs?: { de: string; pres: string; prat: string; perf: string; en: string }[]
+  }
 }
 export interface Chapter extends ChapterMeta {
   cover?: string

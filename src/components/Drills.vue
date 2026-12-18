@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, onBeforeUnmount } from 'vue'
 import { useApp } from '../store'
+import { books } from '../content'
 import { norm, shuffle, today } from '../utils'
 import vocab from '../data/vocab.json'
 import German from './German.vue'
@@ -24,18 +25,36 @@ interface Drill {
   pool: Question[]
   known: number
 }
-const verbs = vocab.verbs.map(([de, pres, prat, perf, ru]) => ({
-  id: de,
-  de,
-  ru,
-  f: '',
-  answers: [pres, prat, perf],
-}))
-const drills = computed(() => {
+// Built-in verbs first, then verbs published with chapters. The infinitive is the progress key.
+const verbs = computed(() => {
+  const list = [
+    ...vocab.verbs.map(([de, pres, prat, perf, ru]) => ({ de, pres, prat, perf, en: ru })),
+    ...books.flatMap((b) => b.drills?.verbs ?? []),
+  ]
   const seen = new Set<string>()
-  const nouns = a.cards.filter(
-    (c) => !a.data.vset.off.includes(c.l) && c.p === 'n' && /^(der|die|das) /.test(c.de),
-  )
+  return list
+    .filter((v) => !seen.has(v.de) && !!seen.add(v.de))
+    .map((v) => ({ id: v.de, de: v.de, ru: v.en, f: '', answers: [v.pres, v.prat, v.perf] }))
+})
+const article = /^(der|die|das) /
+const drills = computed(() => {
+  // Built-in and own words, then chapter drill nouns, then nouns from chapter word lists.
+  const nouns: { id: string; de: string; ru: string; f: string; pl: string }[] = [
+    ...a.cards
+      .filter((c) => !a.data.vset.off.includes(c.l) && c.p === 'n' && article.test(c.de))
+      .map((c) => ({ id: c.id, de: c.de, ru: c.ru, f: c.f || '', pl: c.pl })),
+    ...books.flatMap((b) =>
+      (b.drills?.nouns ?? []).map((n) => ({ id: n.de, de: n.de, ru: n.en, f: '', pl: n.pl ?? '' })),
+    ),
+    ...books.flatMap((b) =>
+      (b.words ?? []).flatMap((w) =>
+        w.items
+          .filter(([de]) => article.test(de))
+          .map(([de, en]) => ({ id: de, de, ru: en, f: '', pl: '' })),
+      ),
+    ),
+  ]
+  const seen = new Set<string>()
   const gender = nouns
     .filter((c) => {
       const name = c.de.slice(4)
@@ -43,8 +62,11 @@ const drills = computed(() => {
       seen.add(name)
       return true
     })
-    .map((c) => ({ ...c, f: c.f || '', answers: [c.de.slice(0, 3)], options: ['der', 'die', 'das'] }))
-  const plural = nouns.filter((c) => c.pl).map((c) => ({ ...c, f: c.f || '', answers: [c.pl] }))
+    .map((c) => ({ ...c, answers: [c.de.slice(0, 3)], options: ['der', 'die', 'das'] }))
+  const plurals = new Set<string>()
+  const plural = nouns
+    .filter((c) => c.pl && !plurals.has(c.de) && !!plurals.add(c.de))
+    .map((c) => ({ ...c, answers: [c.pl] }))
   return [
     {
       type: 'v',
@@ -52,7 +74,7 @@ const drills = computed(() => {
       what: 'Infinitive → Präsens (er), Präteritum, Perfekt.',
       n: 10,
       em: 'V',
-      pool: verbs,
+      pool: verbs.value,
     },
     {
       type: 'vr',
@@ -60,7 +82,7 @@ const drills = computed(() => {
       what: 'Choose the infinitive from the Präteritum or Perfekt form.',
       n: 15,
       em: 'V?',
-      pool: verbs.filter((v) => !['sein', 'haben', 'werden'].includes(v.de)),
+      pool: verbs.value.filter((v) => !['sein', 'haben', 'werden'].includes(v.de)),
     },
     {
       type: 'g',
@@ -117,7 +139,7 @@ function start(d: Drill) {
       .slice(0, d.n)
       .map(({ it }) => {
         if (d.type !== 'vr') return it
-        const others = shuffle(verbs.filter((v) => v.de !== it.de))
+        const others = shuffle(verbs.value.filter((v) => v.de !== it.de))
           .slice(0, 3)
           .map((v) => v.de)
         return {

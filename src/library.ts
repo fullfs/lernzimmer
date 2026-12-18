@@ -5,7 +5,7 @@ import { updateTranslations, type useApp } from './store'
 type Translation = { de: string; en: string }
 type Published = {
   revision: number
-  chapter: Pick<Chapter, 'id' | 'title' | 'num' | 'genre' | 'series' | 'ex'> & {
+  chapter: Pick<Chapter, 'id' | 'title' | 'num' | 'genre' | 'series' | 'ex' | 'drills'> & {
     sentences: (Translation & {
       paragraph?: boolean
       scene?: string

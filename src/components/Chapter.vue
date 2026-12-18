@@ -5,6 +5,8 @@ import { useApp } from '../store'
 import Reader from './Reader.vue'
 const { chapter: t } = defineProps<{ chapter: Chapter }>()
 const a = useApp()
+// Chapter exercises are hidden for now; their data and progress are kept.
+const showExercises = false
 const siblings = computed(() => books.filter((b) => b.series === t.series).sort((a, b) => a.num - b.num))
 const prev = computed(() => siblings.value[siblings.value.indexOf(t) - 1]),
   next = computed(() => siblings.value[siblings.value.indexOf(t) + 1])
@@ -55,7 +57,7 @@ async function find(q: string) {
     <button data-act="sub" data-v="read" :class="{ on: a.sub === 'read' }" @click="a.sub = 'read'">
       Text</button
     ><button
-      v-if="t.ex?.length"
+      v-if="showExercises && t.ex?.length"
       data-act="sub"
       data-v="ex"
       :class="{ on: a.sub === 'ex' }"
@@ -80,11 +82,12 @@ async function find(q: string) {
   <template v-if="a.sub === 'read'">
     <Reader :chapter="t" />
     <div class="row" style="justify-content: center; margin: 14px 0">
-      <button v-if="t.ex?.length" class="btn ghost" @click="a.sub = 'ex'">Go to exercises</button
+      <button v-if="showExercises && t.ex?.length" class="btn ghost" @click="a.sub = 'ex'">
+        Go to exercises</button
       ><button class="btn" v-if="next" @click="a.open(next.id)">Chapter {{ next.num }} →</button>
     </div>
   </template>
-  <template v-else-if="a.sub === 'ex'">
+  <template v-else-if="showExercises && a.sub === 'ex'">
     <p class="small muted" style="text-align: center">
       Tap a question to see the answer. Tap ✓ to mark the exercise as complete.
     </p>
