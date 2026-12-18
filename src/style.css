@@ -344,6 +344,15 @@ h3 {
   font-weight: 600;
   text-align: center;
 }
+.reader h3.scene.glyph {
+  font-size: 0;
+  line-height: 1;
+  margin: 26px 0 14px;
+}
+.reader h3.scene.glyph::before {
+  content: '\2217\2002\2217\2002\2217';
+  font-size: 1.4rem;
+}
 
 .reader p {
   margin: 0 0 0.75em;

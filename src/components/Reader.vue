@@ -168,7 +168,7 @@ onBeforeUnmount(() => {
   </Teleport>
   <div ref="reader" id="reader" class="reader" :data-chapter="t.id" @click="tap">
     <template v-for="(scene, n) in t.scenes" :key="n">
-      <h3 v-if="scene.h" class="scene">{{ scene.h }}</h3>
+      <h3 v-if="scene.h" class="scene" :class="{ glyph: !/\p{L}/u.test(scene.h) }">{{ scene.h }}</h3>
       <template v-for="p in scene.paras" :key="p[0]">
         <Panel v-if="t.sents[p[0]].panel" :sents="t.sents" :indices="p" />
         <p v-else>
