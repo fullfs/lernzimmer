@@ -91,7 +91,8 @@ watch(
             </button>
           </template>
         </div>
-        <Links v-if="!s.whole" :query="bare(s.de)" />
+        <Links v-if="s.whole && s.sentence" :query="s.sentence.de" sentence />
+        <Links v-else :query="bare(s.de)" />
       </template>
     </div>
   </div>
