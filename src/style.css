@@ -117,6 +117,147 @@ a {
 .top .sp {
   flex: 1;
 }
+/* chapter header: book and Text/Words line up with the text column when there is room */
+.cbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.cbar .book {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 46px;
+  text-align: left;
+}
+.cbar .book img {
+  border-radius: 6px;
+  flex: none;
+}
+.cbar .book span {
+  min-width: 0;
+  line-height: 1.2;
+}
+.cbar .book b,
+.cbar .book small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cbar .book b {
+  font-size: 0.92rem;
+}
+.cbar .book small {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.mini {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+.mini button {
+  min-width: 72px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.mini button.on {
+  background: var(--soft);
+  color: var(--accent);
+}
+.top.chap .home span {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .top.chap .home span {
+    display: block;
+  }
+  .cbar {
+    position: absolute;
+    top: env(safe-area-inset-top);
+    bottom: 0;
+    left: 50%;
+    width: 720px;
+    padding: 0 14px;
+    transform: translateX(-50%);
+  }
+}
+.top.chap #setBtn,
+.top.chap .mini {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .top.chap #setBtn {
+    display: grid;
+  }
+  .top.chap .mini {
+    display: grid;
+  }
+  .top.chap .menu {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .top.chap h1 {
+    display: none;
+  }
+  /* the book takes all the room up to the progress and menu */
+  .top.chap .sp {
+    display: none;
+  }
+  /* without the logo the whole header lines up with the text column */
+  .top.chap {
+    padding-left: max(14px, calc(50% - 346px));
+    padding-right: max(14px, calc(50% - 346px));
+  }
+}
+.menu {
+  position: relative;
+}
+.menu .list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 170px;
+  padding: 4px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+  display: flex;
+  flex-direction: column;
+}
+.menu .list button {
+  padding: 10px 12px;
+  border-radius: 6px;
+  text-align: left;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+}
+.menu .list button.on {
+  color: var(--accent);
+}
+.menu .list hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4px 0;
+  width: 100%;
+}
 .iconbtn {
   width: 40px;
   height: 40px;
@@ -142,7 +283,8 @@ main {
   justify-content: space-around;
   background: var(--card);
   border-top: 2px solid var(--line);
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  /* the buttons line up with the 720px text column on wide screens */
+  padding: 6px max(4px, calc(50% - 346px)) calc(6px + env(safe-area-inset-bottom));
   box-shadow: 0 -4px 16px var(--shadow);
 }
 .tabs button {
@@ -307,30 +449,6 @@ h3 {
   background: var(--accent);
   border-radius: 99px;
 }
-.seg {
-  display: flex;
-  background: var(--soft);
-  border-radius: 16px;
-  padding: 4px;
-  gap: 4px;
-  position: sticky;
-  top: calc(64px + env(safe-area-inset-top));
-  z-index: 10;
-}
-.seg button {
-  flex: 1;
-  padding: 8px 4px;
-  border-radius: 12px;
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.seg button.on {
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: 0 2px 8px var(--shadow);
-}
 /* reader */
 .reader {
   font-size: var(--fs);
@@ -409,10 +527,6 @@ h3 {
   text-align: center;
   margin: 8px 0 4px;
 }
-.titlebox {
-  text-align: center;
-  margin: 10px 0 4px;
-}
 .chnav {
   display: flex;
   justify-content: space-between;
@@ -425,11 +539,6 @@ h3 {
 .chnav button {
   color: var(--accent);
   padding: 4px 0;
-}
-.titlebox .tt {
-  font-size: 1.3rem;
-  font-weight: 700;
-  line-height: 1.25;
 }
 /* sheet */
 .sheet {
@@ -1082,19 +1191,17 @@ details[open] summary::after {
   height: 96px;
 }
 .top {
-  background: var(--bg);
+  background: var(--card);
   border-bottom: 1px solid var(--line);
 }
 .card,
 .card.soft,
-.seg,
 .iconbtn,
 .btn.ghost {
   background: var(--card);
   border: 1px solid var(--line);
 }
 .card,
-.seg,
 .ep .num,
 .tile .em {
   border-radius: 10px;
@@ -1106,7 +1213,6 @@ details[open] summary::after {
 .btn,
 .btn.sm,
 .tabs button,
-.seg button,
 .iconbtn,
 input,
 textarea,
@@ -1122,8 +1228,7 @@ textarea,
 .tabs {
   border-width: 1px;
 }
-.tabs button.on,
-.seg button.on {
+.tabs button.on {
   background: var(--soft);
   color: var(--accent);
 }

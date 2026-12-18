@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { watch, onMounted, onUnmounted } from 'vue'
+import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
+import { seriesCover, showExercises } from './content'
 import { useApp, type Tab } from './store'
 import Library from './components/Library.vue'
 import Chapter from './components/Chapter.vue'
@@ -10,6 +11,26 @@ import Drills from './components/Drills.vue'
 import Sheet from './components/Sheet.vue'
 import { updateReady, register } from './pwa'
 const a = useApp()
+// An open chapter puts its book in the header; on narrow screens Text/Words move into a menu.
+const chap = computed(() => (!a.settings && a.tab === 'texts' && a.current) || null)
+const menu = ref(false)
+const parts = computed(
+  () =>
+    [
+      ['read', 'Text'],
+      ...(showExercises && chap.value?.ex?.length ? [['ex', 'Exercises']] : []),
+      ['voc', 'Words'],
+    ] as ['read' | 'ex' | 'voc', string][],
+)
+function pick(v: 'read' | 'ex' | 'voc') {
+  a.sub = v
+  menu.value = false
+}
+function openSettings() {
+  menu.value = false
+  a.settings = true
+}
+watch(chap, () => (menu.value = false))
 
 function home() {
   if (a.tab === 'texts' && !a.chapter && !a.settings) window.scrollTo(0, 0)
@@ -31,6 +52,7 @@ watch(
   { flush: 'post' },
 )
 function outside(e: Event) {
+  if (!(e.target as Element).closest('.menu')) menu.value = false
   if (!(e.target as Element).closest('#sheetIn,.res,#reader .w')) a.sheet = null
 }
 onMounted(() => {
@@ -43,7 +65,7 @@ function reload() {
 }
 </script>
 <template>
-  <header class="top">
+  <header class="top" :class="{ chap }">
     <h1>
       <button class="home" aria-label="Lernzimmer home" @click="home">
         <svg
@@ -62,8 +84,57 @@ function reload() {
         <span>Lernzimmer<small>Deutsch</small></span>
       </button>
     </h1>
+    <div v-if="chap" class="cbar">
+      <button class="book" data-act="closeBook" aria-label="All texts" @click="a.open(null)">
+        <img
+          v-if="seriesCover(chap.series)"
+          :src="seriesCover(chap.series)"
+          width="34"
+          height="34"
+          alt=""
+        />
+        <span
+          ><b>{{ chap.series }}</b
+          ><small>{{ chap.num }} · {{ chap.title }}</small></span
+        >
+      </button>
+      <div class="mini">
+        <button
+          v-for="[v, label] in parts"
+          :key="v"
+          data-act="sub"
+          :data-v="v"
+          :class="{ on: a.sub === v }"
+          @click="pick(v)"
+        >
+          {{ label }}
+        </button>
+      </div>
+    </div>
     <div class="sp"></div>
     <div id="reading-progress" v-show="a.reading"></div>
+    <div v-if="chap" class="menu">
+      <button class="iconbtn" id="menuBtn" aria-label="Menu" :aria-expanded="menu" @click="menu = !menu">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="1.8" />
+          <circle cx="12" cy="12" r="1.8" />
+          <circle cx="12" cy="19" r="1.8" />
+        </svg>
+      </button>
+      <div v-if="menu" class="list">
+        <button
+          v-for="[v, label] in parts"
+          :key="v"
+          :data-menu="v"
+          :class="{ on: a.sub === v }"
+          @click="pick(v)"
+        >
+          {{ label }}<span v-if="a.sub === v">✓</span>
+        </button>
+        <hr />
+        <button data-menu="settings" @click="openSettings">Settings</button>
+      </div>
+    </div>
     <button class="iconbtn" id="setBtn" @click="a.settings = !a.settings" aria-label="Settings">
       <svg
         aria-hidden="true"

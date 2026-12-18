@@ -33,6 +33,19 @@ after(async () => {
   server?.close()
   await browser?.close()
 })
+// In a chapter on a narrow screen, settings and Text/Words sit behind the header menu.
+async function settings(p) {
+  if (await p.isVisible('#menuBtn')) {
+    await p.click('#menuBtn')
+    await p.click('[data-menu=settings]')
+  } else await p.click('#setBtn')
+}
+async function part(p, v) {
+  if (await p.isVisible('#menuBtn')) {
+    await p.click('#menuBtn')
+    await p.click(`[data-menu=${v}]`)
+  } else await p.click(`[data-v=${v}]`)
+}
 async function fresh(t, width = 390, cached = true) {
   const context = await browser.newContext({ viewport: { width, height: 844 }, acceptDownloads: true })
   const page = await context.newPage()
@@ -113,12 +126,13 @@ for (const width of [390, 1466])
     await p.waitForSelector('#reader')
     assert.equal(await p.locator('#reader .s').count(), 220)
     assert.equal(await p.locator('.system-panel').count(), 6)
-    assert.ok(Math.abs((await p.locator('.s[data-i="90"]').boundingBox()).y - 120) < 20)
+    const edge = (await p.locator('.top').boundingBox()).height + 8
+    assert.ok(Math.abs((await p.locator('.s[data-i="90"]').boundingBox()).y - edge) < 20)
     await p.evaluate(() => scrollTo(0, 5832))
     await p.reload()
     await p.waitForSelector('#reader')
     assert.ok(Math.abs((await p.evaluate(() => scrollY)) - 5832) < 2)
-    await p.click('#setBtn')
+    await settings(p)
     await p.click('[data-act=closeSet]')
     assert.ok(Math.abs((await p.evaluate(() => scrollY)) - 5832) < 2)
     const word = p
@@ -155,7 +169,7 @@ for (const width of [390, 1466])
     await p.click('[data-det=mine] summary')
     await p.waitForSelector('text=яблоко')
     await p.waitForSelector('text=the (definite article), who, which')
-    await p.click('#setBtn')
+    await settings(p)
     await p.click('details summary')
     await p.click('[data-act=copyCode]')
     const backup = JSON.parse(Buffer.from(await p.inputValue('#bk'), 'base64').toString('utf8'))
@@ -191,7 +205,7 @@ test('Standalone dictionary, lesson and drills', async (t) => {
   }
   await p.click('[data-tab=texts]')
   await p.click('[data-id=regeln01]')
-  await p.click('[data-v=voc]')
+  await part(p, 'voc')
   await p.locator('.star').first().click()
   await p.waitForSelector('.star.on')
 })
@@ -206,7 +220,7 @@ test('Backup, restore and sentence anchor after chapter switch', async (t) => {
   await p.locator('[data-act=closeText]').evaluate((el) => el.click())
   await p.click('[data-id=regeln01]')
   assert.ok(Math.abs((await p.evaluate(() => scrollY)) - 4567) < 2)
-  await p.click('#setBtn')
+  await settings(p)
   await p.click('[data-v="22"]')
   const downloading = p.waitForEvent('download')
   await p.click('[data-act=exportFile]')
@@ -248,10 +262,10 @@ test('Back and forward through translation, settings, tabs and chapter', async (
   await p.goBack()
   await p.waitForSelector('#sheet.on', { state: 'detached' })
   assert.ok(await p.isVisible('#reader'))
-  await p.click('[data-v=voc]')
-  await p.click('#setBtn')
+  await part(p, 'voc')
+  await settings(p)
   await p.goBack()
-  await p.waitForSelector('[data-v=voc].on')
+  await p.waitForSelector('[data-v=voc].on', { state: 'attached' })
   await p.goBack()
   await p.waitForSelector('#reader')
   assert.ok(Math.abs((await p.evaluate(() => scrollY)) - 3500) < 2)
@@ -305,7 +319,7 @@ test('Closing overlays explicitly leaves no extra Back step', async (t) => {
   await p.click('[data-id=regeln01]')
   await p.locator('#reader .w').first().click()
   await p.click('#sheet .x')
-  await p.click('#setBtn')
+  await settings(p)
   await p.click('[data-act=closeSet]')
   await p.waitForFunction(
     () =>
@@ -335,7 +349,7 @@ test('Theme follows OS, persists manual overrides and updates browser chrome', a
     light = 'rgb(244, 245, 247)'
   assert.equal(await color(), dark)
   assert.equal(await p.locator('#metaTheme').getAttribute('content'), '#16181d')
-  await p.click('#setBtn')
+  await settings(p)
   await p.click('[data-mode=light]')
   assert.equal(await color(), light)
   await p.reload()
@@ -359,13 +373,14 @@ test('Header returns to the library from settings and the reader', async (t) => 
   const p = await fresh(t)
   await p.goto(url)
   await p.click('[data-id=regeln01]')
-  await p.click('#setBtn')
+  await settings(p)
   await p.click('.home svg')
   await p.waitForSelector('[data-id=arven01]')
   await p.click('[data-id=regeln01]')
   await p.waitForSelector('#reader')
   await p.evaluate(() => window.scrollTo(0, 1500))
-  await p.click('.home span')
+  // On a phone the logo gives way to the book's name, which leads back to the library too.
+  await p.click('.book')
   await p.waitForSelector('[data-id=arven01]')
   await p.click('[data-id=regeln01]')
   await p.waitForFunction(() => window.scrollY > 1000, null, { timeout: 3000 })
@@ -382,7 +397,7 @@ test('Reading progress follows scrolling and restores with the chapter', async (
     window.scrollTo(0, Math.ceil((document.documentElement.scrollHeight - innerHeight) / 2)),
   )
   await p.getByText('50%').waitFor({ timeout: 3000 })
-  await p.click('.home')
+  await p.click('.book')
   assert.equal(await progress.count(), 0)
   await p.click(open)
   await p.getByText('50%').waitFor({ timeout: 3000 })
@@ -391,7 +406,7 @@ test('Reading progress follows scrolling and restores with the chapter', async (
   // Reaching the end marks the chapter as read even after scrolling back.
   await p.evaluate(() => window.scrollTo(0, 0))
   await p.getByText('0%').waitFor({ timeout: 3000 })
-  await p.click('.home')
+  await p.click('.book')
   await p.locator(open + ' .state', { hasText: '100%' }).waitFor({ timeout: 3000 })
 })
 
@@ -425,7 +440,7 @@ test('Sync merges offline words and transfers reading position between devices',
     await p.goto(url)
   }
   async function connect(p) {
-    await p.click('#setBtn')
+    await settings(p)
     await p.fill('[aria-label="Sync key"]', secret)
     await p.getByText('Connect', { exact: true }).click()
     await p.getByText('Synced', { exact: true }).waitFor()
@@ -449,11 +464,11 @@ test('Sync merges offline words and transfers reading position between devices',
   await desktop.waitForFunction(() => scrollY > 500)
   offline = true
   await add(mobile, 'Hund', 'dog')
-  await mobile.click('#setBtn')
+  await settings(mobile)
   await mobile.getByText('Sync now').click()
   await mobile.getByText(/Sync failed/).waitFor()
   await add(desktop, 'Katze', 'cat')
-  await desktop.click('#setBtn')
+  await settings(desktop)
   await desktop.getByText('Sync now').click()
   await desktop.getByText('Synced', { exact: true }).waitFor()
   offline = false
@@ -504,8 +519,8 @@ test('Downloaded chapter renders its translations, defers edits and survives off
   chapter.title = 'Der Stern'
   await p.evaluate(() => window.dispatchEvent(new Event('online')))
   await p.waitForFunction(() => JSON.parse(localStorage['lz.chapter.stern']).revision === 2)
-  assert.equal(await p.locator('.titlebox .tt').innerText(), 'Sterne')
-  await p.click('.home')
+  assert.match(await p.locator('.book small').innerText(), /Sterne$/)
+  await p.click('.book')
   await p.waitForSelector('[data-id=stern] .t:text-is("Der Stern")')
   await p.route('https://lernzimmer-xi.vercel.app/**', (route) => route.abort())
   await p.reload()
@@ -590,7 +605,7 @@ test('Locking an idle phone cannot move the desktop reader', async (t) => {
   })
   const marker = await desktop.evaluate(() => {
     const words = [...document.querySelectorAll('.s[data-i="85"] .w')]
-    const top = document.querySelector('.bookbar').getBoundingClientRect().bottom + 8
+    const top = document.querySelector('.top').getBoundingClientRect().bottom + 8
     scrollBy(0, words[52].getBoundingClientRect().top - top)
     return words.findIndex((w) => w.getBoundingClientRect().top >= top - 1)
   })
@@ -608,7 +623,7 @@ test('Locking an idle phone cannot move the desktop reader', async (t) => {
   const distance = await phone.evaluate((i) => {
     const word = document.querySelectorAll('.s[data-i="85"] .w')[i]
     return (
-      word.getBoundingClientRect().top - document.querySelector('.bookbar').getBoundingClientRect().bottom
+      word.getBoundingClientRect().top - document.querySelector('.top').getBoundingClientRect().bottom
     )
   }, marker)
   assert.ok(Math.abs(distance - 8) < 2, 'Word offset below tabs: ' + distance)
