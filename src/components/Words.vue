@@ -7,6 +7,11 @@ import German from './German.vue'
 import Entry from './Entry.vue'
 const a = useApp()
 const { session: s, st, config: v, left, due, fresh, start, reveal, answer } = useLesson()
+// Skips the answer and counts the card as known. A new word is still checked later in the other direction.
+function know() {
+  reveal()
+  answer('yes')
+}
 const cur = computed(() => s.value?.cur)
 const known = computed(() => a.cards.filter((c) => st(c)?.[0] >= 3).length)
 const hard = computed(() =>
@@ -183,7 +188,7 @@ const rates = [
       </div>
       <div class="tcard">
         <div class="tags">
-          <span class="chip acc" v-if="!st(cur) && !s.retry">new</span
+          <span class="chip new" v-if="!st(cur) && !s.retry">new</span
           ><span class="chip">{{ lessons[cur.l] }}</span
           ><span class="chip">{{ pos[cur.p] }}</span
           ><span v-if="s.retry" class="chip">retry</span>
@@ -205,6 +210,10 @@ const rates = [
             @skip="reveal('—')"
           />
           <div v-else class="entry">
+            <p class="ask">
+              {{ s.mode === 'de' ? 'Do you know what it means?' : 'Do you know the German word?' }}
+            </p>
+            <button class="btn ghost" data-act="know" @click="know()">I know</button>
             <button class="btn" data-act="show" @click="reveal()">Show answer</button>
           </div></template
         >

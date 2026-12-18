@@ -8,6 +8,16 @@ let selected = 0
 onMounted(() => {
   if (!('ontouchstart' in window)) fields.value[0].focus()
 })
+// Enter that picks a letter from the macOS accent menu (or any IME) must not submit.
+// Safari ends the composition just before that keydown, so a short grace period covers it.
+let composedAt = 0
+const composed = () => (composedAt = performance.now())
+function enter(e: KeyboardEvent, i: number) {
+  if (e.isComposing || e.keyCode === 229 || performance.now() - composedAt < 100) return
+  e.preventDefault()
+  if (i + 1 < labels.length) fields.value[i + 1].focus()
+  else emit('answer', values.value)
+}
 function insert(key: string) {
   const input = fields.value[selected]
   input.setRangeText(key, input.selectionStart ?? 0, input.selectionEnd ?? 0, 'end')
@@ -28,7 +38,8 @@ function insert(key: string) {
       autocapitalize="off"
       spellcheck="false"
       @focus="selected = i"
-      @keydown.enter.prevent="i + 1 < labels.length ? fields[i + 1].focus() : emit('answer', values)"
+      @keydown.enter="enter($event, i)"
+      @compositionend="composed"
     />
     <div class="keys">
       <button v-for="key in ['ä', 'ö', 'ü', 'ß']" :key="key" @mousedown.prevent @click="insert(key)">

@@ -250,6 +250,10 @@ h3 {
   background: var(--accent2);
   color: var(--ink);
 }
+.chip.new {
+  background: color-mix(in srgb, var(--ok) 16%, var(--card));
+  color: var(--ok);
+}
 .back {
   display: inline-flex;
   align-items: center;
@@ -351,7 +355,7 @@ h3 {
 }
 .reader h3.scene.glyph::before {
   content: '\26ED\2002\26ED\2002\26ED';
-  font-size: 1.4rem;
+  font-size: 1.1rem;
 }
 
 .reader p {
@@ -792,6 +796,11 @@ h3 {
   flex-direction: column;
   gap: 8px;
   margin-top: auto;
+}
+.entry .ask {
+  margin: 0 0 4px;
+  text-align: center;
+  color: var(--muted);
 }
 .entry input {
   border: 2px solid var(--line);

@@ -177,6 +177,8 @@ test('Standalone dictionary, lesson and drills', async (t) => {
   await p.click('[data-act=startS]')
   await p.click('[data-act=show]')
   await p.click('[data-r=mid]')
+  await p.click('[data-act=know]')
+  assert.match(await p.locator('.prog span').innerText(), /^2\//)
   await p.click('[data-tab=drills]')
   assert.equal(await p.locator('.tile').count(), 4)
   // Eight built-in verbs plus one published with a chapter.
