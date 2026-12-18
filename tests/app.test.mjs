@@ -499,6 +499,7 @@ test('Downloaded chapter renders its translations, defers edits and survives off
   assert.equal(await p.locator('#sheet .ru').innerText(), 'star')
   await p.click('[data-act=sent]')
   assert.equal(await p.locator('#sheet .ru').innerText(), 'A star.')
+  assert.deepEqual(await p.locator('#sheet .links a').allInnerTexts(), ['Google'])
   revision++
   chapter.title = 'Der Stern'
   await p.evaluate(() => window.dispatchEvent(new Event('online')))
