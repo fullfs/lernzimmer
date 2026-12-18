@@ -350,7 +350,7 @@ h3 {
   margin: 26px 0 14px;
 }
 .reader h3.scene.glyph::before {
-  content: '\2217\2002\2217\2002\2217';
+  content: '\2699\FE0E\2002\2699\FE0E\2002\2699\FE0E';
   font-size: 1.4rem;
 }
 
