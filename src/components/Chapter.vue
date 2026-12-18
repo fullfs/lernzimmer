@@ -51,31 +51,26 @@ async function find(q: string) {
 </script>
 <template>
   <button class="back" data-act="closeText" @click="a.open(null)">‹ All texts</button>
-  <div class="seg">
-    <button data-act="sub" data-v="read" :class="{ on: a.sub === 'read' }" @click="a.sub = 'read'">
-      Text</button
-    ><button
-      v-if="showExercises && t.ex?.length"
-      data-act="sub"
-      data-v="ex"
-      :class="{ on: a.sub === 'ex' }"
-      @click="a.sub = 'ex'"
-    >
-      Exercises</button
-    ><button data-act="sub" data-v="voc" :class="{ on: a.sub === 'voc' }" @click="a.sub = 'voc'">
-      Words
-    </button>
+  <div class="bookbar">
+    <img v-if="seriesCover(t.series)" :src="seriesCover(t.series)" width="36" height="36" alt="" />
+    <div class="name">{{ t.series }}</div>
+    <div class="mini">
+      <button data-act="sub" data-v="read" :class="{ on: a.sub === 'read' }" @click="a.sub = 'read'">
+        Text</button
+      ><button
+        v-if="showExercises && t.ex?.length"
+        data-act="sub"
+        data-v="ex"
+        :class="{ on: a.sub === 'ex' }"
+        @click="a.sub = 'ex'"
+      >
+        Exercises</button
+      ><button data-act="sub" data-v="voc" :class="{ on: a.sub === 'voc' }" @click="a.sub = 'voc'">
+        Words
+      </button>
+    </div>
   </div>
   <div class="titlebox">
-    <img
-      v-if="seriesCover(t.series)"
-      class="cover"
-      :src="seriesCover(t.series)"
-      width="80"
-      height="80"
-      alt=""
-    />
-    <div class="ser">{{ t.series }}</div>
     <div class="tt">{{ t.title }}</div>
   </div>
   <div v-if="prev || next" class="chnav">
@@ -160,9 +155,45 @@ async function find(q: string) {
   </template>
 </template>
 <style scoped>
-.cover {
-  display: block;
-  margin: 16px auto 10px;
-  border-radius: 16px;
+.bookbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  position: sticky;
+  top: calc(64px + env(safe-area-inset-top));
+  z-index: 10;
+}
+.bookbar img {
+  border-radius: 8px;
+  flex: none;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mini {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.mini button {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.mini button.on {
+  background: var(--soft);
+  color: var(--accent);
 }
 </style>

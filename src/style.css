@@ -426,13 +426,6 @@ h3 {
   color: var(--accent);
   padding: 4px 0;
 }
-.titlebox .ser {
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 .titlebox .tt {
   font-size: 1.3rem;
   font-weight: 700;

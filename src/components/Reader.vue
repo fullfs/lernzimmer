@@ -58,7 +58,7 @@ function flush() {
   pending = undefined
 }
 function edge() {
-  const tabs = document.querySelector<HTMLElement>('.seg')!
+  const tabs = document.querySelector<HTMLElement>('.bookbar')!
   return parseFloat(getComputedStyle(tabs).top) + tabs.offsetHeight + 8
 }
 let sentences: NodeListOf<HTMLElement> | undefined

@@ -590,7 +590,7 @@ test('Locking an idle phone cannot move the desktop reader', async (t) => {
   })
   const marker = await desktop.evaluate(() => {
     const words = [...document.querySelectorAll('.s[data-i="85"] .w')]
-    const top = document.querySelector('.seg').getBoundingClientRect().bottom + 8
+    const top = document.querySelector('.bookbar').getBoundingClientRect().bottom + 8
     scrollBy(0, words[52].getBoundingClientRect().top - top)
     return words.findIndex((w) => w.getBoundingClientRect().top >= top - 1)
   })
@@ -608,7 +608,7 @@ test('Locking an idle phone cannot move the desktop reader', async (t) => {
   const distance = await phone.evaluate((i) => {
     const word = document.querySelectorAll('.s[data-i="85"] .w')[i]
     return (
-      word.getBoundingClientRect().top - document.querySelector('.seg').getBoundingClientRect().bottom
+      word.getBoundingClientRect().top - document.querySelector('.bookbar').getBoundingClientRect().bottom
     )
   }, marker)
   assert.ok(Math.abs(distance - 8) < 2, 'Word offset below tabs: ' + distance)
