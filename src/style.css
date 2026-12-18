@@ -416,7 +416,15 @@ h3 {
 .chnav {
   display: flex;
   justify-content: space-between;
-  margin: 6px 0 2px;
+  margin: 8px 0 18px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.chnav button {
+  color: var(--accent);
+  padding: 4px 0;
 }
 .titlebox .ser {
   font-size: 0.78rem;

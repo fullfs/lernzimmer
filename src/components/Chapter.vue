@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, nextTick } from 'vue'
-import { books, cover, type Chapter } from '../content'
+import { books, seriesCover, showExercises, type Chapter } from '../content'
 import { useApp } from '../store'
 import Reader from './Reader.vue'
 const { chapter: t } = defineProps<{ chapter: Chapter }>()
 const a = useApp()
-// Chapter exercises are hidden for now; their data and progress are kept.
-const showExercises = false
 const siblings = computed(() => books.filter((b) => b.series === t.series).sort((a, b) => a.num - b.num))
 const prev = computed(() => siblings.value[siblings.value.indexOf(t) - 1]),
   next = computed(() => siblings.value[siblings.value.indexOf(t) + 1])
@@ -69,13 +67,22 @@ async function find(q: string) {
     </button>
   </div>
   <div class="titlebox">
-    <img v-if="cover(t.id)" class="cover" :src="cover(t.id)" width="80" height="80" alt="" />
+    <img
+      v-if="seriesCover(t.series)"
+      class="cover"
+      :src="seriesCover(t.series)"
+      width="80"
+      height="80"
+      alt=""
+    />
     <div class="ser">{{ t.series }}</div>
     <div class="tt">{{ t.title }}</div>
   </div>
   <div v-if="prev || next" class="chnav">
-    <button v-if="prev" class="btn sm ghost" @click="a.open(prev.id)">‹ Chapter {{ prev.num }}</button
-    ><span v-else /><button v-if="next" class="btn sm ghost" @click="a.open(next.id)">
+    <button v-if="prev" @click="a.open(prev.id)">‹ Chapter {{ prev.num }}</button><span v-else /><button
+      v-if="next"
+      @click="a.open(next.id)"
+    >
       Chapter {{ next.num }} ›
     </button>
   </div>

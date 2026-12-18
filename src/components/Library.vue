@@ -1,12 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useApp } from '../store'
-import { books, book, cover, type Chapter } from '../content'
+import { books, book, seriesCover, showExercises, type Chapter } from '../content'
 import { fetching, libraryError, refreshLibrary } from '../library'
 const a = useApp()
 const last = computed(() => book(a.data.read.last?.id ?? null))
 const series = computed(() => [...new Set(books.map((b) => b.series))])
 const done = (t: Chapter) => t.ex?.filter((_, i) => a.data.read.done[t.id]?.[i]).length || 0
+const chapters = (name: string) => books.filter((b) => b.series === name).sort((a, b) => a.num - b.num)
+// Share of the chapter read, from the saved reading position; null if never opened.
+function progress(t: Chapter) {
+  const pos = a.data.read.pos[t.id]
+  if (pos === undefined && !a.data.read.seen[t.id]) return null
+  const index = typeof pos === 'number' ? pos : (pos?.index ?? 0)
+  return t.sents.length > 1 ? Math.min(100, Math.round((index * 100) / (t.sents.length - 1))) : 100
+}
 
 function greet() {
   const hr = new Date().getHours()
@@ -47,50 +55,126 @@ function greet() {
   <button v-if="last" class="card chapter" data-act="open" :data-id="last.id" @click="a.open(last.id)">
     <div class="small muted" style="font-weight: 800">CONTINUE READING</div>
     <div class="ep" style="margin-top: 6px">
-      <img v-if="cover(last.id)" class="num" :src="cover(last.id)" alt="" />
+      <img v-if="seriesCover(last.series)" class="num" :src="seriesCover(last.series)" alt="" />
       <div v-else class="num">{{ last.num }}</div>
       <div>
         <div class="t">{{ last.title }}</div>
-        <div class="sub">{{ last.series }}</div>
+        <div class="sub">{{ last.series }} · Chapter {{ last.num }}</div>
       </div>
     </div>
   </button>
-  <template v-for="name in series" :key="name">
-    <h2>{{ name }}</h2>
+  <section v-for="name in series" :key="name" class="card story">
+    <header>
+      <img v-if="seriesCover(name)" :src="seriesCover(name)" alt="" />
+      <div>
+        <h2>{{ name }}</h2>
+        <div class="small muted">
+          {{ chapters(name)[0]?.genre }} · {{ chapters(name).length }}
+          {{ chapters(name).length === 1 ? 'chapter' : 'chapters' }}
+        </div>
+      </div>
+    </header>
     <button
-      class="card chapter"
-      v-for="t in books.filter((b) => b.series === name).sort((a, b) => a.num - b.num)"
+      v-for="t in chapters(name)"
       :key="t.id"
+      class="row-ch"
       data-act="open"
       :data-id="t.id"
       @click="a.open(t.id)"
     >
-      <div class="ep">
-        <img v-if="cover(t.id)" class="num" :src="cover(t.id)" alt="" />
-        <div v-else class="num">{{ t.num }}</div>
-        <div style="flex: 1; min-width: 0">
-          <div class="t">{{ t.title }}</div>
-          <div class="sub">
-            Chapter {{ t.num }} · {{ t.sents.length }}
-            {{ t.sents.length === 1 ? 'sentence' : 'sentences'
-            }}{{ a.data.read.seen[t.id] ? ' · opened' : '' }}
-          </div>
-          <template v-if="t.ex?.length"
-            ><div class="bar"><i :style="{ width: (done(t) * 100) / t.ex.length + '%' }" /></div>
-            <div class="sub">Exercises: {{ done(t) }} of {{ t.ex.length }}</div></template
-          >
-        </div>
-      </div>
+      <span class="n">{{ t.num }}</span>
+      <span class="body">
+        <span class="t">{{ t.title }}</span>
+        <span class="sub"
+          >{{ t.sents.length }} {{ t.sents.length === 1 ? 'sentence' : 'sentences' }}</span
+        >
+        <template v-if="showExercises && t.ex?.length">
+          <span class="sub">Exercises: {{ done(t) }} of {{ t.ex.length }}</span>
+        </template>
+      </span>
+      <span v-if="progress(t) === 100" class="state done">✓</span>
+      <span v-else-if="progress(t) !== null" class="state">{{ progress(t) }}%</span>
+      <span v-else class="state new">new</span>
+      <span class="go" aria-hidden="true">›</span>
     </button>
-    <p class="small muted" style="text-align: center">
-      {{ books.find((b) => b.series === name)?.genre }}
-    </p>
-  </template>
+  </section>
 </template>
 <style scoped>
 .chapter {
   display: block;
   width: 100%;
   text-align: left;
+}
+.story {
+  padding: 0;
+  overflow: hidden;
+}
+.story header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+}
+/* Same size as the cover in Continue reading. */
+.story header img {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.story h2 {
+  margin: 0 0 4px;
+}
+.row-ch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+}
+.row-ch:active {
+  background: var(--soft);
+}
+.row-ch .n {
+  width: 28px;
+  flex: none;
+  text-align: center;
+  font-weight: 700;
+  color: var(--muted);
+}
+.row-ch .body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.row-ch .t {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.row-ch .sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.row-ch .state {
+  flex: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.row-ch .state.done {
+  color: var(--ok);
+}
+.row-ch .state.new {
+  color: var(--accent);
+}
+.row-ch .go {
+  flex: none;
+  font-size: 1.3rem;
+  color: var(--muted);
 }
 </style>

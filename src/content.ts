@@ -31,9 +31,14 @@ export interface Chapter extends ChapterMeta {
   sents: Sentence[]
 }
 
+// Chapter exercises are hidden for now; their data and progress are kept.
+export const showExercises = false
+
 export const books = shallowReactive<Chapter[]>([])
 export const book = (id: string | null) => books.find((b) => b.id === id)
-export const cover = (id: string) => book(id)?.cover
+// A story has one cover: the cover of its earliest chapter that has one.
+export const seriesCover = (series: string) =>
+  books.filter((b) => b.series === series && b.cover).sort((a, b) => a.num - b.num)[0]?.cover
 export function lookup(word: string, chapter?: Chapter) {
   for (const t of chapter ? [chapter] : books) {
     const pair = t.forms.get(word) ?? t.forms.get(word.toLowerCase())

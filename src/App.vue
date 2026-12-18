@@ -59,7 +59,7 @@ function reload() {
         >
           <path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21" />
         </svg>
-        <span>Lernzimmer<small>Deutsch · A2–B1</small></span>
+        <span>Lernzimmer<small>Deutsch</small></span>
       </button>
     </h1>
     <div class="sp"></div>

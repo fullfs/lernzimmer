@@ -329,7 +329,7 @@ test('Theme follows OS, persists manual overrides and updates browser chrome', a
   const p = await fresh(t)
   await p.emulateMedia({ colorScheme: 'dark' })
   await p.goto(url)
-  await p.waitForSelector('.chapter')
+  await p.waitForSelector('[data-act=open]')
   const color = () => p.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor)
   const dark = 'rgb(22, 24, 29)',
     light = 'rgb(244, 245, 247)'
@@ -351,7 +351,7 @@ test('Theme follows OS, persists manual overrides and updates browser chrome', a
   await p.emulateMedia({ colorScheme: 'dark' })
   await p.waitForSelector('html[data-theme=dark]')
   await p.goBack()
-  await p.waitForSelector('.chapter')
+  await p.waitForSelector('[data-act=open]')
   assert.equal(await color(), dark)
 })
 
