@@ -140,12 +140,15 @@ function reload() {
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.7"
+        stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
       >
-        <path d="M7 18H17.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.34 9.1A4.5 4.5 0 0 0 7 18Z" />
-        <path v-if="!synced" d="M4 4L20 20" />
+        <path d="M21 7.5H3M7 3.5l-4 4 4 4M3 16.5h18M17 12.5l4 4-4 4" />
+        <template v-if="!synced">
+          <path d="M19.5 3.5l-15 17" stroke="var(--card)" stroke-width="4" />
+          <path d="M19.5 3.5l-15 17" />
+        </template>
       </svg>
     </button>
     <div v-if="chap" class="menu">
