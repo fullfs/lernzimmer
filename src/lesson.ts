@@ -143,9 +143,16 @@ export function useLesson() {
     s.options = s.cur && s.mode === 'ru' && !typed(s.cur) ? options(s.cur) : []
   }
   function answer(r: Rating) {
+    const s = session.value!
+    if (!s.cur || !s.back) return
+    record(r, true)
+    next()
+    window.scrollTo(0, 0)
+  }
+  // again: a wrong answer comes back later in the lesson.
+  function record(r: Rating, again: boolean) {
     const s = session.value!,
-      c = s.cur
-    if (!c || !s.back) return
+      c = s.cur!
     const isNew = !st(c)
     const before = status(st(c))
     const t = s.stats
@@ -158,11 +165,10 @@ export function useLesson() {
     const after = status(st(c))
     if (after !== before && after === 'learned') t.learned.push(c.de)
     if (after !== before && after === 'hard') t.hard.push(c.de)
-    if (r === 'no') s.again.push({ card: c, at: s.step + 4, mode: s.mode })
+    if (r === 'no' && again) s.again.push({ card: c, at: s.step + 4, mode: s.mode })
     s.done++
-    next()
-    window.scrollTo(0, 0)
   }
+
   // Phrases are never typed: they are too long to spell out.
   const typed = (c: Card) => config.value.typing && c.p !== 'p'
   // Wrong options are random words, of the same part of speech while there are enough.
@@ -198,27 +204,21 @@ export function useLesson() {
     next()
     window.scrollTo(0, 0)
   }
-  // Replace: another word takes this one's place. A new word goes after the other new words,
-  // a review moves to tomorrow. A retry is already counted and simply leaves the lesson.
+  // Replace: another word takes this one's place. A new word being met goes after the other
+  // new words with nothing counted; a word to be answered counts as a wrong answer.
   function replace() {
     const s = session.value!,
       c = s.cur
     if (!c || (s.back && s.mode !== 'de')) return
-    const old = st(c)
-    if (!s.retry) {
-      if (!old) {
-        config.value.later = [...(config.value.later ?? []).filter((x) => x !== c.id), c.id]
-        s.newSeen--
-      } else {
-        const moved = [...old]
-        moved[1] = Math.max(moved[1], today() + 1)
-        a.data.vprog[c.id] = moved
-      }
-      s.taken--
-    }
+    if (s.mode === 'de') {
+      config.value.later = [...(config.value.later ?? []).filter((x) => x !== c.id), c.id]
+      s.newSeen--
+    } else record('no', false)
+    if (!s.retry) s.taken--
     next()
     window.scrollTo(0, 0)
   }
+
   // dunno: I don't know, which counts as a wrong answer.
   function reveal(typed = '', dunno = false) {
     const s = session.value!,

@@ -820,3 +820,27 @@ test('New words are met first and typed at the end; Later and Replace count no a
   }
   assert.equal(await prompt(), first, seen.join(' | '))
 })
+test('Replace on a word to answer counts as a wrong answer', async (t) => {
+  const p = await fresh(t)
+  await p.addInitScript(() => {
+    if (localStorage.getItem('lz.arven.vprog')) return
+    const day = Math.floor(Date.now() / 864e5)
+    localStorage.setItem(
+      'lz.arven.vprog',
+      JSON.stringify({ 'arven-wecker': [3, day, 0, day - 5, 3, 2] }),
+    )
+    localStorage.setItem(
+      'lz.arven.vset',
+      JSON.stringify({ off: [], perDay: 15, typing: true, mix: 'order', len: 3 }),
+    )
+  })
+  await p.goto(url + '#/words')
+  await p.click('[data-act=startS]')
+  assert.equal(await p.locator('.tcard .prompt').innerText(), 'alarm clock')
+  await p.click('[data-act=replace]')
+  assert.equal(await p.locator('.prog span').innerText(), '1/3')
+  const prog = JSON.parse(await p.evaluate(() => localStorage['lz.arven.vprog']))
+  assert.equal(prog['arven-wecker'][5], -1)
+  // Another word takes its place.
+  await p.waitForSelector('[data-act=met]')
+})
