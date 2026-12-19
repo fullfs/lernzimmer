@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { useApp, type Card } from './store'
 import { shuffle, today, bare, norm } from './utils'
-type Retry = { card: Card; at: number; mode: string; probe?: boolean }
+type Retry = { card: Card; at: number; mode: string; retry?: boolean }
 type Rating = 'no' | 'mid' | 'yes'
 export type Status = 'learned' | 'progress' | 'hard'
 // Learned after three right answers in a row, difficult after three wrong ones.
@@ -52,19 +52,25 @@ export function useLesson() {
     else if (r === 'no') s[5] = Math.min(0, run) - 1
     s[4] = Math.floor(Date.now() / 1000)
     a.data.vprog[c.id] = s
+    if (config.value.later?.includes(c.id))
+      config.value.later = config.value.later.filter((x) => x !== c.id)
   }
-  function mode(c: Card) {
-    const s = st(c)
-    if (c.ps || !s || s[0] <= 1) return 'de'
-    if (s[0] >= 5 && (parseInt(c.id.replace(/[^0-9a-f]/g, '').slice(0, 4) || '1', 16) + s[1]) % 4 === 0)
-      return 'de'
-    return 'ru'
-  }
+  // A new word is met first (German with its translation); every answer is the German word typed.
+  const mode = (c: Card) => (st(c) ? 'ru' : 'de')
   function create(extra: number) {
+    // Words put off with Replace come after the other new words.
+    const later = config.value.later ?? []
+    const order = config.value.mix === 'rand' ? shuffle([...fresh.value]) : [...fresh.value]
+    const rank = (c: Card) => later.indexOf(c.id)
     return {
-      fresh: config.value.mix === 'rand' ? shuffle([...fresh.value]) : [...fresh.value],
+      fresh: [
+        ...order.filter((c) => rank(c) < 0),
+        ...order.filter((c) => rank(c) >= 0).sort((x, y) => rank(x) - rank(y)),
+      ],
       reviews: shuffle([...due.value]),
       again: [] as Retry[],
+      // New words already met and words put off with Later, answered at the end of the lesson.
+      checks: [] as { card: Card; retry: boolean }[],
       step: 0,
       done: 0,
       newSeen: 0,
@@ -76,6 +82,8 @@ export function useLesson() {
       back: false,
       retry: false,
       typed: '',
+      // Multiple choice when the German word is not typed: the right one and four wrong ones.
+      options: [] as string[],
       result: '',
       syn: '',
       // Per-lesson results for the summary screen.
@@ -103,8 +111,8 @@ export function useLesson() {
     s.result = ''
     s.typed = ''
     s.syn = ''
-    // The lesson ends once it has had as many answers as its length.
-    if (s.done >= s.limit) {
+    // The lesson ends once it has had as many answers as its length and every met word is checked.
+    if (s.done >= s.limit && !s.checks.length) {
       s.cur = undefined
       return
     }
@@ -112,19 +120,27 @@ export function useLesson() {
     let item: Retry | undefined, card: Card | undefined
     const canLearn =
       s.fresh.length &&
-      unknown() < config.value.perDay + s.extra &&
+      unknown() + s.checks.length < config.value.perDay + s.extra &&
       s.newSeen < (config.value.perDay + s.extra) * 5
-    if (ready >= 0) item = s.again.splice(ready, 1)[0]
-    else if (s.taken < s.limit && (s.reviews.length || canLearn)) {
+    let check: { card: Card; retry: boolean } | undefined
+    const canDraw =
+      s.taken < s.limit && s.done + s.checks.length < s.limit && (s.reviews.length || canLearn)
+    // Once nothing more is drawn, met words are checked before any retries.
+    if (ready >= 0 && (canDraw || !s.checks.length)) item = s.again.splice(ready, 1)[0]
+    else if (canDraw) {
       if (canLearn && (!s.reviews.length || s.taken % 4 === 3)) {
         card = s.fresh.shift()
         s.newSeen++
       } else card = s.reviews.shift()
       s.taken++
-    } else item = s.again.shift()
-    s.cur = item?.card ?? card
-    s.mode = item?.mode ?? (card ? mode(card) : 'de')
-    s.retry = !!item && !item.probe
+    } else if (s.checks.length) check = s.checks.shift()
+    else item = s.again.shift()
+    s.cur = item?.card ?? card ?? check?.card
+    s.mode = item?.mode ?? (card ? mode(card) : 'ru')
+    s.retry = item ? (item.retry ?? true) : !!check?.retry
+    // Meeting a word shows its answer straight away.
+    s.back = s.mode === 'de'
+    s.options = s.cur && s.mode === 'ru' && !typed(s.cur) ? options(s.cur) : []
   }
   function answer(r: Rating) {
     const s = session.value!,
@@ -138,23 +154,77 @@ export function useLesson() {
     if (isNew && !t.fresh.includes(c.id)) t.fresh.push(c.id)
     else if (!isNew && !s.retry && !t.fresh.includes(c.id) && !t.reviewed.includes(c.id))
       t.reviewed.push(c.id)
-    if (isNew && s.mode === 'de' && r === 'yes' && !c.ps)
-      s.again.push({ card: c, at: s.step + 3, mode: 'ru', probe: true })
-    else {
-      rate(c, isNew && s.mode === 'de' && r === 'mid' && !c.ps ? 'no' : r, s.retry)
-      const after = status(st(c))
-      if (after !== before && after === 'learned') t.learned.push(c.de)
-      if (after !== before && after === 'hard') t.hard.push(c.de)
-      if (r === 'no') s.again.push({ card: c, at: s.step + 4, mode: s.mode })
-    }
+    rate(c, r, s.retry)
+    const after = status(st(c))
+    if (after !== before && after === 'learned') t.learned.push(c.de)
+    if (after !== before && after === 'hard') t.hard.push(c.de)
+    if (r === 'no') s.again.push({ card: c, at: s.step + 4, mode: s.mode })
     s.done++
     next()
     window.scrollTo(0, 0)
   }
-  function reveal(typed = '') {
+  // Phrases are never typed: they are too long to spell out.
+  const typed = (c: Card) => config.value.typing && c.p !== 'p'
+  // Wrong options are random words, of the same part of speech while there are enough.
+  function options(c: Card) {
+    const words = (same: boolean) =>
+      shuffle([...new Set(a.cards.filter((o) => (o.p === c.p) === same).map((o) => o.de))])
+    const wrong = [...new Set([...words(true), ...words(false)])].filter((de) => de !== c.de)
+    return shuffle([c.de, ...wrong.slice(0, 4)])
+  }
+  function pick(de: string) {
+    const s = session.value!,
+      c = s.cur
+    if (!c || s.back) return
+    s.typed = de
+    s.result = de === c.de ? 'ok' : 'bad'
+    s.back = true
+  }
+  // Continue after meeting a new word: nothing is counted yet.
+  function met() {
+    const s = session.value!,
+      c = s.cur
+    if (!c || s.mode !== 'de') return
+    s.checks.push({ card: c, retry: false })
+    next()
+    window.scrollTo(0, 0)
+  }
+  // Later: the word goes to the end of the lesson, with no answer counted.
+  function later() {
+    const s = session.value!,
+      c = s.cur
+    if (!c || s.back) return
+    s.checks.push({ card: c, retry: s.retry })
+    next()
+    window.scrollTo(0, 0)
+  }
+  // Replace: another word takes this one's place. A new word goes after the other new words,
+  // a review moves to tomorrow. A retry is already counted and simply leaves the lesson.
+  function replace() {
+    const s = session.value!,
+      c = s.cur
+    if (!c || (s.back && s.mode !== 'de')) return
+    const old = st(c)
+    if (!s.retry) {
+      if (!old) {
+        config.value.later = [...(config.value.later ?? []).filter((x) => x !== c.id), c.id]
+        s.newSeen--
+      } else {
+        const moved = [...old]
+        moved[1] = Math.max(moved[1], today() + 1)
+        a.data.vprog[c.id] = moved
+      }
+      s.taken--
+    }
+    next()
+    window.scrollTo(0, 0)
+  }
+  // dunno: I don't know, which counts as a wrong answer.
+  function reveal(typed = '', dunno = false) {
     const s = session.value!,
       c = s.cur!
-    if (typed.trim()) {
+    if (dunno) s.result = 'skip'
+    else if (typed.trim()) {
       const given = norm(typed),
         want = alternatives(c)
       if (given && want.includes(given)) s.result = 'ok'
@@ -179,5 +249,20 @@ export function useLesson() {
     s.syn = ''
     s.back = true
   }
-  return { session, st, config, left, due, fresh, start, reveal, answer }
+  return {
+    session,
+    st,
+    config,
+    left,
+    due,
+    fresh,
+    start,
+    reveal,
+    answer,
+    later,
+    replace,
+    met,
+    pick,
+    typed,
+  }
 }

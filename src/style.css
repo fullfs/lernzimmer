@@ -974,6 +974,9 @@ h3 {
 .rate button {
   flex: 1;
 }
+.rate.put {
+  margin-top: 8px;
+}
 .choices {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -981,6 +984,18 @@ h3 {
 }
 .choices.three {
   grid-template-columns: 1fr 1fr 1fr;
+}
+.choices.list {
+  grid-template-columns: 1fr;
+  margin-top: 4px;
+}
+.choices.list button {
+  text-align: left;
+  padding: 12px 16px;
+  color: var(--ink);
+}
+.choices.list button:disabled {
+  opacity: 1;
 }
 .choices button {
   background: var(--soft);

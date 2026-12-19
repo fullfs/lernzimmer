@@ -191,10 +191,10 @@ test('Standalone dictionary, lesson and drills', async (t) => {
   await p.click('#sheet .x')
   await p.click('[data-tab=words]')
   await p.click('[data-act=startS]')
-  await p.click('[data-act=show]')
-  await p.click('[data-r=no]')
-  await p.click('[data-act=know]')
-  assert.match(await p.locator('.prog span').innerText(), /^2\//)
+  // New words are only met: nothing is counted until they are typed at the end.
+  await p.click('[data-act=met]')
+  await p.click('[data-act=met]')
+  assert.match(await p.locator('.prog span').innerText(), /^0\//)
   await p.click('[data-tab=drills]')
   assert.equal(await p.locator('.tile').count(), 4)
   // Only verbs published with chapters, here a single one.
@@ -333,21 +333,28 @@ test('A lesson ends after its length in answers and sums them up', async (t) => 
   await p.click('.opt:has-text("Cards per lesson") button:text-is("10")')
   await p.click('.opt:has-text("Type the German word") .tog')
   await p.click('[data-act=startS]')
-  for (let i = 0; i < 10; i++) {
-    await p.click('[data-act=show]')
-    await p.click(i % 2 ? '[data-r=yes]' : '[data-r=no]')
+  let i = 0
+  while (!(await p.isVisible('.end'))) {
+    if (await p.isVisible('[data-act=met]')) await p.click('[data-act=met]')
+    else {
+      // Without typing the German word is picked from five.
+      assert.equal(await p.locator('[data-act=pick]').count(), 5)
+      await p.locator('[data-act=pick]').first().click()
+      await p.click('[data-act=cont]')
+      i++
+    }
   }
-  await p.waitForSelector('.end')
+  // Ten new words are met, then ten answers end the lesson.
+  assert.equal(i, 10)
   const tiles = await p.locator('.summary .c b').allInnerTexts()
-  assert.deepEqual(tiles.slice(0, 2), ['5', '5'])
+  assert.equal(+tiles[0] + +tiles[1], 10)
 })
 test('Back exits one practice session rather than each question', async (t) => {
   const p = await fresh(t)
   await p.goto(url)
   await p.click('[data-tab=words]')
   await p.click('[data-act=startS]')
-  await p.click('[data-act=show]')
-  await p.click('[data-r=no]')
+  await p.click('[data-act=met]')
   await p.goBack()
   await p.waitForSelector('[data-act=startS]')
   await p.click('[data-tab=drills]')
@@ -761,4 +768,55 @@ test('A link opens its screen with the library behind it', async (t) => {
   // Editing the address moves there too.
   await p.evaluate(() => (location.hash = '#/read/regeln01'))
   await p.waitForSelector('#reader')
+})
+test('New words are met first and typed at the end; Later and Replace count no answer', async (t) => {
+  const p = await fresh(t)
+  await p.addInitScript(() => {
+    if (localStorage.getItem('lz.arven.vprog')) return
+    const day = Math.floor(Date.now() / 864e5)
+    localStorage.setItem(
+      'lz.arven.vprog',
+      JSON.stringify({ 'arven-wecker': [3, day, 0, day - 5, 3, 1] }),
+    )
+    localStorage.setItem(
+      'lz.arven.vset',
+      JSON.stringify({ off: [], perDay: 15, typing: true, mix: 'order', len: 3 }),
+    )
+  })
+  await p.goto(url + '#/words')
+  await p.click('[data-act=startS]')
+  const prompt = () => p.locator('.tcard .prompt').innerText()
+  const done = () => p.locator('.prog span').innerText()
+  const prog = async () => JSON.parse(await p.evaluate(() => localStorage['lz.arven.vprog']))
+  // A review asks for the German word: a wrong one is just Continue, and counts as wrong.
+  assert.equal(await prompt(), 'alarm clock')
+  await p.fill('#ans', 'xyz')
+  await p.click('[data-act=check]')
+  assert.equal(await p.locator('[data-r]').count(), 0)
+  await p.click('[data-act=cont]')
+  assert.equal(await done(), '1/3')
+  assert.equal((await prog())['arven-wecker'][5], -1)
+  // A new word shows its translation at once; Continue counts nothing.
+  const first = await p.locator('.ruback').innerText()
+  await p.click('[data-act=met]')
+  assert.equal(await done(), '1/3')
+  // Replace puts a new word after the other new words.
+  await p.click('[data-act=replace]')
+  assert.equal(JSON.parse(await p.evaluate(() => localStorage['lz.arven.vset'])).later.length, 1)
+  await p.click('[data-act=met]')
+  // Then the met words are typed in German.
+  assert.equal(await prompt(), first)
+  assert.equal(await p.locator('[data-act=met]').count(), 0)
+  // Later puts the word a few cards on; it still comes back in this lesson.
+  await p.click('[data-act=later]')
+  assert.equal(await done(), '1/3')
+  assert.notEqual(await prompt(), first)
+  const seen = []
+  for (let i = 0; i < 4 && (await prompt()) !== first; i++) {
+    seen.push(await prompt())
+    await p.fill('#ans', 'x')
+    await p.click('[data-act=check]')
+    await p.click('[data-act=cont]')
+  }
+  assert.equal(await prompt(), first, seen.join(' | '))
 })

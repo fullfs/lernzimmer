@@ -55,7 +55,8 @@ const defaults = {
   vprog: {} as Record<string, number[]>,
   drills: {} as Record<string, Record<string, number[]>>,
   // Groups left out of lessons and drills: chapter ids, 'mine' and 'hard'.
-  vset: { off: [] as string[], perDay: 15, typing: true, mix: 'rand', len: 20 },
+  // later: new words put off with Replace, shown after the other new words.
+  vset: { off: [] as string[], perDay: 15, typing: true, mix: 'rand', len: 20, later: [] as string[] },
 }
 // The built-in lessons were written for these chapters.
 const lessonChapter: Record<number, string> = { 1: 'arven01' }

@@ -7,12 +7,22 @@ import { speak, canSpeak } from '../utils'
 import German from './German.vue'
 import Entry from './Entry.vue'
 const a = useApp()
-const { session: s, st, config: v, left, due, fresh, start, reveal, answer } = useLesson()
-// Skips the answer and counts the card as known. A new word is still checked later in the other direction.
-function know() {
-  reveal()
-  answer('yes')
-}
+const {
+  session: s,
+  st,
+  config: v,
+  left,
+  due,
+  fresh,
+  start,
+  reveal,
+  answer,
+  later,
+  replace,
+  met,
+  pick,
+  typed,
+} = useLesson()
 const cur = computed(() => s.value?.cur)
 // Every word practised at least once, most recent first.
 const practised = computed(() =>
@@ -92,10 +102,6 @@ const options = [
   ['len', 'Cards per lesson', [10, 20, 30]],
 ] as const
 // Two answers only: Not ready brings the card back later in the lesson and tomorrow.
-const rates = [
-  ['no', 'Not ready'],
-  ['yes', 'I’m ready'],
-] as const
 </script>
 <template>
   <div>
@@ -291,22 +297,37 @@ const rates = [
           >
           <template v-if="!s.back"
             ><Entry
-              v-if="s.mode === 'ru' && v.typing && cur.p !== 'p'"
+              v-if="typed(cur)"
               :key="s.syn"
               :labels="['Type in German…']"
-              @answer="reveal($event[0])"
-              @skip="reveal('—')"
+              @answer="$event[0].trim() && reveal($event[0])"
+              @skip="reveal('', true)"
             />
-            <div v-else class="entry">
-              <div class="rate">
-                <button class="btn ghost" data-act="show" @click="reveal()">Show answer</button
-                ><button class="btn" data-act="know" @click="know()">I’m ready</button>
-              </div>
+            <div v-else class="choices list">
+              <button v-for="o in s.options" :key="o" data-act="pick" @click="pick(o)">{{ o }}</button>
+            </div>
+            <div class="rate put">
+              <button class="btn ghost sm" data-act="later" @click="later()">Later</button
+              ><button class="btn ghost sm" data-act="replace" @click="replace()">Replace</button>
             </div></template
           >
           <template v-else
-            ><div class="ans">
-              <div v-if="s.result" class="verdict" :class="s.result">
+            ><div v-if="s.options.length" class="choices list">
+              <button
+                v-for="o in s.options"
+                :key="o"
+                disabled
+                :class="{ right: o === cur.de, wrong: o === s.typed && o !== cur.de }"
+              >
+                {{ o }}
+              </button>
+            </div>
+            <div class="ans">
+              <div
+                v-if="s.result && s.result !== 'skip' && !s.options.length"
+                class="verdict"
+                :class="s.result"
+              >
                 {{
                   s.result === 'ok'
                     ? 'Correct!'
@@ -315,8 +336,16 @@ const rates = [
                       : 'Your answer: '
                 }}<s v-if="s.result === 'bad'">{{ s.typed }}</s>
               </div>
-              <div class="big" v-if="s.mode === 'ru'"><German :text="cur.de" /></div>
-              <div v-else class="ruback" style="font-size: 1.25rem; font-weight: 600">{{ cur.ru }}</div>
+              <div class="big" v-if="s.mode === 'ru' && !s.options.length">
+                <German :text="cur.de" />
+              </div>
+              <div
+                v-else-if="s.mode === 'de'"
+                class="ruback"
+                style="font-size: 1.25rem; font-weight: 600"
+              >
+                {{ cur.ru }}
+              </div>
               <div v-if="cur.f || cur.pl" class="forms">
                 {{ [cur.f, cur.pl ? 'pl. ' + cur.pl : ''].filter(Boolean).join(' · ') }}
               </div>
@@ -325,19 +354,22 @@ const rates = [
                 <button class="btn sm ghost" @click="speak(cur.de)">Listen</button>
               </div>
             </div>
-            <div class="rate">
+            <!-- A new word is only met here. It is checked by typing at the end of the lesson. -->
+            <div v-if="s.mode === 'de'" class="rate">
+              <button class="btn ghost" data-act="replace" @click="replace()">Replace</button
+              ><button class="btn" data-act="met" @click="met()">Continue</button>
+            </div>
+            <!-- A typed answer is already checked: right or almost right counts as known. -->
+            <div v-else-if="s.result" class="rate">
               <button
-                v-for="[key, label] in rates"
-                :key="key"
-                :class="key === 'yes' ? 'btn' : 'btn ghost'"
-                data-act="rate"
-                :data-r="key"
-                @click="answer(key)"
+                class="btn"
+                data-act="cont"
+                @click="answer(s.result === 'ok' || s.result === 'half' ? 'yes' : 'no')"
               >
-                {{ label }}
+                Continue
               </button>
-            </div></template
-          >
+            </div>
+          </template>
         </div>
       </template>
       <div class="card end" v-else>
