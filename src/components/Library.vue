@@ -47,11 +47,13 @@ function greet() {
   <button v-if="last" class="card chapter" data-act="open" :data-id="last.id" @click="a.open(last.id)">
     <div class="small muted" style="font-weight: 800">CONTINUE READING</div>
     <div class="ep" style="margin-top: 6px">
-      <img v-if="seriesCover(last.series)" class="num" :src="seriesCover(last.series)" alt="" />
-      <div v-else class="num">{{ last.num }}</div>
+      <div class="cover" :aria-label="'Chapter ' + last.num">
+        <img v-if="seriesCover(last.series)" :src="seriesCover(last.series)" alt="" />
+        <span>{{ last.num }}</span>
+      </div>
       <div>
         <div class="t">{{ last.title }}</div>
-        <div class="sub">{{ last.series }} · Chapter {{ last.num }}</div>
+        <div class="sub">{{ last.series }}</div>
       </div>
     </div>
   </button>
@@ -82,6 +84,34 @@ function greet() {
   width: 100%;
   text-align: left;
 }
+.chapter .cover {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  align-self: flex-start;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--accent2);
+}
+.chapter .cover img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.chapter .cover span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  -webkit-text-stroke: 5px rgb(0 0 0 / 0.75);
+  paint-order: stroke fill;
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1;
+}
 .story {
   padding: 0;
   overflow: hidden;
@@ -92,6 +122,14 @@ function greet() {
   gap: 12px;
   align-items: center;
   padding: 16px;
+}
+@media (hover: hover) {
+  .story header:hover {
+    background: var(--hover);
+  }
+  .story header:hover h2 {
+    color: var(--hover-ink);
+  }
 }
 /* Same size as the cover in Continue reading. */
 .story header img {

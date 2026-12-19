@@ -51,6 +51,14 @@ function progress(t: Chapter) {
 .row-ch:active {
   background: var(--soft);
 }
+@media (hover: hover) {
+  .row-ch:hover {
+    background: var(--hover);
+  }
+  .row-ch:hover .t {
+    color: var(--hover-ink);
+  }
+}
 .row-ch .n {
   width: 28px;
   flex: none;
