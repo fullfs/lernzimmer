@@ -117,6 +117,21 @@ a {
 .top .sp {
   flex: 1;
 }
+.top .sync {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  flex: none;
+  color: var(--muted);
+  opacity: 0.6;
+}
+.top .sync.on {
+  color: var(--accent);
+  opacity: 1;
+}
+.top .sync svg {
+  color: inherit;
+}
 /* chapter header: book and Text/Words line up with the text column when there is room */
 .cbar {
   display: flex;

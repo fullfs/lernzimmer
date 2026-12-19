@@ -10,6 +10,7 @@ import Words from './components/Words.vue'
 import Drills from './components/Drills.vue'
 import Sheet from './components/Sheet.vue'
 import { updateReady, register } from './pwa'
+import { connected, status } from './sync'
 const a = useApp()
 // An open chapter puts its book in the header; on narrow screens Text/Words move into a menu.
 const chap = computed(() => (!a.settings && a.tab === 'texts' && a.current) || null)
@@ -31,6 +32,8 @@ function openSettings() {
   a.settings = true
 }
 watch(chap, () => (menu.value = false))
+// Blue while a sync key is set and the last attempt worked; gray otherwise.
+const synced = computed(() => connected.value && !/failed|Invalid/.test(status.value))
 
 function home() {
   if (a.tab === 'texts' && !a.chapter && !a.settings) window.scrollTo(0, 0)
@@ -112,6 +115,29 @@ function reload() {
       </div>
     </div>
     <div class="sp"></div>
+    <button
+      class="sync"
+      id="syncIcon"
+      :class="{ on: synced }"
+      :aria-label="synced ? 'Sync on' : 'Sync off'"
+      :title="connected ? status || 'Sync on' : 'Sync off'"
+      @click="openSettings"
+    >
+      <svg
+        aria-hidden="true"
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M7 18H17.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.34 9.1A4.5 4.5 0 0 0 7 18Z" />
+        <path v-if="!synced" d="M4 4L20 20" />
+      </svg>
+    </button>
     <div id="reading-progress" v-show="a.reading"></div>
     <div v-if="chap" class="menu">
       <button class="iconbtn" id="menuBtn" aria-label="Menu" :aria-expanded="menu" @click="menu = !menu">
