@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useApp, lessons } from '../store'
-import { useLesson } from '../lesson'
+import { book } from '../content'
+import { useLesson, status, type Status } from '../lesson'
 import { speak, canSpeak } from '../utils'
 import German from './German.vue'
 import Entry from './Entry.vue'
@@ -13,21 +14,55 @@ function know() {
   answer('yes')
 }
 const cur = computed(() => s.value?.cur)
-const known = computed(() => a.cards.filter((c) => st(c)?.[0] >= 3).length)
-const hard = computed(() =>
+// Every word practised at least once, most recent first.
+const practised = computed(() =>
   a.cards
-    .filter((c) => st(c)?.[2] >= 2)
-    .sort((a, b) => st(b)[2] - st(a)[2])
-    .slice(0, 8),
+    .filter((c) => st(c))
+    .map((c) => ({ card: c, status: status(st(c))! }))
+    .sort((x, y) => (st(y.card)[4] ?? 0) - (st(x.card)[4] ?? 0)),
 )
-const groups = computed(() =>
-  [...new Set(a.cards.map((c) => c.l))]
-    .sort((a, b) => a - b)
-    .map((l) => {
-      const cards = a.cards.filter((c) => c.l === l)
-      return { l, percent: (cards.filter(st).length * 100) / cards.length }
-    }),
+const labels: Record<Status, string> = { learned: 'Learned', progress: 'In progress', hard: 'Difficult' }
+const filter = ref<Status | 'all'>('all')
+const shown = computed(() =>
+  filter.value === 'all' ? practised.value : practised.value.filter((w) => w.status === filter.value),
 )
+const count = (f: Status | 'all') =>
+  f === 'all' ? practised.value.length : practised.value.filter((w) => w.status === f).length
+// My words and Difficult words are always listed. A chapter appears only while it is left out.
+const size = (g: string) => a.cards.filter((c) => c.g === g).length
+const words = (n: number) => n + (n === 1 ? ' word' : ' words')
+const groups = computed(() => [
+  { key: 'mine', title: 'My words', sub: '', n: size('mine') },
+  { key: 'hard', title: 'Difficult words', sub: '', n: count('hard') },
+  ...v.value.off
+    .map((g) => book(g))
+    .filter((b) => !!b)
+    .map((b) => ({ key: b.id, title: b.title, sub: b.series + ' ' + b.num, n: size(b.id) })),
+])
+// Chapters with words that can still be left out, grouped by story.
+const choices = computed(() => {
+  const list = [...new Set(a.cards.map((c) => c.g))]
+    .map((g) => book(g))
+    .filter((b) => !!b && !v.value.off.includes(b.id))
+    .map((b) => b!)
+  return [...new Set(list.map((b) => b.series))].map((series) => ({
+    series,
+    chapters: list.filter((b) => b.series === series).sort((x, y) => x.num - y.num),
+  }))
+})
+function leaveOut(e: Event) {
+  const select = e.target as HTMLSelectElement
+  if (select.value) v.value.off = v.value.off.concat(select.value)
+  select.value = ''
+}
+const groupName = (c: { g: string; l: number }) =>
+  c.g === 'mine' ? 'My words' : (book(c.g)?.title ?? lessons[c.l])
+const views = [
+  ['lessons', 'Lessons'],
+  ['practised', 'Practised'],
+  ['mine', 'My words'],
+] as const
+const view = ref<(typeof views)[number][0]>('lessons')
 const mine = computed(() => Object.entries(a.data.words).reverse())
 const de = ref(''),
   ru = ref(''),
@@ -41,8 +76,8 @@ function add() {
 function remove(id: string) {
   if (confirm('Remove this word from My words?')) a.remove(id)
 }
-function toggle(l: number) {
-  v.value.off = v.value.off.includes(l) ? v.value.off.filter((x) => x !== l) : v.value.off.concat(l)
+function toggle(g: string) {
+  v.value.off = v.value.off.includes(g) ? v.value.off.filter((x) => x !== g) : v.value.off.concat(g)
 }
 const pos: Record<string, string> = {
   n: 'noun',
@@ -56,215 +91,428 @@ const options = [
   ['perDay', 'New words per day', [5, 10, 15, 20, 30]],
   ['len', 'Cards per lesson', [10, 20, 30]],
 ] as const
+// Two answers only: Not ready brings the card back later in the lesson and tomorrow.
 const rates = [
-  ['no', 'Forgot'],
-  ['mid', 'Hard'],
-  ['yes', 'Got it'],
+  ['no', 'Not ready'],
+  ['yes', 'I’m ready'],
 ] as const
 </script>
 <template>
   <div>
     <template v-if="!a.inLesson || !s">
       <h2>Words</h2>
-      <div class="card">
+      <div class="wtabs" role="tablist">
+        <button
+          v-for="[key, label] in views"
+          :key="key"
+          role="tab"
+          :data-wt="key"
+          :aria-selected="view === key"
+          :class="{ on: view === key }"
+          @click="view = key"
+        >
+          {{ label }}
+        </button>
+      </div>
+      <div class="card" v-if="view === 'lessons'">
         <div class="counts">
-          <div class="c">
-            <b>{{ due.length }}</b
-            ><span>to review</span>
-          </div>
-          <div class="c">
-            <b>{{ Math.min(left, fresh.length) }}</b
-            ><span>new</span>
-          </div>
-          <div class="c">
-            <b>{{ known }}</b
-            ><span>learned</span>
-          </div>
+          <template v-for="f in ['hard', 'due', 'progress', 'learned'] as const" :key="f">
+            <div v-if="f === 'due'" class="c t-due">
+              <b>{{ due.length }}</b
+              ><span>due today</span>
+            </div>
+            <button
+              v-else
+              class="c"
+              :class="'t-' + f"
+              :data-count="f"
+              @click="((filter = f), (view = 'practised'))"
+            >
+              <b>{{ count(f) }}</b
+              ><span>{{ labels[f].toLowerCase() }}</span>
+            </button>
+          </template>
         </div>
+      </div>
+      <div class="card" v-if="view === 'practised'">
+        <p v-if="!practised.length" class="small muted" style="margin-top: 0">
+          Words you answer in lessons appear here.
+        </p>
+        <p class="small muted" style="margin-top: 0">
+          A word is learned after three right answers in a row and difficult after three wrong ones.
+        </p>
+        <div class="pills">
+          <button
+            v-for="f in ['all', 'learned', 'progress', 'hard'] as const"
+            :key="f"
+            :data-f="f"
+            :class="{ on: filter === f }"
+            @click="filter = f"
+          >
+            {{ f === 'all' ? 'All' : labels[f] }} {{ count(f) }}
+          </button>
+        </div>
+        <ul class="wl practised">
+          <li v-for="{ card, status: state } in shown" :key="card.id">
+            <span class="de"
+              ><German :text="card.de" /><span class="ru">{{ card.ru }}</span></span
+            ><span class="chip" :class="state">{{ labels[state] }}</span>
+          </li>
+        </ul>
+      </div>
+      <div class="card" v-if="view === 'mine'">
+        <h3>Add a word</h3>
+        <div class="addw">
+          <label
+            ><span>German</span
+            ><input id="nwDe" v-model="de" placeholder="die Brücke" autocapitalize="off" /></label
+          ><label><span>English</span><input id="nwRu" v-model="ru" placeholder="bridge" /></label
+          ><label class="wide"
+            ><span>Example <i>optional</i></span
+            ><input id="nwEx" v-model="ex" placeholder="Die Brücke ist sehr alt."
+          /></label>
+          <button class="btn wide" data-act="addMine" :disabled="!de.trim() || !ru.trim()" @click="add">
+            Add word
+          </button>
+        </div>
+      </div>
+      <div class="card" v-if="view === 'mine'">
+        <h3>
+          My words <span class="total">{{ mine.length }}</span>
+        </h3>
+        <p v-if="!mine.length" class="small muted">
+          Words you add here or save while reading appear in this list.
+        </p>
+        <ul class="wl">
+          <li v-for="[id, w] in mine" :key="id">
+            <span class="de"
+              ><German :text="w.de" /><span class="ru">{{ w.ru }}</span></span
+            ><button class="star on" aria-label="Remove" @click="remove(id)">×</button>
+          </li>
+        </ul>
+      </div>
+      <div class="card" v-if="view === 'lessons'">
+        <h3>Lesson settings</h3>
         <div class="row" style="margin-top: 12px">
           <button
             class="btn"
+            style="flex: 1"
             data-act="startS"
             :disabled="!due.length && (!left || !fresh.length)"
             @click="start()"
           >
             Start lesson</button
-          ><button v-if="!left && fresh.length" class="btn ghost" @click="start(5)">+5 new</button>
+          ><button v-if="!left && fresh.length" class="btn ghost" style="flex: 1" @click="start(5)">
+            +5 words more
+          </button>
         </div>
-        <p class="small muted" style="margin: 10px 0 0">
+        <p v-if="!left && fresh.length" class="limit" data-note="limit">
+          Daily limit of {{ v.perDay }} new words reached.
+        </p>
+        <p class="small muted" style="margin: 10px 0 16px">
           Each lesson has up to {{ v.len }} cards from your selected groups. First you learn to recognize
           German words. Later you recall them from their English translations.
         </p>
+        <div class="opt">
+          <span>Type the German word</span
+          ><button class="tog" :class="{ on: v.typing }" @click="v.typing = !v.typing" />
+        </div>
+        <div class="opt" v-for="[key, title, values] in options" :key="key">
+          <span>{{ title }}</span>
+          <div class="pills">
+            <button v-for="n in values" :key="n" :class="{ on: v[key] === n }" @click="v[key] = n">
+              {{ n }}
+            </button>
+          </div>
+        </div>
+        <div class="opt">
+          <span>New word order</span>
+          <div class="pills">
+            <button
+              v-for="(label, key) in { rand: 'Random', ord: 'In order' }"
+              :key="key"
+              :class="{ on: v.mix === key }"
+              @click="v.mix = key"
+            >
+              {{ label }}
+            </button>
+          </div>
+        </div>
       </div>
-      <div class="card" v-if="hard.length">
-        <h3>Difficult words</h3>
-        <ul class="hard">
-          <li v-for="c in hard" :key="c.id">
-            <span><German :text="c.de" /></span><span class="ru">{{ c.ru }}</span>
-          </li>
-        </ul>
-      </div>
-      <div class="card">
-        <details data-det="mine">
-          <summary>My words ({{ mine.length }})</summary>
-          <div class="field" style="margin-top: 10px">
-            <input
-              id="nwDe"
-              v-model="de"
-              placeholder="German word, e.g. die Brücke"
-              autocapitalize="off"
-            /><input id="nwRu" v-model="ru" placeholder="English translation" /><input
-              id="nwEx"
-              v-model="ex"
-              placeholder="Example (optional)"
-            />
-          </div>
-          <button class="btn sm" data-act="addMine" @click="add">Add</button>
-          <ul class="wl" style="margin-top: 8px">
-            <li v-for="[id, w] in mine" :key="id">
-              <span class="de"
-                ><German :text="w.de" /><span class="ru">{{ w.ru }}</span></span
-              ><button class="star on" aria-label="Remove" @click="remove(id)">×</button>
-            </li>
-          </ul>
-        </details>
-      </div>
-      <div class="card">
-        <details data-det="groups">
-          <summary>Word groups</summary>
-          <p class="small muted">
-            Disabled groups are excluded from lessons and from gender and plural drills.
-          </p>
-          <div class="lesson" v-for="{ l, percent } in groups" :key="l">
-            <span class="nm"
-              ><small>{{ l === 60 ? '' : 'L' + l }}</small
-              >{{ lessons[l] }}
-              <div class="bar"><i :style="{ width: percent + '%' }" /></div></span
-            ><button
-              class="tog"
-              :class="{ on: !v.off.includes(l) }"
-              :aria-label="lessons[l]"
-              @click="toggle(l)"
-            />
-          </div>
-        </details>
-      </div>
-      <div class="card">
-        <details data-det="vset">
-          <summary>Lesson settings</summary>
-          <div class="opt" v-for="[key, title, values] in options" :key="key">
-            <span>{{ title }}</span>
-            <div class="pills">
-              <button v-for="n in values" :key="n" :class="{ on: v[key] === n }" @click="v[key] = n">
-                {{ n }}
-              </button>
-            </div>
-          </div>
-          <div class="opt">
-            <span>Type the German word</span
-            ><button class="tog" :class="{ on: v.typing }" @click="v.typing = !v.typing" />
-          </div>
-          <div class="opt">
-            <span>New word order</span>
-            <div class="pills">
-              <button
-                v-for="(label, key) in { rand: 'Random', ord: 'In order' }"
-                :key="key"
-                :class="{ on: v.mix === key }"
-                @click="v.mix = key"
-              >
-                {{ label }}
-              </button>
-            </div>
-          </div>
-        </details>
+      <div class="card" v-if="view === 'lessons'">
+        <h3>Skip in lessons</h3>
+        <p class="small muted" style="margin-top: 0">
+          All words are in your lessons. Turn a switch on to skip those words in lessons and in the
+          gender and plural drills.
+        </p>
+        <div class="lesson" v-for="{ key, title, sub, n } in groups" :key="key" :data-g="key">
+          <span class="nm"
+            ><small v-if="sub">{{ sub }}</small>
+            <span class="gt">{{ title }}</span>
+            <small>{{ words(n) }}</small></span
+          >
+          <button
+            class="tog"
+            :class="{ on: v.off.includes(key) }"
+            :aria-label="'Skip ' + title"
+            @click="toggle(key)"
+          />
+        </div>
+        <select v-if="choices.length" class="leave" data-act="leaveOut" @change="leaveOut">
+          <option value="">+ Skip a chapter…</option>
+          <optgroup v-for="{ series, chapters } in choices" :key="series" :label="series">
+            <option v-for="b in chapters" :key="b.id" :value="b.id">{{ b.num }} · {{ b.title }}</option>
+          </optgroup>
+        </select>
       </div></template
     >
-    <template v-else-if="cur">
+    <template v-else>
+      <!-- Stays on the summary screen too. -->
       <div class="prog">
         <button class="back" data-act="endS" @click="a.inLesson = false">✕</button>
         <div class="bar"><i :style="{ width: Math.min(100, (s.done * 100) / s.limit) + '%' }" /></div>
         <span>{{ s.done }}/{{ s.limit }}</span>
       </div>
-      <div class="tcard">
-        <div class="tags">
-          <span class="chip new" v-if="!st(cur) && !s.retry">new</span
-          ><span class="chip">{{ lessons[cur.l] }}</span
-          ><span class="chip">{{ pos[cur.p] }}</span
-          ><span v-if="s.retry" class="chip">retry</span>
-        </div>
-        <template v-if="s.mode === 'de'"
-          ><div class="prompt de"><German :text="cur.de" /></div>
-          <div class="forms" v-if="cur.f && !s.back">{{ cur.f }}</div></template
-        >
-        <template v-else
-          ><div class="prompt">{{ cur.ru }}</div>
-          <div class="hintline" v-if="s.syn">“{{ s.syn }}” also fits. Try another word.</div></template
-        >
-        <template v-if="!s.back"
-          ><Entry
-            v-if="s.mode === 'ru' && v.typing && cur.p !== 'p'"
-            :key="s.syn"
-            :labels="['Type in German…']"
-            @answer="reveal($event[0])"
-            @skip="reveal('—')"
-          />
-          <div v-else class="entry">
-            <p class="ask">
-              {{ s.mode === 'de' ? 'Do you know what it means?' : 'Do you know the German word?' }}
-            </p>
-            <button class="btn ghost" data-act="know" @click="know()">I know</button>
-            <button class="btn" data-act="show" @click="reveal()">Show answer</button>
-          </div></template
-        >
-        <template v-else
-          ><div class="ans">
-            <div v-if="s.result" class="verdict" :class="s.result">
-              {{
-                s.result === 'ok'
-                  ? 'Correct!'
-                  : s.result === 'half'
-                    ? 'Almost! Check the article.'
-                    : 'Your answer: '
-              }}<s v-if="s.result === 'bad'">{{ s.typed }}</s>
-            </div>
-            <div class="big" v-if="s.mode === 'ru'"><German :text="cur.de" /></div>
-            <div v-else class="ruback" style="font-size: 1.25rem; font-weight: 600">{{ cur.ru }}</div>
-            <div v-if="cur.f || cur.pl" class="forms">
-              {{ [cur.f, cur.pl ? 'pl. ' + cur.pl : ''].filter(Boolean).join(' · ') }}
-            </div>
-            <div v-if="cur.ex" class="exs">{{ cur.ex }}</div>
-            <div v-if="canSpeak">
-              <button class="btn sm ghost" @click="speak(cur.de)">Listen</button>
-            </div>
+      <template v-if="cur">
+        <div class="tcard">
+          <div class="tags">
+            <span class="chip new" v-if="!st(cur) && !s.retry">new</span
+            ><span class="chip">{{ groupName(cur) }}</span
+            ><span class="chip">{{ pos[cur.p] }}</span
+            ><span v-if="s.retry" class="chip">retry</span>
           </div>
-          <div class="rate">
-            <button
-              v-for="[key, label] in rates"
-              :key="key"
-              :class="key"
-              data-act="rate"
-              :data-r="key"
-              @click="answer(key)"
-            >
-              {{ label }}
-            </button>
-          </div></template
-        >
+          <template v-if="s.mode === 'de'"
+            ><div class="prompt de"><German :text="cur.de" /></div>
+            <div class="forms" v-if="cur.f && !s.back">{{ cur.f }}</div></template
+          >
+          <template v-else
+            ><div class="prompt">{{ cur.ru }}</div>
+            <div class="hintline" v-if="s.syn">“{{ s.syn }}” also fits. Try another word.</div></template
+          >
+          <template v-if="!s.back"
+            ><Entry
+              v-if="s.mode === 'ru' && v.typing && cur.p !== 'p'"
+              :key="s.syn"
+              :labels="['Type in German…']"
+              @answer="reveal($event[0])"
+              @skip="reveal('—')"
+            />
+            <div v-else class="entry">
+              <div class="rate">
+                <button class="btn ghost" data-act="show" @click="reveal()">Show answer</button
+                ><button class="btn" data-act="know" @click="know()">I’m ready</button>
+              </div>
+            </div></template
+          >
+          <template v-else
+            ><div class="ans">
+              <div v-if="s.result" class="verdict" :class="s.result">
+                {{
+                  s.result === 'ok'
+                    ? 'Correct!'
+                    : s.result === 'half'
+                      ? 'Almost! Check the article.'
+                      : 'Your answer: '
+                }}<s v-if="s.result === 'bad'">{{ s.typed }}</s>
+              </div>
+              <div class="big" v-if="s.mode === 'ru'"><German :text="cur.de" /></div>
+              <div v-else class="ruback" style="font-size: 1.25rem; font-weight: 600">{{ cur.ru }}</div>
+              <div v-if="cur.f || cur.pl" class="forms">
+                {{ [cur.f, cur.pl ? 'pl. ' + cur.pl : ''].filter(Boolean).join(' · ') }}
+              </div>
+              <div v-if="cur.ex" class="exs">{{ cur.ex }}</div>
+              <div v-if="canSpeak">
+                <button class="btn sm ghost" @click="speak(cur.de)">Listen</button>
+              </div>
+            </div>
+            <div class="rate">
+              <button
+                v-for="[key, label] in rates"
+                :key="key"
+                :class="key === 'yes' ? 'btn' : 'btn ghost'"
+                data-act="rate"
+                :data-r="key"
+                @click="answer(key)"
+              >
+                {{ label }}
+              </button>
+            </div></template
+          >
+        </div>
+      </template>
+      <div class="card end" v-else>
+        <h2 style="margin: 6px 0">Gut gemacht!</h2>
+        <div class="counts summary">
+          <div class="c t-learned">
+            <b>{{ s.stats.ready }}</b
+            ><span>I’m ready</span>
+          </div>
+          <div class="c t-hard">
+            <b>{{ s.stats.notReady }}</b
+            ><span>not ready</span>
+          </div>
+          <div class="c t-progress">
+            <b>{{ s.stats.fresh.length }}</b
+            ><span>new words</span>
+          </div>
+          <div class="c t-due">
+            <b>{{ s.stats.reviewed.length }}</b
+            ><span>reviewed</span>
+          </div>
+        </div>
+        <p v-if="s.stats.learned.length" class="sum" data-sum="learned">
+          <b>Learned:</b> {{ s.stats.learned.join(', ') }}
+        </p>
+        <p v-if="s.stats.hard.length" class="sum" data-sum="hard">
+          <b>Now difficult:</b> {{ s.stats.hard.join(', ') }}
+        </p>
+        <div class="row" style="justify-content: center; margin-top: 14px">
+          <button class="btn" @click="start()">Another lesson</button
+          ><button class="btn ghost" @click="a.inLesson = false">Done</button>
+        </div>
       </div>
     </template>
-    <div class="card end" v-else>
-      <h2 style="margin: 6px 0">Gut gemacht!</h2>
-      <p>
-        New words: <b>{{ s.stats.nw }}</b> · reviewed: <b>{{ s.stats.rev }}</b
-        ><template v-if="s.stats.no">
-          · forgotten: <b>{{ s.stats.no }}</b></template
-        >
-      </p>
-      <div class="row" style="justify-content: center">
-        <button class="btn" @click="start()">Another lesson</button
-        ><button class="btn ghost" @click="a.inLesson = false">Done</button>
-      </div>
-    </div>
   </div>
 </template>
+<style scoped>
+.addw {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (min-width: 520px) {
+  .addw {
+    grid-template-columns: 1fr 1fr;
+  }
+  .addw .wide {
+    grid-column: 1 / -1;
+  }
+}
+.addw label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.addw label span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.addw label i {
+  font-style: normal;
+  font-weight: 600;
+  opacity: 0.7;
+}
+.addw input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--card);
+  outline: none;
+}
+.addw input:focus {
+  border-color: var(--accent);
+}
+.addw .btn {
+  margin-top: 4px;
+}
+.total {
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.limit {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--mid);
+}
+.summary {
+  margin: 12px 0;
+}
+.sum {
+  margin: 6px 0;
+  text-align: left;
+}
+/* Each tile takes its status colour. */
+.counts .t-hard {
+  --tone: var(--bad);
+}
+.counts .t-due {
+  --tone: var(--mid);
+}
+.counts .t-progress {
+  --tone: var(--accent);
+}
+.counts .t-learned {
+  --tone: var(--ok);
+}
+.counts .c {
+  background: color-mix(in srgb, var(--tone) 12%, var(--card));
+}
+.counts .c b,
+.counts .c span {
+  color: var(--tone);
+}
+.leave {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--accent);
+  font-weight: 600;
+}
+.lesson .nm small {
+  display: block;
+  margin: 0;
+}
+.lesson .gt {
+  display: block;
+}
+.wtabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 2px;
+  margin-bottom: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+.wtabs button {
+  padding: 7px 4px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.wtabs button.on {
+  background: var(--soft);
+  color: var(--accent);
+}
+.practised {
+  margin-top: 10px;
+}
+.practised .chip {
+  flex: none;
+  align-self: center;
+}
+.chip.learned {
+  background: color-mix(in srgb, var(--ok) 16%, var(--card));
+  color: var(--ok);
+}
+.chip.progress {
+  color: var(--accent);
+}
+.chip.hard {
+  background: color-mix(in srgb, var(--bad) 16%, var(--card));
+  color: var(--bad);
+}
+</style>

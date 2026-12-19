@@ -154,8 +154,10 @@ for (const width of [390, 1466])
     assert.equal(await p.locator('#reader .s').count(), 220)
     assert.equal(await p.locator('[data-v=ex]').count(), 0)
     await p.click('[data-tab=words]')
-    assert.equal(await p.locator('.counts b').last().textContent(), '1')
-    await p.click('[data-det=mine] summary')
+    // Old progress has no answer streak yet, so its word is practised but still in progress.
+    await p.click('[data-wt=practised]')
+    assert.deepEqual(await p.locator('.practised .chip').allInnerTexts(), ['In progress'])
+    await p.click('[data-wt=mine]')
     await p.waitForSelector('text=яблоко')
     await p.waitForSelector('text=the (definite article), who, which')
     await p.evaluate(async () => {
@@ -166,7 +168,7 @@ for (const width of [390, 1466])
     await p.context().setOffline(true)
     await p.reload()
     await p.click('[data-tab=words]')
-    await p.click('[data-det=mine] summary')
+    await p.click('[data-wt=mine]')
     await p.waitForSelector('text=яблоко')
     await p.waitForSelector('text=the (definite article), who, which')
     await settings(p)
@@ -190,13 +192,13 @@ test('Standalone dictionary, lesson and drills', async (t) => {
   await p.click('[data-tab=words]')
   await p.click('[data-act=startS]')
   await p.click('[data-act=show]')
-  await p.click('[data-r=mid]')
+  await p.click('[data-r=no]')
   await p.click('[data-act=know]')
   assert.match(await p.locator('.prog span').innerText(), /^2\//)
   await p.click('[data-tab=drills]')
   assert.equal(await p.locator('.tile').count(), 4)
-  // Eight built-in verbs plus one published with a chapter.
-  assert.match(await p.locator('.tile').first().innerText(), /of 9\b/)
+  // Only verbs published with chapters, here a single one.
+  assert.match(await p.locator('.tile').first().innerText(), /of 1\b/)
   for (const id of ['v', 'vr', 'p', 'g']) {
     await p.click('[data-t=' + id + ']')
     if (id === 'g' || id === 'vr') await p.locator('.choices button').first().click()
@@ -284,13 +286,63 @@ test('Back and forward through translation, settings, tabs and chapter', async (
   await p.waitForSelector('[data-id=regeln01]')
   assert.equal(await p.locator('#reader').count(), 0)
 })
+test('Practised words are learned after three right answers and difficult after three wrong', async (t) => {
+  const p = await fresh(t)
+  await p.addInitScript(() => {
+    if (localStorage.getItem('lz.arven.vprog')) return
+    const day = Math.floor(Date.now() / 864e5)
+    localStorage.setItem(
+      'lz.arven.vprog',
+      JSON.stringify({
+        'arven-wecker': [4, day + 9, 0, day, 3, 3],
+        'arven-lieferung': [1, day + 1, 3, day, 2, -3],
+        'arven-wagen': [3, day + 9, 0, day, 1, 2],
+      }),
+    )
+  })
+  await p.goto(url)
+  await p.click('[data-tab=words]')
+  assert.equal(await p.locator('[data-count=learned] b').innerText(), '1')
+  // Only My words and Difficult words are listed until a chapter is left out.
+  assert.deepEqual(await p.locator('[data-g]').evaluateAll((els) => els.map((e) => e.dataset.g)), [
+    'mine',
+    'hard',
+  ])
+  await p.click('[data-g=hard] .tog')
+  await p.selectOption('[data-act=leaveOut]', 'regeln01')
+  const off = async () => JSON.parse(await p.evaluate(() => localStorage['lz.arven.vset'])).off
+  assert.deepEqual(await off(), ['hard', 'regeln01'])
+  await p.click('[data-g=regeln01] .tog')
+  assert.equal(await p.locator('[data-g=regeln01]').count(), 0)
+  assert.deepEqual(await off(), ['hard'])
+  await p.click('[data-wt=practised]')
+  const chips = () => p.locator('.practised .chip').allInnerTexts()
+  assert.deepEqual(await chips(), ['Learned', 'Difficult', 'In progress'])
+  await p.click('[data-f=hard]')
+  assert.deepEqual(await p.locator('.practised .de').allInnerTexts(), ['die Lieferung\ndelivery'])
+})
+test('A lesson ends after its length in answers and sums them up', async (t) => {
+  const p = await fresh(t)
+  await p.goto(url)
+  await p.click('[data-tab=words]')
+  await p.click('.opt:has-text("Cards per lesson") button:text-is("10")')
+  await p.click('.opt:has-text("Type the German word") .tog')
+  await p.click('[data-act=startS]')
+  for (let i = 0; i < 10; i++) {
+    await p.click('[data-act=show]')
+    await p.click(i % 2 ? '[data-r=yes]' : '[data-r=no]')
+  }
+  await p.waitForSelector('.end')
+  const tiles = await p.locator('.summary .c b').allInnerTexts()
+  assert.deepEqual(tiles.slice(0, 2), ['5', '5'])
+})
 test('Back exits one practice session rather than each question', async (t) => {
   const p = await fresh(t)
   await p.goto(url)
   await p.click('[data-tab=words]')
   await p.click('[data-act=startS]')
   await p.click('[data-act=show]')
-  await p.click('[data-r=mid]')
+  await p.click('[data-r=no]')
   await p.goBack()
   await p.waitForSelector('[data-act=startS]')
   await p.click('[data-tab=drills]')
@@ -455,7 +507,7 @@ test('Sync merges offline words and transfers reading position between devices',
   }
   async function add(p, de, ru) {
     await p.click('[data-tab=words]')
-    await p.click('[data-det=mine] summary')
+    await p.click('[data-wt=mine]')
     await p.fill('#nwDe', de)
     await p.fill('#nwRu', ru)
     await p.click('[data-act=addMine]')

@@ -3,6 +3,13 @@ import { useApp, type Card } from './store'
 import { shuffle, today, bare, norm } from './utils'
 type Retry = { card: Card; at: number; mode: string; probe?: boolean }
 type Rating = 'no' | 'mid' | 'yes'
+export type Status = 'learned' | 'progress' | 'hard'
+// Learned after three right answers in a row, difficult after three wrong ones.
+export function status(s: number[] | undefined): Status | null {
+  if (!s) return null
+  const run = s[5] ?? 0
+  return run >= 3 ? 'learned' : run <= -3 ? 'hard' : 'progress'
+}
 const IV = [0, 1, 3, 7, 14, 30, 60, 120]
 const alternatives = (c: Card) => c.de.split(' / ').map(norm)
 const translationWords = (c: Card) =>
@@ -15,7 +22,11 @@ export function useLesson() {
   const a = useApp()
   const config = computed(() => a.data.vset)
   const st = (c: Card) => a.data.vprog[c.id]
-  const active = computed(() => a.cards.filter((c) => !config.value.off.includes(c.l)))
+  const active = computed(() => a.cards.filter((c) => included(c)))
+  function included(c: Card) {
+    const off = config.value.off
+    return !off.includes(c.g) && !(off.includes('hard') && status(st(c)) === 'hard')
+  }
   const fresh = computed(() => active.value.filter((c) => !st(c)))
   const due = computed(() => active.value.filter((c) => st(c) && st(c)[0] < 9 && st(c)[1] <= today()))
   const left = computed(() => Math.max(0, config.value.perDay - unknown()))
@@ -35,6 +46,10 @@ export function useLesson() {
       const interval = IV[s[0]]
       s[1] = t + (interval >= 14 ? Math.round(interval * (0.9 + Math.random() * 0.2)) : interval)
     }
+    // s[5] counts answers in a row: positive for I'm ready, negative for Not ready.
+    const run = s[5] ?? 0
+    if (r === 'yes') s[5] = Math.max(0, run) + 1
+    else if (r === 'no') s[5] = Math.min(0, run) - 1
     s[4] = Math.floor(Date.now() / 1000)
     a.data.vprog[c.id] = s
   }
@@ -63,7 +78,15 @@ export function useLesson() {
       typed: '',
       result: '',
       syn: '',
-      stats: { rev: 0, nw: 0, no: 0 },
+      // Per-lesson results for the summary screen.
+      stats: {
+        ready: 0,
+        notReady: 0,
+        fresh: [] as string[],
+        reviewed: [] as string[],
+        learned: [] as string[],
+        hard: [] as string[],
+      },
     }
   }
   const session = ref<ReturnType<typeof create>>()
@@ -80,6 +103,11 @@ export function useLesson() {
     s.result = ''
     s.typed = ''
     s.syn = ''
+    // The lesson ends once it has had as many answers as its length.
+    if (s.done >= s.limit) {
+      s.cur = undefined
+      return
+    }
     const ready = s.again.findIndex((item) => item.at <= s.step)
     let item: Retry | undefined, card: Card | undefined
     const canLearn =
@@ -103,15 +131,20 @@ export function useLesson() {
       c = s.cur
     if (!c || !s.back) return
     const isNew = !st(c)
+    const before = status(st(c))
+    const t = s.stats
+    if (r === 'yes') t.ready++
+    else t.notReady++
+    if (isNew && !t.fresh.includes(c.id)) t.fresh.push(c.id)
+    else if (!isNew && !s.retry && !t.fresh.includes(c.id) && !t.reviewed.includes(c.id))
+      t.reviewed.push(c.id)
     if (isNew && s.mode === 'de' && r === 'yes' && !c.ps)
       s.again.push({ card: c, at: s.step + 3, mode: 'ru', probe: true })
     else {
       rate(c, isNew && s.mode === 'de' && r === 'mid' && !c.ps ? 'no' : r, s.retry)
-      if (!s.retry) {
-        if (isNew) s.stats.nw++
-        else s.stats.rev++
-        if (r === 'no') s.stats.no++
-      }
+      const after = status(st(c))
+      if (after !== before && after === 'learned') t.learned.push(c.de)
+      if (after !== before && after === 'hard') t.hard.push(c.de)
       if (r === 'no') s.again.push({ card: c, at: s.step + 4, mode: s.mode })
     }
     s.done++

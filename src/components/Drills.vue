@@ -3,7 +3,6 @@ import { computed, ref, onBeforeUnmount } from 'vue'
 import { useApp } from '../store'
 import { books } from '../content'
 import { norm, shuffle, today } from '../utils'
-import vocab from '../data/vocab.json'
 import German from './German.vue'
 import Entry from './Entry.vue'
 const a = useApp()
@@ -25,12 +24,9 @@ interface Drill {
   pool: Question[]
   known: number
 }
-// Built-in verbs first, then verbs published with chapters. The infinitive is the progress key.
+// Verbs published with chapters. The infinitive is the progress key.
 const verbs = computed(() => {
-  const list = [
-    ...vocab.verbs.map(([de, pres, prat, perf, ru]) => ({ de, pres, prat, perf, en: ru })),
-    ...books.flatMap((b) => b.drills?.verbs ?? []),
-  ]
+  const list = books.flatMap((b) => b.drills?.verbs ?? [])
   const seen = new Set<string>()
   return list
     .filter((v) => !seen.has(v.de) && !!seen.add(v.de))
@@ -39,14 +35,15 @@ const verbs = computed(() => {
 const article = /^(der|die|das) /
 const drills = computed(() => {
   // Built-in and own words, then chapter drill nouns, then nouns from chapter word lists.
+  const on = books.filter((b) => !a.data.vset.off.includes(b.id))
   const nouns: { id: string; de: string; ru: string; f: string; pl: string }[] = [
     ...a.cards
-      .filter((c) => !a.data.vset.off.includes(c.l) && c.p === 'n' && article.test(c.de))
+      .filter((c) => !a.data.vset.off.includes(c.g) && c.p === 'n' && article.test(c.de))
       .map((c) => ({ id: c.id, de: c.de, ru: c.ru, f: c.f || '', pl: c.pl })),
-    ...books.flatMap((b) =>
+    ...on.flatMap((b) =>
       (b.drills?.nouns ?? []).map((n) => ({ id: n.de, de: n.de, ru: n.en, f: '', pl: n.pl ?? '' })),
     ),
-    ...books.flatMap((b) =>
+    ...on.flatMap((b) =>
       (b.words ?? []).flatMap((w) =>
         w.items
           .filter(([de]) => article.test(de))

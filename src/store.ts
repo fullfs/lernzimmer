@@ -27,6 +27,8 @@ export interface Word {
 }
 export interface Card extends Word {
   id: string
+  // Group a card can be left out of lessons by: a chapter id or 'mine'.
+  g: string
   l: number
   p: string
   ps: number
@@ -50,10 +52,18 @@ const defaults = {
   words: {} as Record<string, Word>,
   vprog: {} as Record<string, number[]>,
   drills: {} as Record<string, Record<string, number[]>>,
-  vset: { off: [] as number[], perDay: 15, typing: true, mix: 'rand', len: 20 },
+  // Groups left out of lessons and drills: chapter ids, 'mine' and 'hard'.
+  vset: { off: [] as string[], perDay: 15, typing: true, mix: 'rand', len: 20 },
 }
+// The built-in lessons were written for these chapters.
+const lessonChapter: Record<number, string> = { 1: 'arven01' }
+const groupOf = (l: number) => (l === 60 ? 'mine' : (lessonChapter[l] ?? 'L' + l))
+// Older versions and backups store lesson numbers in the off list.
+export const groupKeys = (off: unknown[]) =>
+  off.map((x) => (typeof x === 'number' ? groupOf(x) : String(x)))
 export const base: Card[] = vocab.cards.map((c) => ({
   id: String(c[0]),
+  g: groupOf(+c[1]),
   l: +c[1],
   p: String(c[2]),
   de: String(c[3]),
@@ -124,6 +134,7 @@ export const useApp = defineStore('app', () => {
       )
     }
     updateTranslations(data.value.words)
+    data.value.vset.off = groupKeys(data.value.vset.off)
     watch(
       reading,
       (id) => {
@@ -147,17 +158,41 @@ export const useApp = defineStore('app', () => {
       data.value.read.seen[id] ||= 1
     }
   }
-  const cards = computed<Card[]>(() => [
-    ...base,
-    ...Object.entries(data.value.words).map(([id, w]) => ({
+  const cards = computed<Card[]>(() => {
+    const own: Card[] = Object.entries(data.value.words).map(([id, w]) => ({
       ...w,
       id,
+      g: 'mine',
       l: w.l || 60,
       p: w.p || guessPos(w.de),
       ps: 0,
       pl: w.pl || '',
-    })),
-  ])
+    }))
+    // Every chapter's word lists join the lessons; a word already known from elsewhere keeps that card.
+    const seen = new Set([...base, ...own].map((c) => c.de))
+    const series = [...new Set(books.map((b) => b.series))]
+    const chapters = [...books].sort(
+      (x, y) => series.indexOf(x.series) - series.indexOf(y.series) || x.num - y.num,
+    )
+    const fromChapters: Card[] = chapters.flatMap((b) =>
+      (b.words ?? []).flatMap((list) =>
+        list.items
+          .filter(([de]) => !seen.has(de) && !!seen.add(de))
+          .map(([de, ru]) => ({
+            id: 'ch.' + b.id + '.' + de,
+            g: b.id,
+            l: 0,
+            de,
+            ru,
+            src: b.series + ' ' + b.num,
+            p: guessPos(de),
+            ps: 0,
+            pl: '',
+          })),
+      ),
+    )
+    return [...base, ...fromChapters, ...own]
+  })
   function add(w: Word) {
     const de = w.de.trim(),
       ru = w.ru.trim()

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useApp, updateTranslations } from '../store'
+import { useApp, updateTranslations, groupKeys } from '../store'
 import { books } from '../content'
 import { online, checkUpdate } from '../pwa'
 import { durable } from '../storage'
@@ -66,6 +66,7 @@ async function restore(file?: File) {
     if (!confirm('Replace your current progress with this backup?')) return
     const { read, vprog, words, drills, set, vset } = b
     updateTranslations(words)
+    vset.off = groupKeys(vset.off)
     a.data = { read, vprog, words, drills, set, vset, activeReader: null }
     a.notify('Progress restored')
   } catch {

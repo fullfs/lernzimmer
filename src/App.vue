@@ -124,6 +124,7 @@ function reload() {
       </div>
     </div>
     <div class="sp"></div>
+    <div id="reading-progress" v-show="a.reading"></div>
     <button
       class="sync"
       id="syncIcon"
@@ -147,7 +148,6 @@ function reload() {
         <path v-if="!synced" d="M4 4L20 20" />
       </svg>
     </button>
-    <div id="reading-progress" v-show="a.reading"></div>
     <div v-if="chap" class="menu">
       <button class="iconbtn" id="menuBtn" aria-label="Menu" :aria-expanded="menu" @click="menu = !menu">
         <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
