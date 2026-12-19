@@ -974,8 +974,19 @@ h3 {
 .rate button {
   flex: 1;
 }
-.rate.put {
+/* Secondary lesson actions: I don't know, Later, Replace in one line of equal buttons. */
+.more {
+  display: flex;
+  gap: 8px;
   margin-top: 8px;
+}
+.entry .more {
+  margin-top: 0;
+}
+.more .btn {
+  flex: 1;
+  white-space: nowrap;
+  padding-inline: 6px;
 }
 .choices {
   display: grid;

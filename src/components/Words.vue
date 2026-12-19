@@ -296,11 +296,13 @@ const options = [
               :labels="['Type in German…']"
               @answer="$event[0].trim() && reveal($event[0])"
               @skip="reveal('', true)"
-            />
+              ><button class="btn ghost sm" data-act="later" @click="later()">Later</button
+              ><button class="btn ghost sm" data-act="replace" @click="replace()">Replace</button></Entry
+            >
             <div v-else class="choices list">
               <button v-for="o in s.options" :key="o" data-act="pick" @click="pick(o)">{{ o }}</button>
             </div>
-            <div class="rate put">
+            <div v-if="!typed(cur)" class="more">
               <button class="btn ghost sm" data-act="later" @click="later()">Later</button
               ><button class="btn ghost sm" data-act="replace" @click="replace()">Replace</button>
             </div></template

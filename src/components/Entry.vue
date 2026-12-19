@@ -46,7 +46,14 @@ function insert(key: string) {
         {{ key }}
       </button>
     </div>
-    <div class="row">
+    <!-- With extra actions in the slot, Check gets its own line and the rest share one below. -->
+    <template v-if="$slots.default">
+      <button class="btn" data-act="check" @click="emit('answer', values)">Check</button>
+      <div class="more">
+        <button class="btn ghost sm" data-act="dunno" @click="emit('skip')">I don’t know</button><slot />
+      </div>
+    </template>
+    <div v-else class="row">
       <button class="btn" data-act="check" style="flex: 1" @click="emit('answer', values)">Check</button
       ><button class="btn ghost" data-act="dunno" @click="emit('skip')">I don’t know</button>
     </div>
