@@ -11,7 +11,6 @@ const {
   session: s,
   st,
   config: v,
-  left,
   due,
   fresh,
   start,
@@ -98,10 +97,9 @@ const pos: Record<string, string> = {
   x: 'function word',
 }
 const options = [
-  ['perDay', 'New words per day', [5, 10, 15, 20, 30]],
+  ['perLesson', 'New words per lesson', [3, 5, 10, 15, 20]],
   ['len', 'Cards per lesson', [10, 20, 30]],
 ] as const
-// Two answers only: Not ready brings the card back later in the lesson and tomorrow.
 </script>
 <template>
   <div>
@@ -204,20 +202,16 @@ const options = [
             class="btn"
             style="flex: 1"
             data-act="startS"
-            :disabled="!due.length && (!left || !fresh.length)"
+            :disabled="!due.length && !fresh.length"
             @click="start()"
           >
-            Start lesson</button
-          ><button v-if="!left && fresh.length" class="btn ghost" style="flex: 1" @click="start(5)">
-            +5 words more
+            Start lesson
           </button>
         </div>
-        <p v-if="!left && fresh.length" class="limit" data-note="limit">
-          Daily limit of {{ v.perDay }} new words reached.
-        </p>
         <p class="small muted" style="margin: 10px 0 16px">
-          Each lesson has up to {{ v.len }} cards from your selected groups. First you learn to recognize
-          German words. Later you recall them from their English translations.
+          Each lesson has up to {{ v.len }} answers from your selected groups, with up to
+          {{ v.perLesson }} new words. A new word is shown with its translation first and checked at the
+          end of the lesson.
         </p>
         <div class="opt">
           <span>Type the German word</span
@@ -455,12 +449,6 @@ const options = [
   font-weight: 600;
   color: var(--muted);
   margin-left: 4px;
-}
-.limit {
-  margin: 8px 0 0;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--mid);
 }
 .summary {
   margin: 12px 0;

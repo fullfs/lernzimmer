@@ -67,6 +67,7 @@ async function restore(file?: File) {
     const { read, vprog, words, drills, set, vset } = b
     updateTranslations(words)
     vset.off = groupKeys(vset.off)
+    vset.perLesson ??= 10
     a.data = { read, vprog, words, drills, set, vset, activeReader: null }
     a.notify('Progress restored')
   } catch {

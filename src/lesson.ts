@@ -29,10 +29,6 @@ export function useLesson() {
   }
   const fresh = computed(() => active.value.filter((c) => !st(c)))
   const due = computed(() => active.value.filter((c) => st(c) && st(c)[0] < 9 && st(c)[1] <= today()))
-  const left = computed(() => Math.max(0, config.value.perDay - unknown()))
-  function unknown() {
-    return Object.values(a.data.vprog).filter((s) => s[3] === today() && s[0] <= 2).length
-  }
   function rate(c: Card, r: Rating, retry: boolean) {
     const t = today(),
       old = st(c),
@@ -57,14 +53,16 @@ export function useLesson() {
   }
   // A new word is met first (German with its translation); every answer is the German word typed.
   const mode = (c: Card) => (st(c) ? 'ru' : 'de')
-  function create(extra: number) {
-    // Words put off with Replace come after the other new words.
+  function create() {
+    // My words come first, words put off with Replace after all the others.
     const later = config.value.later ?? []
     const order = config.value.mix === 'rand' ? shuffle([...fresh.value]) : [...fresh.value]
     const rank = (c: Card) => later.indexOf(c.id)
+    const waiting = order.filter((c) => rank(c) < 0)
     return {
       fresh: [
-        ...order.filter((c) => rank(c) < 0),
+        ...waiting.filter((c) => c.g === 'mine'),
+        ...waiting.filter((c) => c.g !== 'mine'),
         ...order.filter((c) => rank(c) >= 0).sort((x, y) => rank(x) - rank(y)),
       ],
       reviews: shuffle([...due.value]),
@@ -76,7 +74,6 @@ export function useLesson() {
       newSeen: 0,
       taken: 0,
       limit: config.value.len,
-      extra,
       cur: undefined as Card | undefined,
       mode: 'de',
       back: false,
@@ -98,8 +95,8 @@ export function useLesson() {
     }
   }
   const session = ref<ReturnType<typeof create>>()
-  function start(extra = 0) {
-    session.value = create(extra)
+  function start() {
+    session.value = create()
     a.inLesson = true
     next()
     window.scrollTo(0, 0)
@@ -118,10 +115,7 @@ export function useLesson() {
     }
     const ready = s.again.findIndex((item) => item.at <= s.step)
     let item: Retry | undefined, card: Card | undefined
-    const canLearn =
-      s.fresh.length &&
-      unknown() + s.checks.length < config.value.perDay + s.extra &&
-      s.newSeen < (config.value.perDay + s.extra) * 5
+    const canLearn = s.fresh.length && s.newSeen < (config.value.perLesson ?? 10)
     let check: { card: Card; retry: boolean } | undefined
     const canDraw =
       s.taken < s.limit && s.done + s.checks.length < s.limit && (s.reviews.length || canLearn)
@@ -253,7 +247,6 @@ export function useLesson() {
     session,
     st,
     config,
-    left,
     due,
     fresh,
     start,

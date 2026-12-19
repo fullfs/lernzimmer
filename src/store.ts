@@ -56,7 +56,14 @@ const defaults = {
   drills: {} as Record<string, Record<string, number[]>>,
   // Groups left out of lessons and drills: chapter ids, 'mine' and 'hard'.
   // later: new words put off with Replace, shown after the other new words.
-  vset: { off: [] as string[], perDay: 15, typing: true, mix: 'rand', len: 20, later: [] as string[] },
+  vset: {
+    off: [] as string[],
+    perLesson: 10,
+    typing: true,
+    mix: 'rand',
+    len: 20,
+    later: [] as string[],
+  },
 }
 // The built-in lessons were written for these chapters.
 const lessonChapter: Record<number, string> = { 1: 'arven01' }
@@ -142,6 +149,8 @@ export const useApp = defineStore('app', () => {
     }
     updateTranslations(data.value.words)
     data.value.vset.off = groupKeys(data.value.vset.off)
+    // Older versions had a daily limit of new words instead.
+    data.value.vset.perLesson ??= defaults.vset.perLesson
     watch(
       reading,
       (id) => {

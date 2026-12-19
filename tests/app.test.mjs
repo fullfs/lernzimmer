@@ -191,6 +191,8 @@ test('Standalone dictionary, lesson and drills', async (t) => {
   await p.click('#sheet .x')
   await p.click('[data-tab=words]')
   await p.click('[data-act=startS]')
+  // My words come first among new words.
+  assert.equal(await p.locator('.tcard .prompt').innerText(), 'Zimtschnecken-Gebäck')
   // New words are only met: nothing is counted until they are typed at the end.
   await p.click('[data-act=met]')
   await p.click('[data-act=met]')
@@ -843,4 +845,22 @@ test('Replace on a word to answer counts as a wrong answer', async (t) => {
   assert.equal(prog['arven-wecker'][5], -1)
   // Another word takes its place.
   await p.waitForSelector('[data-act=met]')
+})
+test('A lesson has at most its number of new words', async (t) => {
+  const p = await fresh(t)
+  await p.goto(url + '#/words')
+  await p.click('.opt:has-text("New words per lesson") button:text-is("3")')
+  await p.click('[data-act=startS]')
+  let met = 0
+  while (!(await p.isVisible('.end'))) {
+    if (await p.isVisible('[data-act=met]')) {
+      await p.click('[data-act=met]')
+      met++
+    } else {
+      await p.fill('#ans', 'x')
+      await p.click('[data-act=check]')
+      await p.click('[data-act=cont]')
+    }
+  }
+  assert.equal(met, 3)
 })
