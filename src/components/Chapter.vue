@@ -50,7 +50,9 @@ async function find(q: string) {
 }
 </script>
 <template>
-  <button class="back" data-act="closeText" @click="a.open(null)">‹ All texts</button>
+  <button class="back" data-act="closeText" @click="((a.series = null), a.open(null))">
+    ‹ All texts
+  </button>
   <div v-if="prev || next" class="chnav">
     <button v-if="prev" @click="a.open(prev.id)">‹ Chapter {{ prev.num }}</button><span v-else /><button
       v-if="next"

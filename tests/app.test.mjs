@@ -379,9 +379,16 @@ test('Header returns to the library from settings and the reader', async (t) => 
   await p.click('[data-id=regeln01]')
   await p.waitForSelector('#reader')
   await p.evaluate(() => window.scrollTo(0, 1500))
-  // On a phone the logo gives way to the book's name, which leads back to the library too.
+  // On a phone the logo gives way to the book's name, which opens the book page.
   await p.click('.book')
+  await p.waitForSelector('.intro h2:text-is("Jenseits der Regeln")')
+  assert.equal(await p.locator('[data-id=arven01]').count(), 0)
+  await p.goBack()
+  await p.waitForSelector('#reader')
+  await p.click('.book')
+  await p.click('[data-act=closeBook]')
   await p.waitForSelector('[data-id=arven01]')
+  await p.click('[data-act=book][data-series="Jenseits der Regeln"]')
   await p.click('[data-id=regeln01]')
   await p.waitForFunction(() => window.scrollY > 1000, null, { timeout: 3000 })
 })

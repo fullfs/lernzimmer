@@ -4,6 +4,7 @@ import { seriesCover, showExercises } from './content'
 import { useApp, type Tab } from './store'
 import Library from './components/Library.vue'
 import Chapter from './components/Chapter.vue'
+import Book from './components/Book.vue'
 import Settings from './components/Settings.vue'
 import Dictionary from './components/Dictionary.vue'
 import Words from './components/Words.vue'
@@ -27,6 +28,10 @@ function pick(v: 'read' | 'ex' | 'voc') {
   a.sub = v
   menu.value = false
 }
+function showBook() {
+  a.series = chap.value!.series
+  a.open(null)
+}
 function openSettings() {
   menu.value = false
   a.settings = true
@@ -38,11 +43,15 @@ const synced = computed(() => connected.value && !/failed|Invalid/.test(status.v
 function home() {
   if (a.tab === 'texts' && !a.chapter && !a.settings) window.scrollTo(0, 0)
   a.open(null)
+  a.series = null
   go('texts')
 }
 function go(t: Tab) {
   if (t === a.tab && !a.settings) {
-    if (t === 'texts') a.open(null)
+    if (t === 'texts') {
+      a.open(null)
+      a.series = null
+    }
   }
   a.settings = false
   a.tab = t
@@ -88,7 +97,7 @@ function reload() {
       </button>
     </h1>
     <div v-if="chap" class="cbar">
-      <button class="book" data-act="closeBook" aria-label="All texts" @click="a.open(null)">
+      <button class="book" data-act="book" aria-label="Book page" @click="showBook">
         <img
           v-if="seriesCover(chap.series)"
           :src="seriesCover(chap.series)"
@@ -183,6 +192,7 @@ function reload() {
     <Settings v-if="a.settings" />
     <template v-else-if="a.tab === 'texts'">
       <Chapter v-if="a.current" :chapter="a.current" :key="a.current.id" />
+      <Book v-else-if="a.series" :series="a.series" :key="a.series" />
       <Library v-else />
     </template>
     <KeepAlive>

@@ -95,6 +95,8 @@ export const useApp = defineStore('app', () => {
   const tab = ref<Tab>('texts'),
     settings = ref(false),
     chapter = ref<string | null>(null),
+    // The book page shown under Texts when no chapter is open.
+    series = ref<string | null>(null),
     sub = ref<'read' | 'ex' | 'voc'>('read')
   const inLesson = ref(false),
     inDrill = ref(false)
@@ -184,6 +186,7 @@ export const useApp = defineStore('app', () => {
     tab,
     settings,
     chapter,
+    series,
     sub,
     current,
     inLesson,

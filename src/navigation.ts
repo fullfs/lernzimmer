@@ -5,6 +5,7 @@ import { useApp, type Tab, type Translation } from './store'
 type Screen = {
   tab: Tab
   chapter: string | null
+  series?: string | null
   sub: 'read' | 'voc' | 'ex'
   settings: boolean
   practice: boolean
@@ -19,6 +20,7 @@ type Entry = {
 const library: Screen = {
   tab: 'texts',
   chapter: null,
+  series: null,
   sub: 'read',
   settings: false,
   practice: false,
@@ -28,6 +30,7 @@ function same(left: Screen | undefined, right: Screen) {
   return (
     left?.tab === right.tab &&
     left.chapter === right.chapter &&
+    (left.series ?? null) === (right.series ?? null) &&
     left.sub === right.sub &&
     left.settings === right.settings &&
     left.practice === right.practice &&
@@ -42,6 +45,7 @@ export function installNavigation() {
     return {
       tab: a.tab,
       chapter: a.chapter,
+      series: a.series,
       sub: a.sub,
       settings: a.settings,
       practice: a.tab === 'words' ? a.inLesson : a.tab === 'drills' && a.inDrill,
@@ -66,6 +70,7 @@ export function installNavigation() {
     current = entry
     const dest = entry.screen
     a.chapter = book(dest.chapter)?.id ?? null
+    a.series = dest.series ?? null
     a.sub = dest.sub
     a.tab = dest.tab
     a.settings = dest.settings
@@ -109,7 +114,8 @@ export function installNavigation() {
       (old.sheet ||
         old.settings ||
         (old.practice && !next.practice) ||
-        (old.tab === 'texts' && old.chapter && !next.chapter))
+        (old.tab === 'texts' && old.chapter && !next.chapter) ||
+        (old.tab === 'texts' && old.series && !next.series && !next.chapter))
     ) {
       reversing = true
       history.back()
