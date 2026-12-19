@@ -33,10 +33,19 @@ function expand(i: number) {
 function add(items: string[][]) {
   let n = 0
   for (const [de, ru] of items) if (!has(de) && a.add({ de, ru, src: t.series + ' ' + t.num })) n++
-  a.notify(n ? 'Words added: ' + n : 'Already in your practice list')
+  a.notify(n ? 'Words added: ' + n : 'Already in My words')
+}
+// Chapter words are in lessons anyway; the star only says whether the word is also in My words.
+function mine(de: string) {
+  return Object.keys(a.data.words).find((id) => a.data.words[id].de === de)
 }
 function has(de: string) {
-  return a.cards.some((c) => c.de === de)
+  return !!mine(de)
+}
+function star(de: string, ru: string) {
+  const id = mine(de)
+  if (id) a.remove(id)
+  else add([[de, ru]])
 }
 async function find(q: string) {
   const i = t.sents.findIndex((s) => s.de.toLowerCase().includes(q.toLowerCase()))
@@ -124,8 +133,8 @@ async function find(q: string) {
           ><button
             class="star"
             :class="{ on: has(pair[0]) }"
-            @click="add([pair])"
-            aria-label="Add to My words"
+            @click="star(pair[0], pair[1])"
+            :aria-label="has(pair[0]) ? 'Remove from My words' : 'Add to My words'"
           >
             ★
           </button>

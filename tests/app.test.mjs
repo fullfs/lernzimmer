@@ -208,8 +208,13 @@ test('Standalone dictionary, lesson and drills', async (t) => {
   await p.click('[data-tab=texts]')
   await p.click('[data-id=regeln01]')
   await part(p, 'voc')
+  // Chapter words are in lessons, but the star is only on for words in My words.
+  assert.equal(await p.locator('.star.on').count(), 0)
   await p.locator('.star').first().click()
   await p.waitForSelector('.star.on')
+  assert.equal(await p.locator('.star.on').count(), 1)
+  await p.locator('.star').first().click()
+  await p.waitForFunction(() => !document.querySelector('.star.on'))
 })
 test('Backup, restore and sentence anchor after chapter switch', async (t) => {
   const p = await fresh(t)
