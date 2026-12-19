@@ -695,3 +695,70 @@ test('Locking an idle phone cannot move the desktop reader', async (t) => {
   }, marker)
   assert.ok(Math.abs(distance - 8) < 2, 'Word offset below tabs: ' + distance)
 })
+test('The address shows the screen and a reload keeps it', async (t) => {
+  const p = await fresh(t, 1466)
+  await p.addInitScript(() => {
+    const chapter = {
+      id: 'regeln02',
+      series: 'Jenseits der Regeln',
+      title: 'Zwei',
+      num: 2,
+      genre: 'A2',
+      sentences: [{ de: 'Zwei Sätze.', en: 'Two sentences.' }],
+      words: [{ t: 'Zwei', items: [{ de: 'zwei', en: 'two' }] }],
+    }
+    localStorage.setItem('lz.chapter.regeln02', JSON.stringify({ revision: 1, chapter }))
+  })
+  const hash = () => p.evaluate(() => location.hash)
+  await p.goto(url)
+  await p.click('[data-id=regeln01]')
+  assert.equal(await hash(), '#/read/regeln01')
+  await part(p, 'voc')
+  assert.equal(await hash(), '#/read/regeln01?view=words')
+  // The next chapter opens on the same part.
+  await p.click('.chnav button:has-text("Chapter 2")')
+  await p.waitForFunction(() => location.hash === '#/read/regeln02?view=words')
+  await p.reload()
+  await p.waitForSelector('.wl')
+  assert.equal(await hash(), '#/read/regeln02?view=words')
+  await p.goBack()
+  await p.waitForFunction(() => location.hash === '#/read/regeln01?view=words')
+  await p.click('[data-act=book]')
+  assert.equal(await hash(), '#/book/Jenseits%20der%20Regeln')
+
+  await p.click('[data-tab=words]')
+  assert.equal(await hash(), '#/words')
+  await p.click('[data-wt=practised]')
+  await p.click('[data-f=hard]')
+  assert.equal(await hash(), '#/words?view=practised&filter=hard')
+  await p.reload()
+  await p.waitForSelector('[data-f=hard].on')
+  // A reload adds no history steps.
+  await p.goBack()
+  await p.waitForFunction(() => location.hash === '#/words')
+  await p.goForward()
+  await p.waitForSelector('[data-f=hard].on')
+
+  await p.click('[data-tab=dict]')
+  await p.fill('#dq', 'Zeile')
+  await p.waitForFunction(() => location.hash === '#/dictionary?q=Zeile')
+  await settings(p)
+  assert.equal(await hash(), '#/dictionary?q=Zeile&settings')
+  await p.reload()
+  assert.equal(await hash(), '#/dictionary?q=Zeile&settings')
+  await p.waitForSelector('[data-act=closeSet]')
+  await p.goBack()
+  await p.waitForSelector('#dq')
+  assert.equal(await p.locator('#dq').inputValue(), 'Zeile')
+})
+test('A link opens its screen with the library behind it', async (t) => {
+  const p = await fresh(t)
+  await p.goto(url + '#/words?view=mine')
+  await p.waitForSelector('#nwDe')
+  await p.goBack()
+  await p.waitForSelector('[data-id=regeln01]')
+  assert.equal(await p.evaluate(() => location.hash), '#/')
+  // Editing the address moves there too.
+  await p.evaluate(() => (location.hash = '#/read/regeln01'))
+  await p.waitForSelector('#reader')
+})

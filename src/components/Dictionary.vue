@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, toRef } from 'vue'
 import { useApp, base, lessons, type Word } from '../store'
 import { books, lookup } from '../content'
 import { bare, norm } from '../utils'
 import vocab from '../data/vocab.json'
 import Links from './Links.vue'
 const a = useApp(),
-  query = ref('')
+  query = toRef(a, 'query')
 const fold = (s: string) =>
   norm(bare(s.toLowerCase())).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u')
 const items = computed(() => {

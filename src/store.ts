@@ -5,6 +5,8 @@ import { load, persist } from './storage'
 import vocab from './data/vocab.json'
 export type Theme = 'system' | 'light' | 'dark'
 export type Tab = 'texts' | 'words' | 'drills' | 'dict'
+export type WordsView = 'lessons' | 'practised' | 'mine'
+export type WordsFilter = 'all' | 'learned' | 'progress' | 'hard'
 export type Position =
   | number
   | {
@@ -108,6 +110,10 @@ export const useApp = defineStore('app', () => {
     // The book page shown under Texts when no chapter is open.
     series = ref<string | null>(null),
     sub = ref<'read' | 'ex' | 'voc'>('read')
+  // Words tab list, Practised filter and dictionary search. They are part of the URL.
+  const wordsView = ref<WordsView>('lessons'),
+    wordsFilter = ref<WordsFilter>('all'),
+    query = ref('')
   const inLesson = ref(false),
     inDrill = ref(false)
   const current = computed(() => book(chapter.value))
@@ -148,10 +154,10 @@ export const useApp = defineStore('app', () => {
       { immediate: true },
     )
   }
-  function open(id: string | null) {
+  function open(id: string | null, part: 'read' | 'ex' | 'voc' = 'read') {
     sheet.value = null
     chapter.value = id
-    sub.value = 'read'
+    sub.value = part
     if (id) {
       data.value.read.last = { id }
       // 1 = opened, 2 = scrolled to the end at least once.
@@ -223,6 +229,9 @@ export const useApp = defineStore('app', () => {
     chapter,
     series,
     sub,
+    wordsView,
+    wordsFilter,
+    query,
     current,
     inLesson,
     inDrill,

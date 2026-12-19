@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, toRef } from 'vue'
 import { useApp, lessons } from '../store'
 import { book } from '../content'
 import { useLesson, status, type Status } from '../lesson'
@@ -22,7 +22,7 @@ const practised = computed(() =>
     .sort((x, y) => (st(y.card)[4] ?? 0) - (st(x.card)[4] ?? 0)),
 )
 const labels: Record<Status, string> = { learned: 'Learned', progress: 'In progress', hard: 'Difficult' }
-const filter = ref<Status | 'all'>('all')
+const filter = toRef(a, 'wordsFilter')
 const shown = computed(() =>
   filter.value === 'all' ? practised.value : practised.value.filter((w) => w.status === filter.value),
 )
@@ -62,7 +62,7 @@ const views = [
   ['practised', 'Practised'],
   ['mine', 'My words'],
 ] as const
-const view = ref<(typeof views)[number][0]>('lessons')
+const view = toRef(a, 'wordsView')
 const mine = computed(() => Object.entries(a.data.words).reverse())
 const de = ref(''),
   ru = ref(''),

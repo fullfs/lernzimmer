@@ -63,12 +63,8 @@ async function find(q: string) {
     ‹ All texts
   </button>
   <div v-if="prev || next" class="chnav">
-    <button v-if="prev" @click="a.open(prev.id)">‹ Chapter {{ prev.num }}</button><span v-else /><button
-      v-if="next"
-      @click="a.open(next.id)"
-    >
-      Chapter {{ next.num }} ›
-    </button>
+    <button v-if="prev" @click="a.open(prev.id, a.sub)">‹ Chapter {{ prev.num }}</button
+    ><span v-else /><button v-if="next" @click="a.open(next.id, a.sub)">Chapter {{ next.num }} ›</button>
   </div>
   <template v-if="a.sub === 'read'">
     <Reader :chapter="t" />
