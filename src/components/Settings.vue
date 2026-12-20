@@ -222,7 +222,7 @@ function upload(e: Event) {
       <a class="btn sm ghost" :href="schemaUrl" target="_blank" rel="noopener noreferrer"
         >OpenAPI schema</a
       >
-      <button class="btn sm ghost" @click="copySchemaLink">Copy API link</button>
+      <button class="btn sm ghost" @click="copySchemaLink">Copy OpenAPI schema link</button>
     </div>
     <template v-if="online"
       ><p class="small muted">
