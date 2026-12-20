@@ -144,7 +144,13 @@ function reload() {
         stroke-linecap="round"
         stroke-linejoin="round"
       >
-        <path d="M21 7.5H3M7 3.5l-4 4 4 4M3 16.5h18M17 12.5l4 4-4 4" />
+        <g transform="translate(12 12) scale(.85) translate(-12 -12)" stroke-width="2.35">
+          <path d="M4.61 7.8A8.5 8.5 0 0 1 20.21 9.8M19.39 16.2A8.5 8.5 0 0 1 3.79 14.2" />
+          <path
+            transform="rotate(30 12 12)"
+            d="M18 6l2.5 2.5M20.5 3.5v5h-5M6 18l-2.5-2.5M3.5 20.5v-5h5"
+          />
+        </g>
         <template v-if="!synced">
           <path d="M19.5 3.5l-15 17" stroke="var(--card)" stroke-width="4" />
           <path d="M19.5 3.5l-15 17" />
