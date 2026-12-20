@@ -1,5 +1,7 @@
 import { shallowReactive } from 'vue'
 export type Pair = [string, string]
+// German, English and an optional German phrase that shows the word in use.
+export type Gloss = [string, string, string?]
 export interface Sentence {
   de: string
   ru: string
@@ -25,8 +27,8 @@ interface ChapterMeta {
 }
 export interface Chapter extends ChapterMeta {
   cover?: string
-  glossary: Map<string, string>
-  forms: Map<string, Pair>
+  glossary: Gloss[]
+  forms: Map<string, Gloss>
   scenes: Scene[]
   sents: Sentence[]
 }

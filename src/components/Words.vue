@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, toRef } from 'vue'
+import { computed, ref, toRef, watch } from 'vue'
 import { useApp, lessons } from '../store'
 import { book } from '../content'
-import { useLesson, status, type Status } from '../lesson'
+import { useLesson, status, clue, type Status } from '../lesson'
 import { speak, canSpeak } from '../utils'
 import German from './German.vue'
 import Entry from './Entry.vue'
@@ -23,6 +23,9 @@ const {
   typed,
 } = useLesson()
 const cur = computed(() => s.value?.cur)
+// A tapped option is only chosen; Check answers with it.
+const chosen = ref('')
+watch(cur, () => (chosen.value = ''))
 // Every word practised at least once, most recent first.
 const practised = computed(() =>
   a.cards
@@ -286,7 +289,7 @@ const options = [
             <div class="forms" v-if="cur.f && !s.back">{{ cur.f }}</div></template
           >
           <template v-else
-            ><div class="prompt">{{ cur.ru }}</div>
+            ><div class="prompt">{{ clue(cur) }}</div>
             <div class="hintline" v-if="s.syn">“{{ s.syn }}” also fits. Try another word.</div></template
           >
           <template v-if="!s.back"
@@ -299,9 +302,23 @@ const options = [
               ><button class="btn ghost sm" data-act="later" @click="later()">Later</button
               ><button class="btn ghost sm" data-act="replace" @click="replace()">Replace</button></Entry
             >
-            <div v-else class="choices list">
-              <button v-for="o in s.options" :key="o" data-act="pick" @click="pick(o)">{{ o }}</button>
-            </div>
+            <template v-else
+              ><div class="choices list">
+                <button
+                  v-for="o in s.options"
+                  :key="o"
+                  data-act="pick"
+                  :class="{ sel: o === chosen }"
+                  :aria-pressed="o === chosen"
+                  @click="chosen = o"
+                >
+                  {{ o }}
+                </button>
+              </div>
+              <button class="btn check" data-act="confirm" :disabled="!chosen" @click="pick(chosen)">
+                Check
+              </button></template
+            >
             <div v-if="!typed(cur)" class="more">
               <button class="btn ghost sm" data-act="later" @click="later()">Later</button
               ><button class="btn ghost sm" data-act="replace" @click="replace()">Replace</button>
@@ -342,6 +359,7 @@ const options = [
               >
                 {{ cur.ru }}
               </div>
+              <div v-if="cur.u" class="usage"><German :text="cur.u" /></div>
               <div v-if="cur.f || cur.pl" class="forms">
                 {{ [cur.f, cur.pl ? 'pl. ' + cur.pl : ''].filter(Boolean).join(' · ') }}
               </div>

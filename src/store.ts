@@ -21,6 +21,8 @@ export interface Word {
   de: string
   ru: string
   ex?: string
+  // A German phrase that shows the word in use, kept apart from the translation.
+  u?: string
   f?: string
   src?: string
   pl?: string
@@ -108,6 +110,22 @@ export function updateTranslations(words: Record<string, Word>) {
         ? lookup(word.de, chapter)?.[1]
         : base.find((c) => lessons[c.l] === word.src && c.de === word.de)?.ru)
     if (translation) word.ru = translation
+  }
+  toDictionaryForms(words)
+}
+// Words saved from a chapter used to keep the form from the text, such as "holt". Once the
+// chapter's glossary knows the dictionary form, the word becomes "holen" with its translation.
+function toDictionaryForms(words: Record<string, Word>) {
+  const saved = new Set(Object.values(words).map((w) => w.de))
+  for (const word of Object.values(words)) {
+    const chapter = books.find((t) => t.series + ' ' + t.num === word.src)
+    const entry = chapter && lookup(word.de, chapter)
+    if (!entry || entry[0] === word.de || saved.has(entry[0])) continue
+    saved.add(entry[0])
+    word.de = entry[0]
+    word.ru = entry[1]
+    if (entry[2]) word.u = entry[2]
+    word.p = guessPos(entry[0])
   }
 }
 export const useApp = defineStore('app', () => {
@@ -221,6 +239,7 @@ export const useApp = defineStore('app', () => {
       de,
       ru,
       ex: w.ex || '',
+      ...(w.u ? { u: w.u } : {}),
       f: w.f || '',
       src: w.src || '',
       l: 60,

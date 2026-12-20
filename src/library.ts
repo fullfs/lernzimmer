@@ -1,5 +1,5 @@
 import { ref, watch } from 'vue'
-import { books, type Chapter, type Pair } from './content'
+import { books, type Chapter, type Gloss, type Pair } from './content'
 import { updateTranslations, type useApp } from './store'
 
 type Translation = { de: string; en: string }
@@ -14,10 +14,12 @@ type Published = {
     })[]
     words?: { t: string; items: Translation[] }[]
     cover?: string
-    glossary?: (Translation & { forms?: string[] })[]
+    glossary?: (Translation & { forms?: string[]; usage?: string })[]
   }
 }
 const pair = ({ de, en }: Translation): Pair => [de, en]
+const gloss = ({ de, en, usage }: Translation & { usage?: string }): Gloss =>
+  usage ? [de, en, usage] : [de, en]
 function convert({ chapter: c }: Published): Chapter {
   const { sentences, words, glossary, ...meta } = c
   const scenes: Chapter['scenes'] = []
@@ -28,10 +30,11 @@ function convert({ chapter: c }: Published): Chapter {
     paras.at(-1)!.push(i)
     return { de: s.de, ru: s.en, ph: (s.phrases ?? []).map(pair), panel: s.panel }
   })
-  const forms = new Map<string, Pair>()
+  const forms = new Map<string, Gloss>()
   for (const entry of glossary ?? []) {
-    const value = pair(entry)
-    for (const word of [entry.de, ...(entry.forms ?? [])]) {
+    const value = gloss(entry)
+    // A noun is found without its article too: "der Stern" by "Stern".
+    for (const word of [entry.de, entry.de.replace(/^(der|die|das) /, ''), ...(entry.forms ?? [])]) {
       forms.set(word, value)
       if (!forms.has(word.toLowerCase())) forms.set(word.toLowerCase(), value)
     }
@@ -42,7 +45,7 @@ function convert({ chapter: c }: Published): Chapter {
     scenes,
     sents,
     words: words?.map((w) => ({ t: w.t, items: w.items.map(pair) })),
-    glossary: new Map(glossary?.map(pair)),
+    glossary: [...new Map(glossary?.map((g) => [g.de, gloss(g)])).values()],
   }
 }
 const prefix = 'lz.chapter.'

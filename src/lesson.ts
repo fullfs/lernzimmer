@@ -10,6 +10,20 @@ export function status(s: number[] | undefined): Status | null {
   const run = s[5] ?? 0
   return run >= 3 ? 'learned' : run <= -3 ? 'hard' : 'progress'
 }
+// The question without notes that give the German answer away, such as "(dafür sorgen)" for sorgen.
+export function clue(c: Card) {
+  const answer = c.de
+    .toLowerCase()
+    .replace(/^(der|die|das) /, '')
+    .split(/[^\p{L}]+/u)
+    .filter((w) => w.length > 2)
+  const gives = (note: string) =>
+    note
+      .toLowerCase()
+      .split(/[^\p{L}]+/u)
+      .some((w) => answer.includes(w))
+  return c.ru.replace(/\s*\(([^)]*)\)/g, (all, note) => (gives(note) ? '' : all)).trim() || c.ru
+}
 const IV = [0, 1, 3, 7, 14, 30, 60, 120]
 const alternatives = (c: Card) => c.de.split(' / ').map(norm)
 const translationWords = (c: Card) =>

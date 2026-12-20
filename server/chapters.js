@@ -33,10 +33,22 @@ export const chapter = z.strictObject({
     .describe('Optional base64 image data URL. Preserve on edits.'),
   sentences: z.array(sentence).min(1).max(3000),
   glossary: z
-    .array(pair.extend({ forms: z.array(text).max(100).optional() }))
+    .array(
+      pair.extend({
+        forms: z.array(text).max(100).optional(),
+        usage: text
+          .max(240)
+          .optional()
+          .describe(
+            'A short German phrase showing the word in use, such as "dafür sorgen". Keep it out of en.',
+          ),
+      }),
+    )
     .max(4000)
     .optional()
-    .describe('Use the exact German word form as it appears in the chapter.'),
+    .describe(
+      'de is the dictionary form: the infinitive for verbs, the noun with its article, the base form otherwise. en translates that form. forms lists every form of it as it appears in the chapter.',
+    ),
   words: z.array(z.strictObject({ t: text, items: z.array(pair) })).optional(),
   ex: z
     .array(

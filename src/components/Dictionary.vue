@@ -20,7 +20,7 @@ const items = computed(() => {
   for (const [de, pres, past, perf, ru] of vocab.verbs)
     list.push({ de, ru, f: [pres, past, perf].join(' · '), src: 'Irregular verbs' })
   for (const t of books) {
-    for (const [de, ru] of t.glossary ?? []) list.push({ de, ru, src: t.series + ' ' + t.num })
+    for (const [de, ru, u] of t.glossary ?? []) list.push({ de, ru, u, src: t.series + ' ' + t.num })
     for (const wl of t.words || [])
       for (const [de, ru] of wl.items) list.push({ de, ru, src: t.series + ' ' + t.num })
   }

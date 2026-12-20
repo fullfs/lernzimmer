@@ -64,6 +64,7 @@ watch(
           <div class="lm" v-if="s.word && s.de.toLowerCase() !== s.word.toLowerCase()">→ {{ s.de }}</div>
           <div class="forms" v-if="s.f">{{ s.f }}</div>
           <div class="ru">{{ s.ru }}</div>
+          <div v-if="s.u" class="usage"><German :text="s.u" /></div>
           <div v-if="!s.sentence && s.ex" class="ph exs">{{ s.ex }}</div></template
         >
         <div v-for="[de, ru] in phrases" :key="de" class="ph">

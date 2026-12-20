@@ -71,8 +71,9 @@ async function fresh(t, width = 390, cached = true) {
           })),
           glossary: [
             { de: 'der', en: 'the (definite article), who, which' },
-            { de: 'zwischen', en: 'between' },
+            { de: 'zwischen', en: 'between', usage: 'zwischen den Zeilen' },
             { de: 'Zimtschnecken-Gebäck', en: 'cinnamon roll' },
+            { de: 'holen', en: 'to get, fetch', forms: ['holt'] },
           ],
           words: [{ t: 'Test', items: [{ de: 'Zeilen', en: 'lines' }] }],
           ex: [{ t: 'Test', items: [{ n: '1', q: 'Test?', a: 'Test', f: 'zwischen' }] }],
@@ -112,6 +113,7 @@ for (const width of [390, 1466])
         },
         words: {
           saved: { de: 'der', ru: 'артикль, который', src: 'Jenseits der Regeln 1' },
+          form: { de: 'holt', ru: 'gets', src: 'Jenseits der Regeln 1' },
           abc: { de: 'der Apfel', ru: 'яблоко' },
         },
         vprog: { abc: [4, 0, 1, 1, 1] },
@@ -143,6 +145,7 @@ for (const width of [390, 1466])
     await word.click()
     await p.waitForSelector('#sheet.on')
     assert.equal(await p.locator('#sheet .ru').innerText(), 'between')
+    assert.equal(await p.locator('#sheet .usage').innerText(), 'zwischen den Zeilen')
     const rect = await word.locator('xpath=ancestor::p').boundingBox()
     await p.mouse.click(rect.x + rect.width - 3, rect.y + rect.height + 3)
     await p.waitForSelector('#sheet.on', { state: 'detached' })
@@ -160,6 +163,9 @@ for (const width of [390, 1466])
     await p.click('[data-wt=mine]')
     await p.waitForSelector('text=яблоко')
     await p.waitForSelector('text=the (definite article), who, which')
+    // A word saved in its form from the text becomes the glossary's dictionary form.
+    await p.waitForSelector('text=to get, fetch')
+    assert.equal(await p.locator('text=gets').count(), 0)
     await p.evaluate(async () => {
       await navigator.serviceWorker.ready
       await new Promise((r) => setTimeout(r, 300))
@@ -341,7 +347,12 @@ test('A lesson ends after its length in answers and sums them up', async (t) => 
     else {
       // Without typing the German word is picked from five.
       assert.equal(await p.locator('[data-act=pick]').count(), 5)
+      // A tap only chooses an option; Check answers with it.
+      assert.ok(await p.locator('[data-act=confirm]').isDisabled())
       await p.locator('[data-act=pick]').first().click()
+      assert.equal(await p.locator('[data-act=pick].sel').count(), 1)
+      assert.ok(await p.isHidden('[data-act=cont]'))
+      await p.click('[data-act=confirm]')
       await p.click('[data-act=cont]')
       i++
     }

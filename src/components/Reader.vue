@@ -19,13 +19,14 @@ function tap(e: MouseEvent) {
   const el = w.closest<HTMLElement>('.s')!
   const sentence = t.sents[Number(el.dataset.i)]
   const word = w.textContent!
-  const [de, ru] = lookup(word, t) ?? [word, 'Not in the glossary']
+  const [de, ru, u] = lookup(word, t) ?? [word, 'Not in the glossary']
   const whole = last === w && Date.now() - time < 380
   last = whole ? undefined : w
   time = Date.now()
   a.sheet = {
     de,
     ru,
+    u,
     word,
     sentence,
     whole,
