@@ -1067,3 +1067,115 @@ test('A lesson has at most its number of new words', async (t) => {
   }
   assert.equal(met, 3)
 })
+
+test('A reader choice takes two steps, is saved once with sync and shows the answer', async (t) => {
+  const p = await fresh(t, 390, false)
+  const chapter = {
+    id: 'tuer',
+    book: 'nacht',
+    series: 'Nacht',
+    num: 1,
+    title: 'Die Tür',
+    genre: 'A2',
+    sentences: [
+      {
+        de: 'Lena steht vor der Tür.',
+        en: 'Lena stands at the door.',
+        choice: {
+          id: 'door',
+          de: 'Was macht Lena?',
+          en: 'What does Lena do?',
+          options: [
+            { id: 'open', de: 'Sie öffnet die Tür.', en: 'She opens the door.' },
+            { id: 'wait', de: 'Sie wartet.', en: 'She waits.' },
+          ],
+        },
+      },
+      { de: 'Es ist kalt.', en: 'It is cold.' },
+    ],
+  }
+  let answers = []
+  const posted = []
+  await p.route('https://lernzimmer-xi.vercel.app/api/sync', (route) =>
+    route.fulfill({ json: { revision: 1, data: null } }),
+  )
+  await p.route('https://lernzimmer-xi.vercel.app/api/chapters*', (route) =>
+    route.fulfill({
+      json: route.request().url().includes('?')
+        ? { chapter, revision: 1 }
+        : [{ id: chapter.id, revision: 1 }],
+    }),
+  )
+  await p.route('https://lernzimmer-xi.vercel.app/api/choices', async (route) => {
+    const req = route.request()
+    if (req.method() === 'GET') return route.fulfill({ json: answers })
+    const body = req.postDataJSON()
+    posted.push({ ...body, auth: req.headers().authorization })
+    answers = [body]
+    return route.fulfill({ status: 201, json: body })
+  })
+  await p.goto(url)
+  await p.click('[data-id=tuer]')
+  const card = p.locator('.choice-card')
+  await card.waitFor()
+  // The choice follows its sentence, before the next one.
+  assert.equal(
+    await p.evaluate(
+      () =>
+        document.querySelector('.choice-card').previousElementSibling.textContent.trim() ===
+        'Lena steht vor der Tür.',
+    ),
+    true,
+  )
+  assert.equal(await card.locator('[data-act=choose]').count(), 0)
+  await card.locator('[data-act=choiceSettings]').click()
+  await p.waitForSelector('.key, [data-act=enterKey]')
+  await p.click('[data-act=enterKey]')
+  await p.fill('.key', 'k'.repeat(40))
+  await p.click('.keyrow button:text-is("Connect")')
+  await p.waitForFunction(() => localStorage['lz.sync.key'])
+  await p.goBack()
+  await p.waitForSelector('#reader')
+
+  await card.locator('[data-act=choose]').click()
+  const dialog = p.locator('.choice-dialog')
+  await dialog.waitFor()
+  assert.equal(await dialog.locator('.option').count(), 2)
+  await dialog.locator('[data-option=open]').click()
+  await dialog.locator('.option.chosen:has-text("Sie öffnet die Tür.")').waitFor()
+  assert.equal(posted.length, 0)
+  await dialog.locator('button:text-is("Back")').click()
+  await dialog.locator('[data-option=wait]').click()
+  await dialog.locator('[data-act=confirmChoice]').click()
+  await dialog.waitFor({ state: 'hidden' })
+  assert.deepEqual(posted, [
+    { chapter: 'tuer', choice: 'door', option: 'wait', auth: 'Bearer ' + 'k'.repeat(40) },
+  ])
+  await card.locator('.choice-a:text-is("Sie wartet.")').waitFor()
+  assert.equal(await card.locator('[data-act=choose]').count(), 0)
+
+  // Kept offline; a reset on the server offers the choice again.
+  await p.route('https://lernzimmer-xi.vercel.app/**', (route) => route.abort())
+  await p.reload()
+  await card.locator('.choice-a:text-is("Sie wartet.")').waitFor()
+  await p.unrouteAll()
+  await p.route('https://lernzimmer-xi.vercel.app/api/sync', (route) =>
+    route.fulfill({ json: { revision: 1, data: null } }),
+  )
+  await p.route('https://lernzimmer-xi.vercel.app/api/chapters*', (route) => route.abort())
+  await p.route('https://lernzimmer-xi.vercel.app/api/covers*', (route) => route.abort())
+  await p.route('https://lernzimmer-xi.vercel.app/api/choices', async (route) => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: [] })
+    posted.push(route.request().postDataJSON())
+    route.fulfill({ status: 409, json: { error: 'Already chosen', option: 'wait' } })
+  })
+  await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await card.locator('[data-act=choose]').waitFor()
+
+  // Another device answered first: its answer is shown.
+  await card.locator('[data-act=choose]').click()
+  await dialog.locator('[data-option=open]').click()
+  await dialog.locator('[data-act=confirmChoice]').click()
+  await dialog.waitFor({ state: 'hidden' })
+  await card.locator('.choice-a:text-is("Sie wartet.")').waitFor()
+})

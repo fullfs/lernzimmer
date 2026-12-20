@@ -106,7 +106,7 @@ test('OpenAPI is public and documents only the content API', async () => {
   assert.deepEqual(res.doc.paths['/api/chapters'].get.security, [])
   assert.equal(res.code, 200)
   assert.equal(res['Access-Control-Allow-Origin'], '*')
-  assert.deepEqual(Object.keys(res.doc.paths), ['/api/chapters', '/api/covers'])
+  assert.deepEqual(Object.keys(res.doc.paths), ['/api/chapters', '/api/covers', '/api/choices'])
   assert.deepEqual(res.doc.paths['/api/covers'].get.security, [])
   assert.deepEqual(res.doc.security, [{ bearer: [] }])
   assert.doesNotMatch(JSON.stringify(res.doc), /SECRET|DATABASE_URL|[a-f0-9]{64}/i)

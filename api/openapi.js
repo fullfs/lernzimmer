@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { publication } from '../server/chapters.js'
 import { upload } from '../server/covers.js'
+import { answer } from '../server/choices.js'
 const json = (schema) => ({ 'application/json': { schema } })
 const version = { type: 'integer', minimum: 1 }
 const fields = { id: { type: 'string' }, revision: version }
@@ -16,11 +17,15 @@ const item = {
 }
 const doc = {
   openapi: '3.1.0',
-  info: { title: 'Lernzimmer content', version: '1.3.0' },
+  info: { title: 'Lernzimmer content', version: '1.4.0' },
   servers: [{ url: 'https://lernzimmer-xi.vercel.app' }],
   components: {
     securitySchemes: { bearer: { type: 'http', scheme: 'bearer' } },
-    schemas: { Publication: z.toJSONSchema(publication), Cover: z.toJSONSchema(upload) },
+    schemas: {
+      Publication: z.toJSONSchema(publication),
+      Cover: z.toJSONSchema(upload),
+      Answer: z.toJSONSchema(answer),
+    },
   },
   security: [{ bearer: [] }],
   paths: {
@@ -127,6 +132,45 @@ const doc = {
           400: { description: 'Give either book or chapter' },
           403: { description: 'Content key required' },
           404: { description: 'No cover stored' },
+        },
+      },
+    },
+    '/api/choices': {
+      get: {
+        operationId: 'getChoices',
+        description:
+          "The reader's choices, one answer per choice: chapter, choice and option IDs, the book ID, the question and answer text from the chapter's current revision, and when it was chosen. Write later chapters of that book so that they follow these choices. Requires the content or sync key.",
+        parameters: [{ name: 'book', in: 'query', schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Choices in the order they were made' },
+          401: { description: 'Missing or invalid key' },
+        },
+      },
+      post: {
+        operationId: 'makeChoice',
+        description: 'The reader app records an answer. Sync key only. Each choice is answered once.',
+        requestBody: { required: true, content: json({ $ref: '#/components/schemas/Answer' }) },
+        responses: {
+          201: { description: 'Recorded' },
+          403: { description: 'Sync key required' },
+          409: { description: 'Already chosen; returns the recorded option' },
+          422: { description: 'Unknown choice or option' },
+        },
+      },
+      delete: {
+        operationId: 'resetChoice',
+        description:
+          'Reset an answer only on explicit request, so the reader can choose again. Content key only. History is kept.',
+        parameters: ['chapter', 'choice'].map((name) => ({
+          name,
+          in: 'query',
+          required: true,
+          schema: { type: 'string' },
+        })),
+        responses: {
+          200: { description: 'Reset' },
+          403: { description: 'Content key required' },
+          404: { description: 'Nothing chosen' },
         },
       },
     },

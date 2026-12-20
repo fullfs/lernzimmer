@@ -1,5 +1,5 @@
 import { ref, watch } from 'vue'
-import { books, covers, type Chapter, type Gloss, type Pair } from './content'
+import { books, covers, type Chapter, type Choice, type Gloss, type Pair } from './content'
 import { updateTranslations, type useApp } from './store'
 
 type Translation = { de: string; en: string }
@@ -11,6 +11,7 @@ type Published = {
       scene?: string
       panel?: string
       phrases?: Translation[]
+      choice?: Choice
     })[]
     words?: { t: string; items: Translation[] }[]
     glossary?: (Translation & { forms?: string[]; usage?: string })[]
@@ -26,9 +27,11 @@ function convert({ chapter: c }: Published): Chapter {
   const sents = sentences.map((s, i) => {
     if (!i || s.scene) scenes.push({ h: s.scene ?? '', paras: [] })
     const paras = scenes.at(-1)!.paras
-    if (!paras.length || s.paragraph || !!s.panel !== !!sentences[i - 1]?.panel) paras.push([])
+    const prev = sentences[i - 1]
+    // A choice closes its paragraph: the reader shows it right after.
+    if (!paras.length || s.paragraph || !!s.panel !== !!prev?.panel || prev?.choice) paras.push([])
     paras.at(-1)!.push(i)
-    return { de: s.de, ru: s.en, ph: (s.phrases ?? []).map(pair), panel: s.panel }
+    return { de: s.de, ru: s.en, ph: (s.phrases ?? []).map(pair), panel: s.panel, choice: s.choice }
   })
   const forms = new Map<string, Gloss>()
   for (const entry of glossary ?? []) {

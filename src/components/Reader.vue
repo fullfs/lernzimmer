@@ -5,6 +5,7 @@ import { useApp, type Position } from '../store'
 import { type Chapter, lookup } from '../content'
 import { Tokens } from './Tokens'
 import Panel from './Panel.vue'
+import ChoiceCard from './ChoiceCard.vue'
 const { chapter: t } = defineProps<{ chapter: Chapter }>()
 const a = useApp()
 const reader = ref<HTMLElement>()
@@ -177,8 +178,14 @@ onBeforeUnmount(() => {
           <template v-for="(i, j) in p" :key="i"
             >{{ j ? ' ' : '' }}<span class="s" :data-i="i"><Tokens :text="t.sents[i].de" /></span
           ></template>
-        </p> </template
-    ></template>
+        </p>
+        <ChoiceCard
+          v-if="t.sents[p.at(-1)!].choice"
+          :chapter="t.id"
+          :choice="t.sents[p.at(-1)!].choice!"
+        />
+      </template>
+    </template>
     <p class="hint">Ende von Chapter {{ t.num }}</p>
   </div>
 </template>

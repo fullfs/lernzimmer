@@ -7,6 +7,21 @@ const id = z
   .regex(/^[a-z][a-z0-9_-]{0,63}$/)
   .refine((s) => !Object.hasOwn(Object.prototype, s))
 const pair = z.strictObject({ de: text, en: text })
+const unique = (ids) => new Set(ids).size === ids.length
+export const choice = z
+  .strictObject({
+    id: id.describe('Unique in the chapter. The recorded answer refers to it, so keep it on edits.'),
+    de: text.max(400).describe('The question in German.'),
+    en: text.max(400),
+    options: z
+      .array(z.strictObject({ id, de: text.max(400), en: text.max(400) }))
+      .min(2)
+      .max(6)
+      .refine((o) => unique(o.map((x) => x.id)), 'Option IDs must be unique'),
+  })
+  .describe(
+    'A choice the reader makes after this sentence. It does not change this chapter: it is recorded once per sync profile, and later chapters can follow it.',
+  )
 const sentence = pair.extend({
   paragraph: z.boolean().optional().describe('Start a new paragraph before this sentence.'),
   scene: text.optional(),
@@ -18,6 +33,7 @@ const sentence = pair.extend({
       ),
     )
     .optional(),
+  choice: choice.optional(),
 })
 export const chapter = z.strictObject({
   id,
@@ -28,7 +44,14 @@ export const chapter = z.strictObject({
   num: z.number().int().min(1).max(10000),
   title: text.max(240),
   genre: text.max(160),
-  sentences: z.array(sentence).min(1).max(3000),
+  sentences: z
+    .array(sentence)
+    .min(1)
+    .max(3000)
+    .refine(
+      (ss) => unique(ss.flatMap((s) => (s.choice ? [s.choice.id] : []))),
+      'Choice IDs must be unique in the chapter',
+    ),
   glossary: z
     .array(
       pair.extend({
@@ -159,6 +182,11 @@ export async function handle(req, res, env, run) {
           if (s.scene) lines.push('', s.scene)
           if (s.paragraph) lines.push('')
           lines.push(s.de, s.en)
+          if (s.choice) {
+            lines.push('', '[Choice ' + s.choice.id + '] ' + s.choice.de, s.choice.en)
+            for (const o of s.choice.options) lines.push('- ' + o.id + ': ' + o.de + ' / ' + o.en)
+            lines.push('')
+          }
         }
         res.setHeader('Content-Type', 'text/plain; charset=utf-8')
         res.setHeader('X-Content-Type-Options', 'nosniff')

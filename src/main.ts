@@ -6,6 +6,7 @@ import { installNavigation } from './navigation'
 import './style.css'
 import { loadLibrary, trackChapter } from './library'
 import { startSync, takeSyncLink } from './sync'
+import { startChoices } from './choices'
 
 takeSyncLink()
 loadLibrary()
@@ -30,5 +31,6 @@ useApp()
     installNavigation()
     app.mount('#root')
     trackChapter(store)
+    startChoices()
     startSync(store)
   })

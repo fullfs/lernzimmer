@@ -7,6 +7,14 @@ export interface Sentence {
   ru: string
   ph: Pair[]
   panel?: string
+  // A reader choice shown after this sentence.
+  choice?: Choice
+}
+export interface Choice {
+  id: string
+  de: string
+  en: string
+  options: { id: string; de: string; en: string }[]
 }
 interface Scene {
   h: string

@@ -4,6 +4,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprot
 import { z } from 'zod'
 import { publication, chapter, deletion } from './chapters.js'
 import { coverage } from './covers.js'
+import { describe } from './choices.js'
 import { challenge, scope, resource, issuer } from './oauth.js'
 
 const read = z.strictObject({
@@ -12,8 +13,8 @@ const read = z.strictObject({
   limit: z.number().int().min(1).max(500).optional(),
   includeGlossary: z.boolean().optional(),
 })
-function tool(name, description, schema, write = false) {
-  const securitySchemes = write ? [{ type: 'oauth2', scopes: [scope] }] : [{ type: 'noauth' }]
+function tool(name, description, schema, write = false, auth = write) {
+  const securitySchemes = auth ? [{ type: 'oauth2', scopes: [scope] }] : [{ type: 'noauth' }]
   return {
     name,
     description,
@@ -45,8 +46,15 @@ const tools = [
     z.strictObject({}),
   ),
   tool(
+    'list_choices',
+    "List the reader's choices: for each chapter choice the chosen option, with the question and answer text and the book ID. Later chapters of that book should follow them.",
+    z.strictObject({}),
+    false,
+    true,
+  ),
+  tool(
     'publish_chapter',
-    'Publish only on explicit user request. Send the complete chapter, never an excerpt. Use revision 0 for a new ID or the current revision for edits. Omitted glossary, words, ex and drills are preserved on edits. Covers are managed separately. Fetch again on conflict.',
+    'Publish only on explicit user request. Send the complete chapter, never an excerpt. Use revision 0 for a new ID or the current revision for edits. Omitted glossary, words, ex and drills are preserved on edits. Covers are managed separately. Keep choice IDs on edits: recorded answers refer to them. Fetch again on conflict.',
     publication,
     true,
   ),
@@ -61,7 +69,7 @@ const result = (data, isError = false) => ({
   content: [{ type: 'text', text: JSON.stringify(data) }],
   isError,
 })
-export async function callTool(name, args, run, authorized, covers) {
+export async function callTool(name, args, run, authorized, covers, choices) {
   try {
     if (name === 'list_chapters') return result(await run('list'))
     if (name === 'list_covers') return result(await coverage(covers, await run('list')))
@@ -79,13 +87,14 @@ export async function callTool(name, args, run, authorized, covers) {
         chapter: { ...meta, glossary: includeGlossary ? glossary : undefined, sentences: slice },
       })
     }
-    if (name !== 'publish_chapter' && name !== 'delete_chapter')
+    if (!['publish_chapter', 'delete_chapter', 'list_choices'].includes(name))
       return result({ error: 'Unknown tool' }, true)
     if (!(await authorized()))
       return {
         ...result({ error: 'Connect Lernzimmer to manage chapters.' }, true),
         _meta: { 'mcp/www_authenticate': [challenge] },
       }
+    if (name === 'list_choices') return result(await describe(await choices('list'), run))
     if (name === 'delete_chapter') {
       const row = await run('delete', deletion.parse(args))
       return row ? result(row) : result({ error: 'Chapter missing or revision conflict' }, true)
@@ -110,7 +119,7 @@ export async function callTool(name, args, run, authorized, covers) {
   }
 }
 
-export async function handleMcp(req, res, run, authorized, covers) {
+export async function handleMcp(req, res, run, authorized, covers, choices) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
@@ -124,7 +133,7 @@ export async function handleMcp(req, res, run, authorized, covers) {
   const server = new Server({ name: 'lernzimmer', version: '1.0.0' }, { capabilities: { tools: {} } })
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }))
   server.setRequestHandler(CallToolRequestSchema, ({ params }) =>
-    callTool(params.name, params.arguments ?? {}, run, authorized, covers),
+    callTool(params.name, params.arguments ?? {}, run, authorized, covers, choices),
   )
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,

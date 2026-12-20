@@ -6,6 +6,7 @@ import { oauth, grants, issuer, resource } from '../server/oauth.js'
 import { handleMcp } from '../server/mcp.js'
 import { repository } from '../server/chapters.js'
 import { coverRepository } from '../server/covers.js'
+import { choiceRepository } from '../server/choices.js'
 function response() {
   return {
     headers: {},
@@ -36,6 +37,7 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
     ).rows
   const run = repository(sql),
     covers = coverRepository(sql),
+    choices = choiceRepository(sql),
     store = grants(sql)
   const key = 'x'.repeat(64)
   const auth = async (op, query = {}, body, cookie) => {
@@ -65,6 +67,7 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
       run,
       () => store.valid(token),
       covers,
+      choices,
     )
     assert.equal(res.code, 200)
     const data = JSON.parse(res.body)
@@ -72,7 +75,8 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
     return data.result
   }
   const list = await rpc('tools/list', {})
-  assert.equal(list.tools.length, 5)
+  assert.equal(list.tools.length, 6)
+  assert.equal(list.tools.find((t) => t.name === 'list_choices').securitySchemes[0].type, 'oauth2')
   assert.equal(list.tools.find((t) => t.name === 'publish_chapter').securitySchemes[0].type, 'oauth2')
   const chapter = {
     id: 'demo',
@@ -139,6 +143,15 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
   assert.deepEqual(
     shown.chapters.map((c) => [c.id, c.cover]),
     [['demo', 'book']],
+  )
+  await choices('choose', { chapter: 'demo', choice: 'way', option: 'left' })
+  assert.ok((await rpc('tools/call', { name: 'list_choices' })).isError)
+  const made = JSON.parse(
+    (await rpc('tools/call', { name: 'list_choices' }, token.access_token)).content[0].text,
+  )
+  assert.deepEqual(
+    made.map((c) => [c.book, c.chapter, c.choice, c.option]),
+    [['test', 'demo', 'way', 'left']],
   )
   const refresh = {
     grant_type: 'refresh_token',

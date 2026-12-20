@@ -1485,3 +1485,116 @@ a:focus-visible {
 .scanner .btn {
   margin-top: 4px;
 }
+
+/* Reader choices */
+.choice-card {
+  margin: 1.1em 0 1.3em;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-left-width: 4px;
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 1rem;
+  line-height: 1.45;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.choice-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.choice-head svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.choice-card .choice-q,
+.choice-body .choice-q {
+  margin: 8px 0 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.choice-card .choice-a {
+  margin: -4px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+}
+.choice-card .small {
+  margin: 0;
+}
+.linkbtn {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.choice-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.choice-dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+.choice-body {
+  padding: 18px;
+}
+.choice-dialog .choice-body .choice-q {
+  margin: 0 0 2px;
+}
+.choice-dialog .choice-body p {
+  margin: 0 0 8px;
+}
+.choice-options {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.choice-body .option {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  font-weight: 600;
+}
+.choice-body .option .muted {
+  font-weight: 400;
+}
+.choice-body button.option:hover,
+.choice-body button.option:focus-visible {
+  border-color: var(--accent);
+}
+.choice-body .option.chosen {
+  margin: 8px 0 12px;
+  border: 2px solid var(--accent);
+}
+.choice-body .row.end {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.choice-error {
+  color: #c62828;
+}
+[data-theme='dark'] .choice-error {
+  color: #ff9a9a;
+}

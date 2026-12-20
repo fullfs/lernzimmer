@@ -1,9 +1,10 @@
 import { neon } from '@neondatabase/serverless'
 import { repository } from '../server/chapters.js'
 import { coverRepository } from '../server/covers.js'
+import { choiceRepository } from '../server/choices.js'
 import { tokens } from '../server/oauth.js'
 import { handleMcp } from '../server/mcp.js'
-let sql, run, covers
+let sql, run, covers, choices
 const db = () => (sql ??= neon(process.env.DATABASE_URL))
 export default function mcp(req, res) {
   return handleMcp(
@@ -15,5 +16,6 @@ export default function mcp(req, res) {
       return !!token && tokens().valid(token)
     },
     (...args) => (covers ??= coverRepository(db()))(...args),
+    (...args) => (choices ??= choiceRepository(db()))(...args),
   )
 }

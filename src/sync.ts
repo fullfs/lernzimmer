@@ -11,6 +11,7 @@ export const status = ref('')
 export const resumeRevision = ref(0)
 export const busy = ref(false)
 let key = ''
+export const syncKey = () => key
 let timer = 0
 let baseline: Progress | undefined
 let app: App

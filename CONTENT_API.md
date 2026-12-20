@@ -48,6 +48,7 @@ Connect a remote Streamable HTTP client to `https://lernzimmer-xi.vercel.app/api
 - `list_chapters` returns the catalog.
 - `get_chapter` takes an ID and optionally a zero-based start, limit and includeGlossary. Follow next until it is null before editing.
 - `list_covers` shows which cover each chapter displays.
+- `list_choices` returns the reader's choices. It needs the same authorization as writing.
 - `publish_chapter` takes the same revision and chapter fields as REST. Send all sentences and wait for explicit user approval before publishing. The server preserves an omitted glossary, words or exercises on an update. A conflict requires reading the latest revision again.
 
 Consent grants publication rights to all chapters. The client receives an hour-long access token and a rotating refresh token valid for 30 days. Tokens do not grant progress access. To revoke all MCP sessions immediately, delete rows from the dedicated lernzimmer_oauth table in Neon. This also invalidates pending authorization codes.
@@ -62,6 +63,24 @@ Covers live apart from chapters. A book has one cover, stored under its `book` I
 - `DELETE /api/covers?chapter=regeln02` removes a chapter's own cover, so it shows the book's again. `?book=` removes a book cover.
 
 Writing needs the content key. Reading is public.
+
+## Reader choices
+
+A sentence can carry a `choice`: a question the reader answers right after that sentence. The answer does not change the chapter. It is recorded once per sync profile, and later chapters of the book should follow it.
+
+```json
+{"de": "Die Tür war nur angelehnt.", "en": "The door was ajar.",
+ "choice": {"id": "door", "de": "Was macht Lena?", "en": "What does Lena do?",
+   "options": [{"id": "open", "de": "Sie öffnet die Tür.", "en": "She opens the door."},
+               {"id": "wait", "de": "Sie wartet.", "en": "She waits."}]}}
+```
+
+A choice has 2–6 options. Choice IDs are unique in the chapter, option IDs in the choice. Keep both IDs when editing the chapter: recorded answers refer to them. Not to be confused with `"panel": "choice"`, which only styles a text panel.
+
+The reader picks an option and confirms it. This needs sync on the device. Another answer to the same choice is refused, on every device.
+
+- `GET /api/choices` (content or sync key) lists the answers in the order they were made: `book`, `chapter`, `choice`, `option`, `question` and `answer` with `de` and `en` from the chapter's current revision, and `chosen_at`. `?book=nacht` limits them to one book.
+- `DELETE /api/choices?chapter=nacht01&choice=door` (content key) resets an answer on explicit request, so the reader can choose again. History is kept.
 
 ## Removing a chapter
 
