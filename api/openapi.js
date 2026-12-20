@@ -8,6 +8,7 @@ const item = {
   type: 'object',
   properties: {
     ...fields,
+    book: { type: 'string' },
     series: { type: 'string' },
     num: { type: 'integer' },
     title: { type: 'string' },
@@ -88,22 +89,22 @@ const doc = {
         security: [],
         operationId: 'getCovers',
         description:
-          'Without parameters: which cover every chapter shows. cover is "chapter" for its own, "book" for the series cover it inherits, null for none; books and own list stored covers with hashes. With series or chapter: that stored cover as JSON with a data URL, or as the image itself with format=image. A chapter without its own cover returns 404; it shows its book cover.',
+          'Without parameters: which cover every chapter shows. cover is "chapter" for its own, "book" for the cover of its book it inherits, null for none; books and own list stored covers with hashes. With book (the stable book ID of the chapters) or chapter: that stored cover as JSON with a data URL, or as the image itself with format=image. A chapter without its own cover returns 404; it shows its book cover.',
         parameters: [
-          { name: 'series', in: 'query', schema: { type: 'string' } },
+          { name: 'book', in: 'query', schema: { type: 'string' } },
           { name: 'chapter', in: 'query', schema: { type: 'string' } },
           { name: 'format', in: 'query', schema: { type: 'string', enum: ['json', 'image'] } },
         ],
         responses: {
           200: { description: 'Coverage, a cover or its image' },
-          400: { description: 'Give either series or chapter' },
+          400: { description: 'Give either book or chapter' },
           404: { description: 'No cover stored' },
         },
       },
       put: {
         operationId: 'putCover',
         description:
-          'Set or replace the cover of a book (series) or of one chapter. Chapters need no cover of their own: they inherit the book cover. Earlier images are kept in history.',
+          'Set or replace the cover of a book (by its stable book ID) or of one chapter. Chapters need no cover of their own: they inherit the book cover. Earlier images are kept in history.',
         requestBody: { required: true, content: json({ $ref: '#/components/schemas/Cover' }) },
         responses: {
           200: { description: 'Stored, returns revision and hash' },
@@ -115,15 +116,15 @@ const doc = {
       delete: {
         operationId: 'deleteCover',
         description:
-          'Remove the cover of a book (series) or a chapter on explicit request. A chapter then shows the book cover again.',
-        parameters: ['series', 'chapter'].map((name) => ({
+          'Remove the cover of a book or a chapter on explicit request. A chapter then shows the book cover again.',
+        parameters: ['book', 'chapter'].map((name) => ({
           name,
           in: 'query',
           schema: { type: 'string' },
         })),
         responses: {
           200: { description: 'Removed' },
-          400: { description: 'Give either series or chapter' },
+          400: { description: 'Give either book or chapter' },
           403: { description: 'Content key required' },
           404: { description: 'No cover stored' },
         },

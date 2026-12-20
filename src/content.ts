@@ -14,6 +14,8 @@ interface Scene {
 }
 interface ChapterMeta {
   id: string
+  // Stable book ID; the book's cover belongs to it. Older cached chapters lack it.
+  book?: string
   num: number
   series: string
   title: string
@@ -37,17 +39,17 @@ export const showExercises = false
 
 export const books = shallowReactive<Chapter[]>([])
 export const book = (id: string | null) => books.find((b) => b.id === id)
-// Covers by "series:<name>" and "chapter:<id>", as image data URLs.
+// Covers by "book:<book ID>" and "chapter:<id>", as image data URLs.
 export const covers = shallowReactive(new Map<string, string>())
 // A book shows its own cover, else the cover of its earliest chapter that has one.
-export const seriesCover = (series: string) =>
-  covers.get('series:' + series) ??
-  books
-    .filter((b) => b.series === series && covers.has('chapter:' + b.id))
-    .sort((a, b) => a.num - b.num)
-    .map((b) => covers.get('chapter:' + b.id))[0]
+export function seriesCover(series: string) {
+  const chapters = books.filter((b) => b.series === series).sort((a, b) => a.num - b.num)
+  const keys = [...chapters.map((c) => 'book:' + c.book), ...chapters.map((c) => 'chapter:' + c.id)]
+  return keys.map((k) => covers.get(k)).find(Boolean)
+}
 // A chapter needs no cover of its own: it inherits its book's.
-export const chapterCover = (c: Chapter) => covers.get('chapter:' + c.id) ?? seriesCover(c.series)
+export const chapterCover = (c: Chapter) =>
+  covers.get('chapter:' + c.id) ?? covers.get('book:' + c.book) ?? seriesCover(c.series)
 export function lookup(word: string, chapter?: Chapter) {
   for (const t of chapter ? [chapter] : books) {
     const pair = t.forms.get(word) ?? t.forms.get(word.toLowerCase())

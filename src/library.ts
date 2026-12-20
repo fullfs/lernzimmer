@@ -5,7 +5,7 @@ import { updateTranslations, type useApp } from './store'
 type Translation = { de: string; en: string }
 type Published = {
   revision: number
-  chapter: Pick<Chapter, 'id' | 'title' | 'num' | 'genre' | 'series' | 'ex' | 'drills'> & {
+  chapter: Pick<Chapter, 'id' | 'book' | 'title' | 'num' | 'genre' | 'series' | 'ex' | 'drills'> & {
     sentences: (Translation & {
       paragraph?: boolean
       scene?: string
@@ -159,11 +159,11 @@ export async function refreshLibrary(app: ReturnType<typeof useApp>) {
 }
 
 async function refreshCovers(get: (query: string) => Promise<any>) {
-  const list: { books: { series: string; hash: string }[]; own: { chapter: string; hash: string }[] } =
+  const list: { books: { book: string; hash: string }[]; own: { chapter: string; hash: string }[] } =
     await get('covers')
   const wanted = new Map<string, [string, string]>()
   for (const b of list.books)
-    wanted.set('series:' + b.series, [b.hash, 'series=' + encodeURIComponent(b.series)])
+    wanted.set('book:' + b.book, [b.hash, 'book=' + encodeURIComponent(b.book)])
   for (const c of list.own)
     wanted.set('chapter:' + c.chapter, [c.hash, 'chapter=' + encodeURIComponent(c.chapter)])
   const next: Stored = {}

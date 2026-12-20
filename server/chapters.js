@@ -21,7 +21,10 @@ const sentence = pair.extend({
 })
 export const chapter = z.strictObject({
   id,
-  series: text.max(160),
+  book: id.describe(
+    'Stable ID of the book, such as "regeln". Every chapter of a book has the same one. The cover belongs to it, so renaming series keeps the cover.',
+  ),
+  series: text.max(160).describe('The book title as readers see it. It may change.'),
   num: z.number().int().min(1).max(10000),
   title: text.max(240),
   genre: text.max(160),
@@ -99,7 +102,7 @@ export function repository(sql) {
       })
     await ready
     if (action === 'list')
-      return sql`SELECT id, revision, payload->>'series' as series,
+      return sql`SELECT id, revision, payload->>'book' as book, payload->>'series' as series,
      (payload->>'num')::int as num, payload->>'title' as title FROM (SELECT DISTINCT ON (id) id,revision,payload FROM lernzimmer_chapters ORDER BY id,revision DESC) latest WHERE payload <> 'null'::jsonb ORDER BY id`
     const { id, revision } = params
     if (action === 'read') {

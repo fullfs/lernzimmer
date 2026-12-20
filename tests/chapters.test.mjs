@@ -49,6 +49,7 @@ test('Publish, validate, read history and reject stale edits', async (t) => {
   }
   const chapter = {
     id: 'demo',
+    book: 'test',
     series: 'Test',
     num: 1,
     title: 'Titel',

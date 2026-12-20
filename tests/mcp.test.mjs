@@ -76,6 +76,7 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
   assert.equal(list.tools.find((t) => t.name === 'publish_chapter').securitySchemes[0].type, 'oauth2')
   const chapter = {
     id: 'demo',
+    book: 'test',
     series: 'Test',
     num: 1,
     title: 'Titel',
@@ -133,7 +134,7 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
     (await rpc('tools/call', { name: 'get_chapter', arguments: { id: 'demo' } })).content[0].text,
   )
   assert.equal(read.chapter.sentences[0].en, 'A star.')
-  await covers('write', { key: 'series:Test', image: 'data:image/png;base64,AAAA' })
+  await covers('write', { key: 'book:test', image: 'data:image/png;base64,AAAA' })
   const shown = JSON.parse((await rpc('tools/call', { name: 'list_covers' })).content[0].text)
   assert.deepEqual(
     shown.chapters.map((c) => [c.id, c.cover]),

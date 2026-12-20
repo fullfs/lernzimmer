@@ -56,6 +56,7 @@ async function fresh(t, width = 390, cached = true) {
       for (const id of ['regeln01', 'arven01']) {
         const chapter = {
           id,
+          book: id === 'regeln01' ? 'regeln' : 'example',
           series: id === 'regeln01' ? 'Jenseits der Regeln' : 'Example',
           title: 'Test',
           num: 1,
@@ -619,15 +620,13 @@ test('Chapters show their book cover unless they have their own, and keep it off
   const p = await fresh(t)
   const book = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg"/>')
   const own = 'data:image/png;base64,iVBORw0KGgo='
-  let list = { books: [{ series: 'Jenseits der Regeln', hash: 'b1' }], own: [], chapters: [] }
+  let list = { books: [{ book: 'regeln', hash: 'b1' }], own: [], chapters: [] }
   await p.route('https://lernzimmer-xi.vercel.app/api/covers*', (route) => {
     const q = new URL(route.request().url()).searchParams
-    route.fulfill({ json: q.has('series') ? { image: book } : q.has('chapter') ? { image: own } : list })
+    route.fulfill({ json: q.has('book') ? { image: book } : q.has('chapter') ? { image: own } : list })
   })
   await p.goto(url)
-  await p.waitForFunction(
-    () => JSON.parse(localStorage['lz.covers'] ?? '{}')['series:Jenseits der Regeln'],
-  )
+  await p.waitForFunction(() => JSON.parse(localStorage['lz.covers'] ?? '{}')['book:regeln'])
   await p.click('[data-id=regeln01]')
   await p.waitForSelector('#reader')
   assert.equal(await p.locator('.cbar .book img').first().getAttribute('src'), book)

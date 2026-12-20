@@ -2,21 +2,21 @@ import { z } from 'zod'
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { chapter } from './chapters.js'
 
-// A book's cover is its series cover. A chapter may override it with its own.
+// A book has one cover, by its stable ID. A chapter may override it with its own.
 export const image = z
   .string()
   .max(400000)
   .regex(/^data:image\/(?:svg\+xml|png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/)
   .describe('Base64 image data URL: svg+xml, png, jpeg or webp, at most about 290 KB.')
 const target = z.union([
-  z.strictObject({ series: chapter.shape.series }),
+  z.strictObject({ book: chapter.shape.book }),
   z.strictObject({ chapter: chapter.shape.id }),
 ])
 export const upload = z.union([
-  z.strictObject({ series: chapter.shape.series, image }),
+  z.strictObject({ book: chapter.shape.book, image }),
   z.strictObject({ chapter: chapter.shape.id, image }),
 ])
-const key = (t) => (t.series !== undefined ? 'series:' + t.series : 'chapter:' + t.chapter)
+const key = (t) => (t.book !== undefined ? 'book:' + t.book : 'chapter:' + t.chapter)
 const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16)
 
 export function coverRepository(sql) {
@@ -54,24 +54,26 @@ export function coverRepository(sql) {
 export async function coverage(run, chapters) {
   const rows = await run('list')
   const covers = new Map(rows.map((r) => [r.key, r]))
-  const books = rows
-    .filter((r) => r.key.startsWith('series:'))
-    .map((r) => ({ series: r.key.slice(7), hash: r.hash, size: Number(r.size) }))
-  const list = chapters.map((c) => {
-    const own = covers.get('chapter:' + c.id),
-      book = covers.get('series:' + c.series)
-    return {
-      id: c.id,
-      series: c.series,
-      num: c.num,
-      cover: own ? 'chapter' : book ? 'book' : null,
-      hash: (own ?? book)?.hash ?? null,
-    }
-  })
-  const own = rows
-    .filter((r) => r.key.startsWith('chapter:'))
-    .map((r) => ({ chapter: r.key.slice(8), hash: r.hash, size: Number(r.size) }))
-  return { books, chapters: list, own }
+  const stored = (prefix, name) =>
+    rows
+      .filter((r) => r.key.startsWith(prefix))
+      .map((r) => ({ [name]: r.key.slice(prefix.length), hash: r.hash, size: Number(r.size) }))
+  return {
+    books: stored('book:', 'book'),
+    own: stored('chapter:', 'chapter'),
+    chapters: chapters.map((c) => {
+      const own = covers.get('chapter:' + c.id),
+        book = covers.get('book:' + c.book)
+      return {
+        id: c.id,
+        book: c.book,
+        series: c.series,
+        num: c.num,
+        cover: own ? 'chapter' : book ? 'book' : null,
+        hash: (own ?? book)?.hash ?? null,
+      }
+    }),
+  }
 }
 
 const digest = (s) => createHash('sha256').update(s).digest()
@@ -84,7 +86,7 @@ export async function handleCovers(req, res, env, run, chapters) {
       res.setHeader('Access-Control-Allow-Origin', '*')
       const query = z
         .strictObject({
-          series: z.string().optional(),
+          book: z.string().optional(),
           chapter: z.string().optional(),
           format: z.enum(['json', 'image']).optional(),
         })
@@ -96,7 +98,7 @@ export async function handleCovers(req, res, env, run, chapters) {
         return res.status(200).json(await coverage(run, await chapters()))
       }
       const t = target.safeParse(rest)
-      if (!t.success) return fail(400, 'Give either series or chapter')
+      if (!t.success) return fail(400, 'Give either book or chapter')
       const row = await run('read', { key: key(t.data) })
       if (!row) return fail(404, 'No cover')
       if (format === 'image') {
@@ -115,7 +117,7 @@ export async function handleCovers(req, res, env, run, chapters) {
       return fail(matches(env.SYNC_SECRET) ? 403 : 401, 'Content key required')
     if (req.method === 'DELETE') {
       const t = target.safeParse(req.query)
-      if (!t.success) return fail(400, 'Give either series or chapter')
+      if (!t.success) return fail(400, 'Give either book or chapter')
       if (!(await run('read', { key: key(t.data) }))) return fail(404, 'No cover')
       const row = await run('write', { key: key(t.data), image: null })
       return res.status(200).json({ ...t.data, revision: row.revision })
