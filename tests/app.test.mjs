@@ -782,7 +782,7 @@ test('A link opens its screen with the library behind it', async (t) => {
   await p.evaluate(() => (location.hash = '#/read/regeln01'))
   await p.waitForSelector('#reader')
 })
-test('New words are met first and typed at the end; Later and Replace count no answer', async (t) => {
+test('New words are met first and typed later; Replace counts no answer', async (t) => {
   const p = await fresh(t)
   await p.addInitScript(() => {
     if (localStorage.getItem('lz.arven.vprog')) return
@@ -820,18 +820,6 @@ test('New words are met first and typed at the end; Later and Replace count no a
   // Then the met words are typed in German.
   assert.equal(await prompt(), first)
   assert.equal(await p.locator('[data-act=met]').count(), 0)
-  // Later puts the word a few cards on; it still comes back in this lesson.
-  await p.click('[data-act=later]')
-  assert.equal(await done(), '1/3')
-  assert.notEqual(await prompt(), first)
-  const seen = []
-  for (let i = 0; i < 4 && (await prompt()) !== first; i++) {
-    seen.push(await prompt())
-    await p.fill('#ans', 'x')
-    await p.click('[data-act=check]')
-    await p.click('[data-act=cont]')
-  }
-  assert.equal(await prompt(), first, seen.join(' | '))
 })
 test('Replace on a word to answer counts as a wrong answer', async (t) => {
   const p = await fresh(t)
@@ -857,7 +845,7 @@ test('Replace on a word to answer counts as a wrong answer', async (t) => {
   // Another word takes its place.
   await p.waitForSelector('[data-act=met]')
 })
-test("I don't know brings a word back once; a wrong answer takes it out", async (t) => {
+test("I don't know first puts a word four cards on, then counts; a wrong answer takes it out", async (t) => {
   const p = await fresh(t)
   await p.addInitScript(() => {
     if (localStorage.getItem('lz.arven.vprog')) return
@@ -884,8 +872,14 @@ test("I don't know brings a word back once; a wrong answer takes it out", async 
     }
     const q = await p.locator('.tcard .prompt').innerText()
     asked.push(q)
-    if (q === 'alarm clock') await p.click('[data-act=dunno]')
-    else {
+    if (q === 'alarm clock') {
+      await p.click('[data-act=dunno]')
+      await p.click('[data-act=cont]')
+      // The first I don't know counts nothing; the word just comes back four cards later.
+      const s = JSON.parse(await p.evaluate(() => localStorage['lz.arven.vprog']))['arven-wecker']
+      if (asked.filter((x) => x === q).length === 1) assert.equal(s[5], 2)
+      continue
+    } else {
       await p.fill('.entry input', 'falsch')
       await p.click('[data-act=check]')
     }
@@ -895,6 +889,9 @@ test("I don't know brings a word back once; a wrong answer takes it out", async 
   assert.equal(asked.filter((q) => q === 'alarm clock').length, 2)
   assert.equal(asked.filter((q) => q === 'crate').length, 1)
   const prog = JSON.parse(await p.evaluate(() => localStorage['lz.arven.vprog']))
+  // I don't know counts only the second time: one mistake each.
+  assert.equal(prog['arven-wecker'][5], -1)
+  assert.equal(prog['arven-kiste'][5], -1)
   assert.ok(prog['arven-wecker'][5] < 0 && prog['arven-kiste'][5] < 0)
 })
 test('Meeting and answering alternate, and a met word is asked four cards later', async (t) => {
@@ -914,8 +911,6 @@ test('Meeting and answering alternate, and a met word is asked four cards later'
   }
   // Nothing to review yet: four words are met before the first one is asked, then they alternate.
   assert.equal(kinds.join(''), 'mmmmama')
-  if (await p.isVisible('[data-act=met]')) await p.click('[data-act=met]')
-  await p.waitForSelector('[data-act=later]:text-is("Postpone")')
 })
 test('Words answered wrong last time are met again', async (t) => {
   const p = await fresh(t)

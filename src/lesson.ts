@@ -84,10 +84,8 @@ export function useLesson() {
       missed: shuffle(due.value.filter(missed)),
       reviews: shuffle(due.value.filter((c) => !missed(c))),
       again: [] as Retry[],
-      // Met words, asked four cards later, and postponed words, asked at the end of the lesson.
+      // Met words, asked four cards later.
       checks: [] as Check[],
-      // Words that I don't know has already brought back once.
-      returned: [] as string[],
       step: 0,
       done: 0,
       newSeen: 0,
@@ -157,7 +155,7 @@ export function useLesson() {
       else if (s.checks.length) check = s.checks.splice(earliest(), 1)[0]
       else item = s.again.shift()
     }
-    // Once nothing more is drawn, met and postponed words are asked before any retries.
+    // Once nothing more is drawn, met words are asked before any retries.
     else if (s.checks.length) check = s.checks.splice(readyCheck >= 0 ? readyCheck : earliest(), 1)[0]
     else item = s.again.splice(Math.max(0, readyRetry), 1)[0]
     s.cur = item?.card ?? card ?? check?.card
@@ -170,16 +168,14 @@ export function useLesson() {
   function answer(r: Rating) {
     const s = session.value!
     if (!s.cur || !s.back) return
-    // I don't know brings the word back once, four cards later; a wrong answer takes it out of
-    // this lesson. Both count as wrong.
-    const again = s.result === 'skip' && !s.returned.includes(s.cur.id)
-    if (again) s.returned.push(s.cur.id)
-    record(r, again)
+    // The first I don't know only puts the word four cards on, with nothing counted. Any other
+    // answer counts; a wrong one, or I don't know a second time, takes the word out of the lesson.
+    if (s.result === 'skip' && !s.retry) s.again.push({ card: s.cur, at: s.step + 4, mode: s.mode })
+    else record(r)
     next()
     window.scrollTo(0, 0)
   }
-  // again: a wrong answer comes back later in the lesson.
-  function record(r: Rating, again: boolean) {
+  function record(r: Rating) {
     const s = session.value!,
       c = s.cur!
     const isNew = !st(c)
@@ -188,13 +184,12 @@ export function useLesson() {
     if (r === 'yes') t.ready++
     else t.notReady++
     if (isNew && !t.fresh.includes(c.id)) t.fresh.push(c.id)
-    else if (!isNew && !s.retry && !t.fresh.includes(c.id) && !t.reviewed.includes(c.id))
-      t.reviewed.push(c.id)
-    rate(c, r, s.retry)
+    else if (!isNew && !t.fresh.includes(c.id) && !t.reviewed.includes(c.id)) t.reviewed.push(c.id)
+    // A word brought back by I don't know has had no answer counted yet: this one is its answer.
+    rate(c, r, false)
     const after = status(st(c))
     if (after !== before && after === 'learned') t.learned.push(c.de)
     if (after !== before && after === 'hard') t.hard.push(c.de)
-    if (r === 'no' && again) s.again.push({ card: c, at: s.step + 4, mode: s.mode })
     s.done++
   }
 
@@ -224,15 +219,6 @@ export function useLesson() {
     next()
     window.scrollTo(0, 0)
   }
-  // Postpone: the word goes to the end of the lesson, with no answer counted.
-  function later() {
-    const s = session.value!,
-      c = s.cur
-    if (!c || s.back) return
-    s.checks.push({ card: c, retry: s.retry, at: Infinity })
-    next()
-    window.scrollTo(0, 0)
-  }
   // Replace: another word takes this one's place. A new word being met goes after the other
   // new words with nothing counted; a word to be answered counts as a wrong answer.
   function replace() {
@@ -245,7 +231,7 @@ export function useLesson() {
         config.value.later = [...(config.value.later ?? []).filter((x) => x !== c.id), c.id]
         s.newSeen--
       }
-    } else record('no', false)
+    } else record('no')
     if (!s.retry) s.taken--
     next()
     window.scrollTo(0, 0)
@@ -291,7 +277,6 @@ export function useLesson() {
     start,
     reveal,
     answer,
-    later,
     replace,
     met,
     pick,

@@ -17,7 +17,6 @@ const {
   start,
   reveal,
   answer,
-  later,
   replace,
   met,
   pick,
@@ -301,7 +300,6 @@ const options = [
               :labels="['Type in German…']"
               @answer="$event[0].trim() && reveal($event[0])"
               @skip="reveal('', true)"
-              ><button class="btn ghost sm" data-act="later" @click="later()">Postpone</button
               ><button class="btn ghost sm" data-act="replace" @click="replace()">Replace</button></Entry
             >
             <template v-else
@@ -322,8 +320,7 @@ const options = [
               </button></template
             >
             <div v-if="!typed(cur)" class="more">
-              <button class="btn ghost sm" data-act="later" @click="later()">Postpone</button
-              ><button class="btn ghost sm" data-act="replace" @click="replace()">Replace</button>
+              <button class="btn ghost sm" data-act="replace" @click="replace()">Replace</button>
             </div></template
           >
           <template v-else
