@@ -63,6 +63,14 @@ export async function sync(secret = key) {
   if (busy.value || !secret) return
   clearTimeout(timer)
   timer = 0
+  // npm run dev: any key "connects", nothing leaves the device.
+  if (import.meta.env.DEV) {
+    localStorage.setItem(keyName, secret)
+    key = secret
+    connected.value = true
+    status.value = 'Synced (dev mode: nothing was sent)'
+    return true
+  }
   busy.value = true
   status.value = 'Syncing…'
   const headers = { Authorization: 'Bearer ' + secret }
