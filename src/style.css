@@ -1464,10 +1464,8 @@ a:focus-visible {
 .keyrow .btn {
   flex: none;
 }
-.keyrow .scanbtn {
-  padding: 7px 9px;
-}
-.keyrow .scanbtn svg {
+.card .btn svg {
+  display: inline;
   margin: 0;
 }
 .scanner {

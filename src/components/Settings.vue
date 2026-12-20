@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { nextTick, onBeforeUnmount, ref } from 'vue'
 import { useApp, updateTranslations, groupKeys } from '../store'
 import { books } from '../content'
 import { online, checkUpdate } from '../pwa'
@@ -7,9 +7,19 @@ import { durable } from '../storage'
 import { busy, connected, disconnect, keyFromLink, status, sync, syncLink } from '../sync'
 import { qrPath, scanQr } from '../qr'
 const secret = ref('')
+const entering = ref(false)
+const keyInput = ref<HTMLInputElement>()
+async function enterKey() {
+  entering.value = true
+  await nextTick()
+  keyInput.value?.focus()
+}
 async function connect() {
   await sync(secret.value.trim())
-  if (connected.value) secret.value = ''
+  if (connected.value) {
+    secret.value = ''
+    entering.value = false
+  }
 }
 const qr = ref<ReturnType<typeof qrPath> | null>(null)
 const showQr = () => (qr.value = qr.value ? null : qrPath(syncLink()))
@@ -141,29 +151,13 @@ function upload(e: Event) {
       Sync reading progress, saved words and practice across your devices. Theme and text size stay on
       this device.
     </p>
-    <form v-if="!connected" class="row keyrow" @submit.prevent="connect">
-      <input
-        v-model="secret"
-        class="key"
-        type="password"
-        aria-label="Sync key"
-        placeholder="Sync key"
-        autocomplete="off"
-        required
-      />
-      <button
-        type="button"
-        class="btn sm ghost scanbtn"
-        data-act="scan"
-        aria-label="Scan QR code"
-        title="Scan QR code"
-        :disabled="busy || scanning"
-        @click="startScan"
-      >
+    <div v-if="!connected && !entering && !scanning" class="row">
+      <button class="btn sm ghost" data-act="enterKey" @click="enterKey">Enter sync key</button>
+      <button class="btn sm ghost" data-act="scan" :disabled="busy" @click="startScan">
         <svg
           viewBox="0 0 24 24"
-          width="20"
-          height="20"
+          width="18"
+          height="18"
           fill="none"
           stroke="currentColor"
           stroke-width="2"
@@ -175,8 +169,22 @@ function upload(e: Event) {
           />
           <path d="M8 12h8" />
         </svg>
+        Scan sync key
       </button>
+    </div>
+    <form v-if="!connected && entering" class="row keyrow" @submit.prevent="connect">
+      <input
+        ref="keyInput"
+        v-model="secret"
+        class="key"
+        type="password"
+        aria-label="Sync key"
+        placeholder="Sync key"
+        autocomplete="off"
+        required
+      />
       <button class="btn sm" :disabled="busy">Connect</button>
+      <button type="button" class="btn sm ghost" @click="entering = false">Cancel</button>
     </form>
     <div v-show="scanning" class="scanner">
       <video ref="video" class="scan" playsinline muted></video>
@@ -197,7 +205,7 @@ function upload(e: Event) {
           <path :d="qr.d" fill="#000" />
         </svg>
         <p class="small muted">
-          On another device, open Settings › Sync › Scan QR code, or scan with the camera. Anyone with
+          On another device, open Settings › Sync › Scan sync key, or scan with the camera. Anyone with
           this code can read and change your progress.
         </p>
       </div>

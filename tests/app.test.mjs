@@ -529,6 +529,7 @@ test('Sync merges offline words and transfers reading position between devices',
   }
   async function connect(p) {
     await settings(p)
+    await p.click('[data-act=enterKey]')
     await p.fill('[aria-label="Sync key"]', secret)
     await p.getByText('Connect', { exact: true }).click()
     await p.getByText('Synced', { exact: true }).waitFor()
