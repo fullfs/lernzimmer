@@ -1,7 +1,9 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile, mkdtemp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { pathToFileURL } from 'node:url'
 let server, browser, url
@@ -660,6 +662,85 @@ test('Unpublishing clears the open chapter and cache without removing other book
   await p.waitForSelector('[data-id=arven01]')
   assert.equal(await p.locator('[data-id=regeln01]').count(), 0)
   assert.equal(await p.evaluate(() => localStorage.getItem('lz.chapter.regeln01')), null)
+})
+
+// A camera picture of the QR code as a Y4M video for Chrome's fake camera.
+async function cameraFile(d, size) {
+  const w = 640,
+    h = 480,
+    px = 10,
+    left = (w - size * px) / 2,
+    top = (h - size * px) / 2
+  const y = Buffer.alloc(w * h, 255)
+  for (const [, mx, my] of d.matchAll(/M(\d+) (\d+)/g))
+    for (let r = 0; r < px; r++)
+      y.fill(
+        0,
+        (top + my * px + r) * w + left + mx * px,
+        (top + my * px + r) * w + left + (+mx + 1) * px,
+      )
+  const uv = Buffer.alloc((w * h) / 2, 128)
+  const frame = Buffer.concat([Buffer.from('FRAME\n'), y, uv])
+  const file = join(await mkdtemp(join(tmpdir(), 'lz-')), 'qr.y4m')
+  await writeFile(
+    file,
+    Buffer.concat([Buffer.from(`YUV4MPEG2 W${w} H${h} F10:1 Ip A1:1 C420jpeg\n`), frame, frame]),
+  )
+  return file
+}
+
+test('A sync QR code connects another device by scanning it in the app or opening its link', async (t) => {
+  const secret = 'q'.repeat(64)
+  const serve = (p) =>
+    p.route('https://lernzimmer-xi.vercel.app/api/sync', (route) =>
+      route.request().headers().authorization === 'Bearer ' + secret
+        ? route.fulfill({ json: { revision: 1, data: null } })
+        : route.fulfill({ status: 401 }),
+    )
+  const phone = await fresh(t)
+  await phone.addInitScript((k) => localStorage.setItem('lz.sync.key', k), secret)
+  await serve(phone)
+  await phone.goto(url)
+  await settings(phone)
+  await phone.click('[data-act=qr]')
+  const path = phone.locator('.qr path')
+  const d = await path.getAttribute('d')
+  const size = Number((await phone.locator('.qr svg').getAttribute('viewBox')).split(' ')[2])
+
+  const camera = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL || 'chrome',
+    headless: true,
+    args: [
+      '--use-fake-ui-for-media-stream',
+      '--use-fake-device-for-media-stream',
+      '--use-file-for-fake-video-capture=' + (await cameraFile(d, size)),
+    ],
+  })
+  t.after(() => camera.close())
+  const context = await camera.newContext({ viewport: { width: 390, height: 844 } })
+  await context.grantPermissions(['camera'])
+  const laptop = await context.newPage()
+  // Scan as iOS does, without BarcodeDetector.
+  await laptop.addInitScript(() => delete window.BarcodeDetector)
+  await laptop.route('https://lernzimmer-xi.vercel.app/api/c*', (route) => route.abort())
+  await serve(laptop)
+  await laptop.goto(url)
+  await settings(laptop)
+  await laptop.click('[data-act=scan]')
+  await laptop.waitForSelector('[data-act=qr]', { timeout: 10000 })
+  assert.equal(await laptop.evaluate(() => localStorage.getItem('lz.sync.key')), secret)
+
+  const tablet = await fresh(t)
+  await serve(tablet)
+  let asked = ''
+  tablet.on('dialog', (dialog) => {
+    asked = dialog.message()
+    void dialog.accept()
+  })
+  await tablet.goto(url + '#sync=' + secret)
+  await tablet.waitForFunction((k) => localStorage.getItem('lz.sync.key') === k, secret)
+  assert.match(asked, /Connect this device/)
+  assert.ok(!(await tablet.evaluate(() => location.href)).includes(secret))
 })
 
 test('Locking an idle phone cannot move the desktop reader', async (t) => {

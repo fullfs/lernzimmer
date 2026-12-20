@@ -1,15 +1,37 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import { useApp, updateTranslations, groupKeys } from '../store'
 import { books } from '../content'
 import { online, checkUpdate } from '../pwa'
 import { durable } from '../storage'
-import { busy, connected, disconnect, status, sync } from '../sync'
+import { busy, connected, disconnect, keyFromLink, status, sync, syncLink } from '../sync'
+import { qrPath, scanQr } from '../qr'
 const secret = ref('')
 async function connect() {
   await sync(secret.value.trim())
   if (connected.value) secret.value = ''
 }
+const qr = ref<ReturnType<typeof qrPath> | null>(null)
+const showQr = () => (qr.value = qr.value ? null : qrPath(syncLink()))
+const video = ref<HTMLVideoElement>()
+let scan: AbortController | null = null
+const scanning = ref(false)
+async function startScan() {
+  scan = new AbortController()
+  scanning.value = true
+  try {
+    const key = keyFromLink(await scanQr(video.value!, scan.signal))
+    if (key) await sync(key)
+    else a.notify('This QR code is not a Lernzimmer sync code')
+  } catch (e) {
+    if ((e as Error).name !== 'AbortError') a.notify('Camera unavailable')
+  } finally {
+    scanning.value = false
+    scan = null
+  }
+}
+const stopScan = () => scan?.abort()
+onBeforeUnmount(stopScan)
 const schemaUrl = 'https://lernzimmer-xi.vercel.app/api/openapi'
 async function copySchemaLink() {
   try {
@@ -131,10 +153,32 @@ function upload(e: Event) {
       />
       <button class="btn sm" :disabled="busy">Connect</button>
     </form>
-    <div v-else class="row">
-      <button class="btn sm" :disabled="busy" @click="sync()">Sync now</button>
-      <button class="btn sm ghost" :disabled="busy" @click="disconnect">Disconnect</button>
+    <div v-if="!connected" class="row">
+      <button v-if="!scanning" class="btn sm ghost" data-act="scan" :disabled="busy" @click="startScan">
+        Scan QR code
+      </button>
+      <button v-else class="btn sm ghost" data-act="stopScan" @click="stopScan">Cancel scan</button>
     </div>
+    <video v-show="scanning" ref="video" class="scan" playsinline muted></video>
+    <template v-if="connected">
+      <div class="row">
+        <button class="btn sm" :disabled="busy" @click="sync()">Sync now</button>
+        <button class="btn sm ghost" data-act="qr" @click="showQr">
+          {{ qr ? 'Hide QR code' : 'Show QR code' }}
+        </button>
+        <button class="btn sm ghost" :disabled="busy" @click="disconnect">Disconnect</button>
+      </div>
+      <div v-if="qr" class="qr">
+        <svg :viewBox="`0 0 ${qr.size} ${qr.size}`" role="img" aria-label="Sync QR code">
+          <rect :width="qr.size" :height="qr.size" fill="#fff" />
+          <path :d="qr.d" fill="#000" />
+        </svg>
+        <p class="small muted">
+          On another device, open Settings › Sync › Scan QR code, or scan with the camera. Anyone with
+          this code can read and change your progress.
+        </p>
+      </div>
+    </template>
     <p v-if="status" role="status" class="small">{{ status }}</p>
   </div>
   <div class="card">

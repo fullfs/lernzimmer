@@ -5,8 +5,9 @@ import { useApp } from './store'
 import { installNavigation } from './navigation'
 import './style.css'
 import { loadLibrary, trackChapter } from './library'
-import { startSync } from './sync'
+import { startSync, takeSyncLink } from './sync'
 
+takeSyncLink()
 loadLibrary()
 history.scrollRestoration = 'manual'
 const app = createApp(App).use(createPinia())

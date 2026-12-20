@@ -111,6 +111,23 @@ export async function sync(secret = key) {
     busy.value = false
   }
 }
+// A link that connects another device: scanned with its camera or the app's scanner.
+// The key is in the fragment, which browsers never send to a server.
+export const syncLink = () => 'https://lernzimmer-xi.vercel.app/#sync=' + encodeURIComponent(key)
+export function keyFromLink(text: string) {
+  const match = /#sync=([^&\s]+)/.exec(text.trim())
+  try {
+    return match ? decodeURIComponent(match[1]) : ''
+  } catch {
+    return ''
+  }
+}
+// A key opened from a link waits until sync starts; the address keeps no trace of it.
+let linked = ''
+export function takeSyncLink() {
+  linked = keyFromLink(location.hash)
+  if (linked) history.replaceState(history.state, '', location.pathname + location.search)
+}
 export function disconnect() {
   clearTimeout(timer)
   timer = 0
@@ -130,6 +147,9 @@ export function startSync(a: App) {
     return
   }
   connected.value = !!key
+  if (linked && linked !== key && confirm('Connect this device to sync with the scanned code?'))
+    void sync(linked)
+  linked = ''
   watch(
     () => [app.data.read, app.data.words, app.data.vprog, app.data.drills],
     () => {
