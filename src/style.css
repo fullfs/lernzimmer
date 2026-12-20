@@ -1445,12 +1445,45 @@ a:focus-visible {
   border-radius: 8px;
   shape-rendering: crispEdges;
 }
-video.scan {
+.keyrow {
+  flex-wrap: nowrap;
+}
+.keyrow .key {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  border: 1px solid var(--line);
+  padding: 0 12px;
+  background: var(--bg);
+  font-size: 0.95rem;
+  outline: none;
+}
+.keyrow .key:focus {
+  border-color: var(--accent);
+}
+.keyrow .btn {
+  flex: none;
+}
+.keyrow .scanbtn {
+  padding: 7px 9px;
+}
+.keyrow .scanbtn svg {
+  margin: 0;
+}
+.scanner {
+  margin-top: 12px;
+  text-align: center;
+}
+.scanner .scan {
   display: block;
   width: 100%;
+  aspect-ratio: 1;
   max-height: 60vh;
-  margin-top: 10px;
-  border-radius: 12px;
+  margin-bottom: 8px;
+  border-radius: 10px;
   background: #000;
   object-fit: cover;
+}
+.scanner .btn {
+  margin-top: 4px;
 }

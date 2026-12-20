@@ -141,25 +141,48 @@ function upload(e: Event) {
       Sync reading progress, saved words and practice across your devices. Theme and text size stay on
       this device.
     </p>
-    <form v-if="!connected" class="row" @submit.prevent="connect">
+    <form v-if="!connected" class="row keyrow" @submit.prevent="connect">
       <input
         v-model="secret"
+        class="key"
         type="password"
         aria-label="Sync key"
         placeholder="Sync key"
         autocomplete="off"
-        style="flex: 1; min-width: 0"
         required
       />
+      <button
+        type="button"
+        class="btn sm ghost scanbtn"
+        data-act="scan"
+        aria-label="Scan QR code"
+        title="Scan QR code"
+        :disabled="busy || scanning"
+        @click="startScan"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"
+          />
+          <path d="M8 12h8" />
+        </svg>
+      </button>
       <button class="btn sm" :disabled="busy">Connect</button>
     </form>
-    <div v-if="!connected" class="row">
-      <button v-if="!scanning" class="btn sm ghost" data-act="scan" :disabled="busy" @click="startScan">
-        Scan QR code
-      </button>
-      <button v-else class="btn sm ghost" data-act="stopScan" @click="stopScan">Cancel scan</button>
+    <div v-show="scanning" class="scanner">
+      <video ref="video" class="scan" playsinline muted></video>
+      <p class="small muted">Point the camera at the QR code from Settings on your other device.</p>
+      <button class="btn sm ghost" data-act="stopScan" @click="stopScan">Cancel</button>
     </div>
-    <video v-show="scanning" ref="video" class="scan" playsinline muted></video>
     <template v-if="connected">
       <div class="row">
         <button class="btn sm" :disabled="busy" @click="sync()">Sync now</button>
