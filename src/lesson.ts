@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import { useApp, type Card } from './store'
 import { shuffle, today, bare, norm } from './utils'
 type Retry = { card: Card; at: number; mode: string; retry?: boolean }
+type Check = { card: Card; retry: boolean; at: number }
 type Rating = 'no' | 'mid' | 'yes'
 export type Status = 'learned' | 'progress' | 'hard'
 // Learned after three right answers in a row, difficult after three wrong ones.
@@ -65,8 +66,8 @@ export function useLesson() {
     if (config.value.later?.includes(c.id))
       config.value.later = config.value.later.filter((x) => x !== c.id)
   }
-  // A new word is met first (German with its translation); every answer is the German word typed.
-  const mode = (c: Card) => (st(c) ? 'ru' : 'de')
+  // Answered wrong last time: the streak of answers in a row is negative.
+  const missed = (c: Card) => !!st(c) && (st(c)[5] ?? 0) < 0
   function create() {
     // My words come first, words put off with Replace after all the others.
     const later = config.value.later ?? []
@@ -79,10 +80,14 @@ export function useLesson() {
         ...waiting.filter((c) => c.g !== 'mine'),
         ...order.filter((c) => rank(c) >= 0).sort((x, y) => rank(x) - rank(y)),
       ],
-      reviews: shuffle([...due.value]),
+      // Words answered wrong last time are met again (German with its translation) like new ones.
+      missed: shuffle(due.value.filter(missed)),
+      reviews: shuffle(due.value.filter((c) => !missed(c))),
       again: [] as Retry[],
-      // New words already met and words put off with Later, answered at the end of the lesson.
-      checks: [] as { card: Card; retry: boolean }[],
+      // Met words, asked four cards later, and postponed words, asked at the end of the lesson.
+      checks: [] as Check[],
+      // Words that I don't know has already brought back once.
+      returned: [] as string[],
       step: 0,
       done: 0,
       newSeen: 0,
@@ -127,24 +132,36 @@ export function useLesson() {
       s.cur = undefined
       return
     }
-    const ready = s.again.findIndex((item) => item.at <= s.step)
-    let item: Retry | undefined, card: Card | undefined
-    const canLearn = s.fresh.length && s.newSeen < (config.value.perLesson ?? 10)
-    let check: { card: Card; retry: boolean } | undefined
-    const canDraw =
-      s.taken < s.limit && s.done + s.checks.length < s.limit && (s.reviews.length || canLearn)
-    // Once nothing more is drawn, met words are checked before any retries.
-    if (ready >= 0 && (canDraw || !s.checks.length)) item = s.again.splice(ready, 1)[0]
-    else if (canDraw) {
-      if (canLearn && (!s.reviews.length || s.taken % 4 === 3)) {
-        card = s.fresh.shift()
-        s.newSeen++
-      } else card = s.reviews.shift()
+    // Meeting a word and answering alternate where both are possible; a lesson starts with an answer.
+    const lastMet = s.cur ? s.mode === 'de' : true
+    const room = s.taken < s.limit && s.done + s.checks.length < s.limit
+    const canMeet =
+      room && (s.missed.length || (s.fresh.length && s.newSeen < (config.value.perLesson ?? 10)))
+    const canAsk = room && s.reviews.length
+    const readyCheck = s.checks.findIndex((x) => x.at <= s.step)
+    const readyRetry = s.again.findIndex((x) => x.at <= s.step)
+    let item: Retry | undefined, card: Card | undefined, check: Check | undefined
+    const meet = () => {
+      card = s.missed.shift() ?? (s.newSeen++, s.fresh.shift())
       s.taken++
-    } else if (s.checks.length) check = s.checks.shift()
-    else item = s.again.shift()
+    }
+    const earliest = () => s.checks.reduce((m, x, i) => (x.at < s.checks[m].at ? i : m), 0)
+    if (room) {
+      if (canMeet && !lastMet) meet()
+      else if (readyCheck >= 0) check = s.checks.splice(readyCheck, 1)[0]
+      else if (readyRetry >= 0) item = s.again.splice(readyRetry, 1)[0]
+      else if (canAsk) {
+        card = s.reviews.shift()
+        s.taken++
+      } else if (canMeet) meet()
+      else if (s.checks.length) check = s.checks.splice(earliest(), 1)[0]
+      else item = s.again.shift()
+    }
+    // Once nothing more is drawn, met and postponed words are asked before any retries.
+    else if (s.checks.length) check = s.checks.splice(readyCheck >= 0 ? readyCheck : earliest(), 1)[0]
+    else item = s.again.splice(Math.max(0, readyRetry), 1)[0]
     s.cur = item?.card ?? card ?? check?.card
-    s.mode = item?.mode ?? (card ? mode(card) : 'ru')
+    s.mode = item?.mode ?? (card && (!st(card) || missed(card)) ? 'de' : 'ru')
     s.retry = item ? (item.retry ?? true) : !!check?.retry
     // Meeting a word shows its answer straight away.
     s.back = s.mode === 'de'
@@ -153,7 +170,11 @@ export function useLesson() {
   function answer(r: Rating) {
     const s = session.value!
     if (!s.cur || !s.back) return
-    record(r, true)
+    // I don't know brings the word back once, four cards later; a wrong answer takes it out of
+    // this lesson. Both count as wrong.
+    const again = s.result === 'skip' && !s.returned.includes(s.cur.id)
+    if (again) s.returned.push(s.cur.id)
+    record(r, again)
     next()
     window.scrollTo(0, 0)
   }
@@ -199,16 +220,16 @@ export function useLesson() {
     const s = session.value!,
       c = s.cur
     if (!c || s.mode !== 'de') return
-    s.checks.push({ card: c, retry: false })
+    s.checks.push({ card: c, retry: false, at: s.step + 4 })
     next()
     window.scrollTo(0, 0)
   }
-  // Later: the word goes to the end of the lesson, with no answer counted.
+  // Postpone: the word goes to the end of the lesson, with no answer counted.
   function later() {
     const s = session.value!,
       c = s.cur
     if (!c || s.back) return
-    s.checks.push({ card: c, retry: s.retry })
+    s.checks.push({ card: c, retry: s.retry, at: Infinity })
     next()
     window.scrollTo(0, 0)
   }
@@ -219,8 +240,11 @@ export function useLesson() {
       c = s.cur
     if (!c || (s.back && s.mode !== 'de')) return
     if (s.mode === 'de') {
-      config.value.later = [...(config.value.later ?? []).filter((x) => x !== c.id), c.id]
-      s.newSeen--
+      // A word missed last time is simply left for another lesson.
+      if (!st(c)) {
+        config.value.later = [...(config.value.later ?? []).filter((x) => x !== c.id), c.id]
+        s.newSeen--
+      }
     } else record('no', false)
     if (!s.retry) s.taken--
     next()
@@ -260,6 +284,7 @@ export function useLesson() {
   return {
     session,
     st,
+    missed,
     config,
     due,
     fresh,

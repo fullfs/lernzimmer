@@ -857,6 +857,87 @@ test('Replace on a word to answer counts as a wrong answer', async (t) => {
   // Another word takes its place.
   await p.waitForSelector('[data-act=met]')
 })
+test("I don't know brings a word back once; a wrong answer takes it out", async (t) => {
+  const p = await fresh(t)
+  await p.addInitScript(() => {
+    if (localStorage.getItem('lz.arven.vprog')) return
+    const day = Math.floor(Date.now() / 864e5)
+    localStorage.setItem(
+      'lz.arven.vprog',
+      JSON.stringify({
+        'arven-wecker': [3, day, 0, day - 5, 3, 2],
+        'arven-kiste': [3, day, 0, day - 5, 3, 2],
+      }),
+    )
+    localStorage.setItem(
+      'lz.arven.vset',
+      JSON.stringify({ off: [], perLesson: 3, typing: true, mix: 'order', len: 8 }),
+    )
+  })
+  await p.goto(url + '#/words')
+  await p.click('[data-act=startS]')
+  const asked = []
+  while (!(await p.isVisible('.end'))) {
+    if (await p.isVisible('[data-act=met]')) {
+      await p.click('[data-act=met]')
+      continue
+    }
+    const q = await p.locator('.tcard .prompt').innerText()
+    asked.push(q)
+    if (q === 'alarm clock') await p.click('[data-act=dunno]')
+    else {
+      await p.fill('.entry input', 'falsch')
+      await p.click('[data-act=check]')
+    }
+    await p.click('[data-act=cont]')
+  }
+  // I don't know twice: back once only. A wrong answer: never back.
+  assert.equal(asked.filter((q) => q === 'alarm clock').length, 2)
+  assert.equal(asked.filter((q) => q === 'crate').length, 1)
+  const prog = JSON.parse(await p.evaluate(() => localStorage['lz.arven.vprog']))
+  assert.ok(prog['arven-wecker'][5] < 0 && prog['arven-kiste'][5] < 0)
+})
+test('Meeting and answering alternate, and a met word is asked four cards later', async (t) => {
+  const p = await fresh(t)
+  await p.goto(url + '#/words')
+  await p.click('[data-act=startS]')
+  const kinds = []
+  for (let i = 0; i < 7; i++) {
+    if (await p.isVisible('[data-act=met]')) {
+      kinds.push('m')
+      await p.click('[data-act=met]')
+    } else {
+      kinds.push('a')
+      await p.click('[data-act=dunno]')
+      await p.click('[data-act=cont]')
+    }
+  }
+  // Nothing to review yet: four words are met before the first one is asked, then they alternate.
+  assert.equal(kinds.join(''), 'mmmmama')
+  if (await p.isVisible('[data-act=met]')) await p.click('[data-act=met]')
+  await p.waitForSelector('[data-act=later]:text-is("Postpone")')
+})
+test('Words answered wrong last time are met again', async (t) => {
+  const p = await fresh(t)
+  await p.addInitScript(() => {
+    if (localStorage.getItem('lz.arven.vprog')) return
+    const day = Math.floor(Date.now() / 864e5)
+    localStorage.setItem(
+      'lz.arven.vprog',
+      JSON.stringify({ 'arven-wecker': [1, day, 1, day - 5, 3, -1] }),
+    )
+    localStorage.setItem(
+      'lz.arven.vset',
+      JSON.stringify({ off: [], perLesson: 3, typing: true, mix: 'order', len: 3 }),
+    )
+  })
+  await p.goto(url + '#/words')
+  await p.click('[data-act=startS]')
+  await p.waitForSelector('[data-act=met]')
+  assert.match(await p.locator('.tcard .prompt').innerText(), /Wecker/)
+  assert.equal(await p.locator('.chip.missed').innerText(), 'missed last time')
+  assert.match(await p.locator('.prog span').innerText(), /^0\//)
+})
 test('A lesson has at most its number of new words', async (t) => {
   const p = await fresh(t)
   await p.goto(url + '#/words')

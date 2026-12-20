@@ -10,6 +10,7 @@ const a = useApp()
 const {
   session: s,
   st,
+  missed,
   config: v,
   due,
   fresh,
@@ -213,8 +214,8 @@ const options = [
         </div>
         <p class="small muted" style="margin: 10px 0 16px">
           Each lesson has up to {{ v.len }} answers from your selected groups, with up to
-          {{ v.perLesson }} new words. A new word is shown with its translation first and checked at the
-          end of the lesson.
+          {{ v.perLesson }} new words. A new word, or one you got wrong last time, is shown with its
+          translation first and asked four cards later.
         </p>
         <div class="opt">
           <span>Type the German word</span
@@ -280,6 +281,7 @@ const options = [
         <div class="tcard">
           <div class="tags">
             <span class="chip new" v-if="!st(cur) && !s.retry">new</span
+            ><span class="chip missed" v-else-if="missed(cur) && !s.retry">missed last time</span
             ><span class="chip">{{ groupName(cur) }}</span
             ><span class="chip">{{ pos[cur.p] }}</span
             ><span v-if="s.retry" class="chip">retry</span>
@@ -299,7 +301,7 @@ const options = [
               :labels="['Type in German…']"
               @answer="$event[0].trim() && reveal($event[0])"
               @skip="reveal('', true)"
-              ><button class="btn ghost sm" data-act="later" @click="later()">Later</button
+              ><button class="btn ghost sm" data-act="later" @click="later()">Postpone</button
               ><button class="btn ghost sm" data-act="replace" @click="replace()">Replace</button></Entry
             >
             <template v-else
@@ -320,7 +322,7 @@ const options = [
               </button></template
             >
             <div v-if="!typed(cur)" class="more">
-              <button class="btn ghost sm" data-act="later" @click="later()">Later</button
+              <button class="btn ghost sm" data-act="later" @click="later()">Postpone</button
               ><button class="btn ghost sm" data-act="replace" @click="replace()">Replace</button>
             </div></template
           >
@@ -368,7 +370,7 @@ const options = [
                 <button class="btn sm ghost" @click="speak(cur.de)">Listen</button>
               </div>
             </div>
-            <!-- A new word is only met here. It is checked by typing at the end of the lesson. -->
+            <!-- A new word is only met here. It is asked four cards later. -->
             <div v-if="s.mode === 'de'" class="rate">
               <button class="btn ghost" data-act="replace" @click="replace()">Replace</button
               ><button class="btn" data-act="met" @click="met()">Continue</button>

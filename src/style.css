@@ -415,6 +415,10 @@ h3 {
   background: color-mix(in srgb, var(--ok) 16%, var(--card));
   color: var(--ok);
 }
+.chip.missed {
+  background: color-mix(in srgb, var(--bad) 14%, var(--card));
+  color: var(--bad);
+}
 .back {
   display: inline-flex;
   align-items: center;
