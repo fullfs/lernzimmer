@@ -80,18 +80,34 @@ function reload() {
   <header class="top" :class="{ chap }">
     <h1>
       <button class="home" aria-label="Lernzimmer home" @click="home">
-        <svg
-          aria-hidden="true"
-          width="46"
-          height="46"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.7"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21" />
+        <svg aria-hidden="true" class="logo" width="46" height="46" viewBox="130 160 740 720" overflow="visible">
+          <defs>
+            <clipPath id="logo-ribbon">
+              <path
+                d="M629 270Q629 259 640 258Q696 248 752 258Q763 259 763 270L763 440Q763 462 744 451L696 415L648 451Q629 462 629 440Z"
+              />
+            </clipPath>
+          </defs>
+          <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M161 320C245 264 391 270 500 350C609 270 755 264 839 320V760Q653 677 500 790Q347 677 161 760Z"
+              class="page"
+              stroke-width="57"
+            />
+            <path d="M500 350V790" stroke-width="47" />
+            <path d="M275 401L250 506H310M356 434H412L343 506H404" stroke-width="25" />
+            <path d="M254 573H418M254 627H361" stroke-width="28" opacity=".4" />
+            <g clip-path="url(#logo-ribbon)" stroke="none">
+              <path fill="#252525" d="M627 250H765V460H627Z" />
+              <path fill="#da292f" d="M627 319Q696 304 765 319V460H627Z" />
+              <path fill="#ffbf0b" d="M627 379Q696 364 765 379V460H627Z" />
+            </g>
+            <path
+              d="M657 209L638 169M707 193L720 125M754 208L797 174"
+              stroke="#ffba0a"
+              stroke-width="24"
+            />
+          </g>
         </svg>
         <span>Lernzimmer<small>Deutsch</small></span>
       </button>
