@@ -195,7 +195,7 @@ function upload(e: Event) {
       <div class="row">
         <button class="btn sm" :disabled="busy" @click="sync()">Sync now</button>
         <button class="btn sm ghost" data-act="qr" @click="showQr">
-          {{ qr ? 'Hide QR code' : 'Show QR code' }}
+          {{ qr ? 'Hide QR code' : 'Share sync by QR code' }}
         </button>
         <button class="btn sm ghost" :disabled="busy" @click="disconnect">Disconnect</button>
       </div>
