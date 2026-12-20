@@ -86,6 +86,7 @@ async function fresh(t, width = 390, cached = true) {
       }
     })
   await page.route('https://lernzimmer-xi.vercel.app/api/chapters*', (route) => route.abort())
+  await page.route('https://lernzimmer-xi.vercel.app/api/covers*', (route) => route.abort())
   const errors = []
   page.setDefaultTimeout(4000)
   page.on('pageerror', (err) => {
@@ -612,6 +613,40 @@ test('Downloaded chapter renders its translations, defers edits and survives off
   await p.route('https://lernzimmer-xi.vercel.app/**', (route) => route.abort())
   await p.reload()
   await p.waitForSelector('[data-id=stern] .t:text-is("Der Stern")')
+})
+
+test('Chapters show their book cover unless they have their own, and keep it offline', async (t) => {
+  const p = await fresh(t)
+  const book = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg"/>')
+  const own = 'data:image/png;base64,iVBORw0KGgo='
+  let list = { books: [{ series: 'Jenseits der Regeln', hash: 'b1' }], own: [], chapters: [] }
+  await p.route('https://lernzimmer-xi.vercel.app/api/covers*', (route) => {
+    const q = new URL(route.request().url()).searchParams
+    route.fulfill({ json: q.has('series') ? { image: book } : q.has('chapter') ? { image: own } : list })
+  })
+  await p.goto(url)
+  await p.waitForFunction(
+    () => JSON.parse(localStorage['lz.covers'] ?? '{}')['series:Jenseits der Regeln'],
+  )
+  await p.click('[data-id=regeln01]')
+  await p.waitForSelector('#reader')
+  assert.equal(await p.locator('.cbar .book img').first().getAttribute('src'), book)
+  list = { ...list, own: [{ chapter: 'regeln01', hash: 'c1' }] }
+  await p.evaluate(() => window.dispatchEvent(new Event('online')))
+  await p.waitForFunction(
+    (own) => document.querySelector('.cbar .book img')?.getAttribute('src') === own,
+    own,
+  )
+  list = { ...list, own: [] }
+  await p.evaluate(() => window.dispatchEvent(new Event('online')))
+  await p.waitForFunction(
+    (book) => document.querySelector('.cbar .book img')?.getAttribute('src') === book,
+    book,
+  )
+  await p.route('https://lernzimmer-xi.vercel.app/**', (route) => route.abort())
+  await p.reload()
+  await p.waitForSelector('#reader')
+  assert.equal(await p.locator('.cbar .book img').first().getAttribute('src'), book)
 })
 
 test('Unpublishing clears the open chapter and cache without removing other books', async (t) => {

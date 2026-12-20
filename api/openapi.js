@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { publication } from '../server/chapters.js'
+import { upload } from '../server/covers.js'
 const json = (schema) => ({ 'application/json': { schema } })
 const version = { type: 'integer', minimum: 1 }
 const fields = { id: { type: 'string' }, revision: version }
@@ -14,11 +15,11 @@ const item = {
 }
 const doc = {
   openapi: '3.1.0',
-  info: { title: 'Lernzimmer content', version: '1.2.0' },
+  info: { title: 'Lernzimmer content', version: '1.3.0' },
   servers: [{ url: 'https://lernzimmer-xi.vercel.app' }],
   components: {
     securitySchemes: { bearer: { type: 'http', scheme: 'bearer' } },
-    schemas: { Publication: z.toJSONSchema(publication) },
+    schemas: { Publication: z.toJSONSchema(publication), Cover: z.toJSONSchema(upload) },
   },
   security: [{ bearer: [] }],
   paths: {
@@ -79,6 +80,52 @@ const doc = {
           403: { description: 'Content key required' },
           409: { description: 'Revision conflict' },
           422: { description: 'Invalid chapter' },
+        },
+      },
+    },
+    '/api/covers': {
+      get: {
+        security: [],
+        operationId: 'getCovers',
+        description:
+          'Without parameters: which cover every chapter shows. cover is "chapter" for its own, "book" for the series cover it inherits, null for none; books and own list stored covers with hashes. With series or chapter: that stored cover as JSON with a data URL, or as the image itself with format=image. A chapter without its own cover returns 404; it shows its book cover.',
+        parameters: [
+          { name: 'series', in: 'query', schema: { type: 'string' } },
+          { name: 'chapter', in: 'query', schema: { type: 'string' } },
+          { name: 'format', in: 'query', schema: { type: 'string', enum: ['json', 'image'] } },
+        ],
+        responses: {
+          200: { description: 'Coverage, a cover or its image' },
+          400: { description: 'Give either series or chapter' },
+          404: { description: 'No cover stored' },
+        },
+      },
+      put: {
+        operationId: 'putCover',
+        description:
+          'Set or replace the cover of a book (series) or of one chapter. Chapters need no cover of their own: they inherit the book cover. Earlier images are kept in history.',
+        requestBody: { required: true, content: json({ $ref: '#/components/schemas/Cover' }) },
+        responses: {
+          200: { description: 'Stored, returns revision and hash' },
+          401: { description: 'Missing or invalid key' },
+          403: { description: 'Content key required' },
+          422: { description: 'Invalid cover' },
+        },
+      },
+      delete: {
+        operationId: 'deleteCover',
+        description:
+          'Remove the cover of a book (series) or a chapter on explicit request. A chapter then shows the book cover again.',
+        parameters: ['series', 'chapter'].map((name) => ({
+          name,
+          in: 'query',
+          schema: { type: 'string' },
+        })),
+        responses: {
+          200: { description: 'Removed' },
+          400: { description: 'Give either series or chapter' },
+          403: { description: 'Content key required' },
+          404: { description: 'No cover stored' },
         },
       },
     },

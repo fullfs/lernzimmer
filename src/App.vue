@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
-import { seriesCover, showExercises } from './content'
+import { chapterCover, showExercises } from './content'
 import { useApp, type Tab } from './store'
 import Library from './components/Library.vue'
 import Chapter from './components/Chapter.vue'
@@ -115,8 +115,8 @@ function reload() {
     <div v-if="chap" class="cbar">
       <button class="book" data-act="book" aria-label="Book page" @click="showBook">
         <img
-          v-if="seriesCover(chap.series)"
-          :src="seriesCover(chap.series)"
+          v-if="chapterCover(chap)"
+          :src="chapterCover(chap)"
           width="34"
           height="34"
           alt=""

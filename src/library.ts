@@ -1,5 +1,5 @@
 import { ref, watch } from 'vue'
-import { books, type Chapter, type Gloss, type Pair } from './content'
+import { books, covers, type Chapter, type Gloss, type Pair } from './content'
 import { updateTranslations, type useApp } from './store'
 
 type Translation = { de: string; en: string }
@@ -13,7 +13,6 @@ type Published = {
       phrases?: Translation[]
     })[]
     words?: { t: string; items: Translation[] }[]
-    cover?: string
     glossary?: (Translation & { forms?: string[]; usage?: string })[]
   }
 }
@@ -21,7 +20,8 @@ const pair = ({ de, en }: Translation): Pair => [de, en]
 const gloss = ({ de, en, usage }: Translation & { usage?: string }): Gloss =>
   usage ? [de, en, usage] : [de, en]
 function convert({ chapter: c }: Published): Chapter {
-  const { sentences, words, glossary, ...meta } = c
+  // Older revisions carried their cover inline; covers now come from /api/covers.
+  const { sentences, words, glossary, cover: _, ...meta } = c as typeof c & { cover?: string }
   const scenes: Chapter['scenes'] = []
   const sents = sentences.map((s, i) => {
     if (!i || s.scene) scenes.push({ h: s.scene ?? '', paras: [] })
@@ -62,7 +62,18 @@ function replace(chapter: Chapter) {
   if (i < 0) books.push(chapter)
   else books[i] = chapter
 }
+type Stored = Record<string, { hash: string; image: string }>
+const coverKey = 'lz.covers'
+let stored: Stored = {}
+function showCovers() {
+  covers.clear()
+  for (const [key, { image }] of Object.entries(stored)) covers.set(key, image)
+}
 export function loadLibrary() {
+  try {
+    stored = JSON.parse(localStorage.getItem(coverKey) ?? '{}') ?? {}
+    showCovers()
+  } catch {}
   try {
     for (const name of Object.keys(localStorage)) {
       if (!name.startsWith(prefix)) continue
@@ -96,8 +107,8 @@ export async function refreshLibrary(app: ReturnType<typeof useApp>) {
   if (fetching.value) return
   fetching.value = true
   libraryError.value = false
-  const get = async (query = '') => {
-    const res = await fetch('https://lernzimmer-xi.vercel.app/api/chapters' + query, {
+  const get = async (query: string) => {
+    const res = await fetch('https://lernzimmer-xi.vercel.app/api/' + query, {
       credentials: 'omit',
       signal: AbortSignal.timeout(15000),
     })
@@ -105,7 +116,7 @@ export async function refreshLibrary(app: ReturnType<typeof useApp>) {
     return res.json()
   }
   try {
-    const catalog = await get()
+    const catalog = await get('chapters')
     if (
       !Array.isArray(catalog) ||
       !catalog.every((c) => typeof c?.id === 'string' && Number.isInteger(c.revision) && c.revision > 0)
@@ -128,7 +139,7 @@ export async function refreshLibrary(app: ReturnType<typeof useApp>) {
     }
     for (const { id, revision } of catalog) {
       if (revision <= (revisions.get(id) ?? 0)) continue
-      const item: Published = await get('?id=' + encodeURIComponent(id))
+      const item: Published = await get('chapters?id=' + encodeURIComponent(id))
       if (item.chapter.id !== id) throw Error()
       install(item, app.chapter)
       updateTranslations(app.data.words)
@@ -141,6 +152,29 @@ export async function refreshLibrary(app: ReturnType<typeof useApp>) {
   } catch {
     libraryError.value = true
   } finally {
+    // Covers are optional: without them the library still works, with the cached ones.
+    await refreshCovers(get).catch(() => {})
     fetching.value = false
   }
+}
+
+async function refreshCovers(get: (query: string) => Promise<any>) {
+  const list: { books: { series: string; hash: string }[]; own: { chapter: string; hash: string }[] } =
+    await get('covers')
+  const wanted = new Map<string, [string, string]>()
+  for (const b of list.books)
+    wanted.set('series:' + b.series, [b.hash, 'series=' + encodeURIComponent(b.series)])
+  for (const c of list.own)
+    wanted.set('chapter:' + c.chapter, [c.hash, 'chapter=' + encodeURIComponent(c.chapter)])
+  const next: Stored = {}
+  for (const [key, [hash, query]] of wanted) {
+    const old = stored[key]
+    next[key] = old?.hash === hash ? old : { hash, image: (await get('covers?' + query)).image }
+    if (!/^data:image\//.test(next[key].image)) throw Error()
+  }
+  stored = next
+  showCovers()
+  try {
+    localStorage.setItem(coverKey, JSON.stringify(stored))
+  } catch {}
 }

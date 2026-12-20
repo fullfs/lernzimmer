@@ -5,6 +5,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { oauth, grants, issuer, resource } from '../server/oauth.js'
 import { handleMcp } from '../server/mcp.js'
 import { repository } from '../server/chapters.js'
+import { coverRepository } from '../server/covers.js'
 function response() {
   return {
     headers: {},
@@ -34,6 +35,7 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
       )
     ).rows
   const run = repository(sql),
+    covers = coverRepository(sql),
     store = grants(sql)
   const key = 'x'.repeat(64)
   const auth = async (op, query = {}, body, cookie) => {
@@ -62,6 +64,7 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
       res,
       run,
       () => store.valid(token),
+      covers,
     )
     assert.equal(res.code, 200)
     const data = JSON.parse(res.body)
@@ -69,8 +72,8 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
     return data.result
   }
   const list = await rpc('tools/list', {})
-  assert.equal(list.tools.length, 4)
-  assert.equal(list.tools[2].securitySchemes[0].type, 'oauth2')
+  assert.equal(list.tools.length, 5)
+  assert.equal(list.tools.find((t) => t.name === 'publish_chapter').securitySchemes[0].type, 'oauth2')
   const chapter = {
     id: 'demo',
     series: 'Test',
@@ -130,6 +133,12 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
     (await rpc('tools/call', { name: 'get_chapter', arguments: { id: 'demo' } })).content[0].text,
   )
   assert.equal(read.chapter.sentences[0].en, 'A star.')
+  await covers('write', { key: 'series:Test', image: 'data:image/png;base64,AAAA' })
+  const shown = JSON.parse((await rpc('tools/call', { name: 'list_covers' })).content[0].text)
+  assert.deepEqual(
+    shown.chapters.map((c) => [c.id, c.cover]),
+    [['demo', 'book']],
+  )
   const refresh = {
     grant_type: 'refresh_token',
     client_id,

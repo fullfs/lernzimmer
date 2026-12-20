@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useApp } from '../store'
-import { books, book, seriesCover } from '../content'
+import { books, book, chapterCover, seriesCover } from '../content'
 import ChapterList from './ChapterList.vue'
 import { fetching, libraryError, refreshLibrary } from '../library'
 const a = useApp()
@@ -48,7 +48,7 @@ function greet() {
     <div class="small muted" style="font-weight: 800">CONTINUE READING</div>
     <div class="ep" style="margin-top: 6px">
       <div class="cover" :aria-label="'Chapter ' + last.num">
-        <img v-if="seriesCover(last.series)" :src="seriesCover(last.series)" alt="" />
+        <img v-if="chapterCover(last)" :src="chapterCover(last)" alt="" />
         <span>{{ last.num }}</span>
       </div>
       <div>

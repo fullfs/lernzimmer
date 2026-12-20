@@ -38,17 +38,29 @@ For rollback, fetch the desired version with `GET /api/chapters?id=nacht01&revis
 
 The server uses DATABASE_URL and SYNC_SECRET from the existing Vercel project. Set a distinct random CONTENT_SECRET (32 random bytes encoded in hex) in Vercel before deploying. Only the content key can publish. The catalog and latest chapters are public. Use `GET /api/chapters?id=regeln01&format=text` for bilingual plain text. Revision history requires authentication. Cached chapters stay on the device when disconnected.
 
-The API is the source of all chapters. Preserve the optional cover data URL and glossary forms when editing. Put a German phrase that shows a word in use into `usage`, never into `en`: lessons ask for the German word from `en`.
+The API is the source of all chapters. Preserve glossary forms when editing. Put a German phrase that shows a word in use into `usage`, never into `en`: lessons ask for the German word from `en`.
 
 ## MCP
 
 Connect a remote Streamable HTTP client to `https://lernzimmer-xi.vercel.app/api/mcp`. Choose mixed authentication and dynamic client registration. The server accepts the ChatGPT and Claude web callback URLs. Read access is anonymous. A write triggers an OAuth authorization code flow with PKCE S256. Only enter the content key on the HTTPS consent page at `lernzimmer-xi.vercel.app`. Never include the key in chat, tool arguments or a URL.
 
 - `list_chapters` returns the catalog.
-- `get_chapter` takes an ID and optionally a zero-based start, limit and includeGlossary. Follow next until it is null before editing. The server omits cover data.
-- `publish_chapter` takes the same revision and chapter fields as REST. Send all sentences and wait for explicit user approval before publishing. The server preserves an omitted cover, glossary, words or exercises on an update. A conflict requires reading the latest revision again.
+- `get_chapter` takes an ID and optionally a zero-based start, limit and includeGlossary. Follow next until it is null before editing.
+- `list_covers` shows which cover each chapter displays.
+- `publish_chapter` takes the same revision and chapter fields as REST. Send all sentences and wait for explicit user approval before publishing. The server preserves an omitted glossary, words or exercises on an update. A conflict requires reading the latest revision again.
 
 Consent grants publication rights to all chapters. The client receives an hour-long access token and a rotating refresh token valid for 30 days. Tokens do not grant progress access. To revoke all MCP sessions immediately, delete rows from the dedicated lernzimmer_oauth table in Neon. This also invalidates pending authorization codes.
+
+## Covers
+
+Covers live apart from chapters. A book (series) has one cover, and every chapter shows it. A chapter needs no cover of its own; give it one only to override the book's. A chapter carries no `cover` field: an old revision that still has one must lose it before it is published again.
+
+- `GET /api/covers` shows coverage. Each chapter has `cover`: `"chapter"` for its own, `"book"` for the inherited book cover, `null` for none. `books` and `own` list the stored covers with their hashes.
+- `GET /api/covers?series=Jenseits%20der%20Regeln` returns `{series, hash, image}` with a data URL. `?chapter=regeln02` returns the chapter's own cover, or 404 if it inherits. Add `&format=image` for the image file itself.
+- `PUT /api/covers` with `{"series": "...", "image": "data:image/webp;base64,..."}` or `{"chapter": "...", "image": ...}` sets or replaces a cover. Images are svg, png, jpeg or webp, up to about 290 KB. Earlier images are kept in history.
+- `DELETE /api/covers?chapter=regeln02` removes a chapter's own cover, so it shows the book's again. `?series=` removes a book cover.
+
+Writing needs the content key. Reading is public.
 
 ## Removing a chapter
 
