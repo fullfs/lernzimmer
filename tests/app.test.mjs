@@ -1263,7 +1263,8 @@ test('A blocking choice hides the rest until answered and the continuation arriv
   await p.getByText('Chapter updated').waitFor()
 
   await card.locator('[data-option=links]').click()
-  await card.getByText('The story continues from your choice.', { exact: false }).waitFor()
+  await card.locator('[data-act=confirmChoice]').waitFor()
+  assert.equal(await card.locator('.choice-confirm p').count(), 0)
   await card.locator('[data-act=confirmChoice]').click()
   await card.locator('.choice-a').waitFor()
   await p.locator('#reader [data-hint=unfinished]:text-is("Fortsetzung folgt…")').waitFor()

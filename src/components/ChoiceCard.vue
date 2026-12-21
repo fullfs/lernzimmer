@@ -127,14 +127,6 @@ function pick(o: Choice['options'][number], e: MouseEvent) {
         </p>
       </template>
       <div v-else-if="picked" class="choice-confirm">
-        <p class="small">
-          You can choose only once, on all your synced devices.
-          {{
-            choice.blocks
-              ? 'The story continues from your choice.'
-              : 'This chapter stays the same; the next chapters will follow your choice.'
-          }}
-        </p>
         <p v-if="error" class="small choice-error" role="alert">{{ error }}</p>
         <div class="row end">
           <button class="btn ghost" :disabled="busy" @click.stop="picked = null">Cancel</button>
