@@ -18,9 +18,15 @@ export const choice = z
       .min(2)
       .max(6)
       .refine((o) => unique(o.map((x) => x.id)), 'Option IDs must be unique'),
+    blocks: z
+      .boolean()
+      .optional()
+      .describe(
+        'Hide the rest of the chapter until the reader answers. To let the story wait for the answer, publish up to this sentence with unfinished: true; after the answer, add the continuation after it in a new revision, keeping the earlier sentences unchanged.',
+      ),
   })
   .describe(
-    'A choice the reader makes after this sentence. It does not change this chapter: it is recorded once per sync profile, and later chapters can follow it.',
+    'A choice the reader makes after this sentence. It is recorded once per sync profile. Without blocks it does not change this chapter, and later chapters can follow it.',
   )
 const sentence = pair.extend({
   paragraph: z.boolean().optional().describe('Start a new paragraph before this sentence.'),
@@ -44,6 +50,12 @@ export const chapter = z.strictObject({
   num: z.number().int().min(1).max(10000),
   title: text.max(240),
   genre: text.max(160),
+  unfinished: z
+    .boolean()
+    .optional()
+    .describe(
+      'The chapter is not complete yet: the reader sees "Fortsetzung folgt…" at its end and it does not count as read. Omit it once the chapter is complete.',
+    ),
   sentences: z
     .array(sentence)
     .min(1)
@@ -183,11 +195,13 @@ export async function handle(req, res, env, run) {
           if (s.paragraph) lines.push('')
           lines.push(s.de, s.en)
           if (s.choice) {
-            lines.push('', '[Choice ' + s.choice.id + '] ' + s.choice.de, s.choice.en)
+            const tag = s.choice.blocks ? ', blocks the rest' : ''
+            lines.push('', '[Choice ' + s.choice.id + tag + '] ' + s.choice.de, s.choice.en)
             for (const o of s.choice.options) lines.push('- ' + o.id + ': ' + o.de + ' / ' + o.en)
             lines.push('')
           }
         }
+        if (row.chapter.unfinished) lines.push('', '[Unfinished: Fortsetzung folgt]')
         res.setHeader('Content-Type', 'text/plain; charset=utf-8')
         res.setHeader('X-Content-Type-Options', 'nosniff')
         return res.status(200).end(lines.join('\n'))

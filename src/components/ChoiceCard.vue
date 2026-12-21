@@ -45,7 +45,13 @@ async function confirm() {
         <path d="M6 3v6a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v4M18 3v6M6 21v-4" />
         <path d="m3 6 3-3 3 3M15 6l3-3 3 3" />
       </svg>
-      <span>{{ answer ? 'Your choice' : 'Your choice shapes the story' }}</span>
+      <span>{{
+        answer
+          ? 'Your choice'
+          : choice.blocks
+            ? 'The story waits for your choice'
+            : 'Your choice shapes the story'
+      }}</span>
     </div>
     <p class="choice-q" lang="de">{{ choice.de }}</p>
     <p v-if="answer" class="choice-a" lang="de">{{ answer.de }}</p>
@@ -84,8 +90,12 @@ async function confirm() {
             <span class="small muted">{{ picked.en }}</span>
           </div>
           <p class="small">
-            You can choose only once, on all your synced devices. This chapter stays the same; the next
-            chapters will follow your choice.
+            You can choose only once, on all your synced devices.
+            {{
+              choice.blocks
+                ? 'The story continues from your choice.'
+                : 'This chapter stays the same; the next chapters will follow your choice.'
+            }}
           </p>
           <p v-if="error" class="small choice-error" role="alert">{{ error }}</p>
           <div class="row end">

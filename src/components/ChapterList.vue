@@ -29,6 +29,7 @@ function progress(t: Chapter) {
     <span class="body">
       <span class="t">{{ t.title }}</span>
       <span class="sub">{{ t.sents.length }} {{ t.sents.length === 1 ? 'sentence' : 'sentences' }}</span>
+      <span v-if="t.unfinished" class="sub" data-hint="unfinished">To be continued</span>
       <template v-if="showExercises && t.ex?.length">
         <span class="sub">Exercises: {{ done(t) }} of {{ t.ex.length }}</span>
       </template>

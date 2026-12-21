@@ -1,11 +1,14 @@
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import { books, covers, type Chapter, type Choice, type Gloss, type Pair } from './content'
 import { updateTranslations, type useApp } from './store'
 
 type Translation = { de: string; en: string }
 type Published = {
   revision: number
-  chapter: Pick<Chapter, 'id' | 'book' | 'title' | 'num' | 'genre' | 'series' | 'ex' | 'drills'> & {
+  chapter: Pick<
+    Chapter,
+    'id' | 'book' | 'title' | 'num' | 'genre' | 'series' | 'ex' | 'drills' | 'unfinished'
+  > & {
     sentences: (Translation & {
       paragraph?: boolean
       scene?: string
@@ -53,12 +56,13 @@ function convert({ chapter: c }: Published): Chapter {
 }
 const prefix = 'lz.chapter.'
 const revisions = new Map<string, number>()
-const pending = new Map<string, Chapter>()
-function install(item: Published, active: string | null) {
+// A new revision replaces the chapter at once, the open one too: the reader keeps
+// its place by the sentence at the top of the screen.
+function install(item: Published) {
   const chapter = convert(item)
   revisions.set(chapter.id, item.revision)
-  if (active === chapter.id) pending.set(active, chapter)
-  else replace(chapter)
+  replace(chapter)
+  return chapter
 }
 function replace(chapter: Chapter) {
   const i = books.findIndex((c) => c.id === chapter.id)
@@ -81,7 +85,7 @@ export function loadLibrary() {
     for (const name of Object.keys(localStorage)) {
       if (!name.startsWith(prefix)) continue
       try {
-        install(JSON.parse(localStorage.getItem(name)!), null)
+        install(JSON.parse(localStorage.getItem(name)!))
       } catch {}
     }
   } catch {}
@@ -96,15 +100,6 @@ export function trackChapter(app: ReturnType<typeof useApp>) {
   document.addEventListener('visibilitychange', refresh)
   window.setInterval(refresh, 60000)
   refresh()
-  watch(
-    () => app.chapter,
-    (_, previous) => {
-      if (previous && pending.has(previous)) {
-        replace(pending.get(previous)!)
-        pending.delete(previous)
-      }
-    },
-  )
 }
 export async function refreshLibrary(app: ReturnType<typeof useApp>) {
   if (fetching.value) return
@@ -132,7 +127,6 @@ export async function refreshLibrary(app: ReturnType<typeof useApp>) {
         app.open(null)
         app.notify('This chapter is no longer available.')
       }
-      pending.delete(id)
       revisions.delete(id)
       const index = books.findIndex((c) => c.id === id)
       if (index >= 0) books.splice(index, 1)
@@ -144,7 +138,15 @@ export async function refreshLibrary(app: ReturnType<typeof useApp>) {
       if (revision <= (revisions.get(id) ?? 0)) continue
       const item: Published = await get('chapters?id=' + encodeURIComponent(id))
       if (item.chapter.id !== id) throw Error()
-      install(item, app.chapter)
+      const before = app.chapter === id ? books.find((c) => c.id === id) : undefined
+      const after = install(item)
+      if (before)
+        app.notify(
+          after.sents.length > before.sents.length &&
+            before.sents.every((s, i) => after.sents[i]?.de === s.de)
+            ? 'The story continues'
+            : 'Chapter updated',
+        )
       updateTranslations(app.data.words)
       try {
         localStorage.setItem(prefix + id, JSON.stringify(item))

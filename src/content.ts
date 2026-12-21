@@ -15,6 +15,8 @@ export interface Choice {
   de: string
   en: string
   options: { id: string; de: string; en: string }[]
+  // The rest of the chapter stays hidden until the reader answers.
+  blocks?: boolean
 }
 interface Scene {
   h: string
@@ -28,6 +30,8 @@ interface ChapterMeta {
   series: string
   title: string
   genre: string
+  // Not complete yet: ends with "Fortsetzung folgt…" and never counts as read.
+  unfinished?: boolean
   words?: { t: string; items: string[][] }[]
   ex?: { t: string; note?: string; items: { q: string; a: string; n: string; f?: string }[] }[]
   drills?: {

@@ -124,3 +124,33 @@ test('A reader chooses once; only the content key resets the choice', async (t) 
     ['open', null, 'wait'],
   )
 })
+
+test('A blocking choice and an unfinished chapter are part of the chapter format', () => {
+  const draft = {
+    id: 'w1',
+    book: 'wald',
+    series: 'Wald',
+    num: 1,
+    title: 'Weg',
+    genre: 'A2',
+    unfinished: true,
+    sentences: [
+      {
+        de: 'Der Weg teilt sich.',
+        en: 'The path splits.',
+        choice: {
+          id: 'weg',
+          de: 'Wohin?',
+          en: 'Where?',
+          blocks: true,
+          options: [
+            { id: 'l', de: 'Links.', en: 'Left.' },
+            { id: 'r', de: 'Rechts.', en: 'Right.' },
+          ],
+        },
+      },
+    ],
+  }
+  assert.ok(chapter.safeParse(draft).success)
+  assert.equal(chapter.safeParse({ ...draft, unfinished: 'yes' }).success, false)
+})

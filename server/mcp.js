@@ -55,7 +55,7 @@ const tools = [
   ),
   tool(
     'publish_chapter',
-    'Publish only on explicit user request. Send the complete chapter, never an excerpt. Use revision 0 for a new ID or the current revision for edits. Omitted glossary, words, ex and drills are preserved on edits. Covers are managed separately. Before writing the next chapter of a book, call list_choices and follow the answers of the reader. Add a choice only if the user agreed to it. Keep choice and option IDs on edits: recorded answers refer to them. Fetch again on conflict.',
+    'Publish only on explicit user request. Send the complete chapter, never an excerpt. Use revision 0 for a new ID or the current revision for edits. Omitted glossary, words, ex and drills are preserved on edits. Covers are managed separately. Before writing the next chapter of a book, call list_choices and follow the answers of the reader. Add a choice only if the user agreed to it. Keep choice and option IDs on edits: recorded answers refer to them. A choice with blocks hides the rest of the chapter until answered: then publish with unfinished, and continue after the answer (see the choice.made event or list_choices) by appending sentences after the choice, never changing earlier ones. Fetch again on conflict.',
     publication,
     true,
   ),

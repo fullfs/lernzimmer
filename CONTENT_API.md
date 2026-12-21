@@ -83,6 +83,16 @@ The reader picks an option and confirms it. This needs sync on the device. Anoth
 - `GET /api/choices` (content or sync key) lists the answers in the order they were made: `book`, `chapter`, `choice`, `option`, `question` and `answer` with `de` and `en` from the chapter's current revision, and `chosen_at`. `?book=nacht` limits them to one book.
 - `DELETE /api/choices?chapter=nacht01&choice=door` (content key) resets an answer on explicit request, so the reader can choose again. History is kept.
 
+### A story that waits for the reader
+
+With `"blocks": true` in the choice, the reader sees nothing after that sentence until they answer. Mark such a chapter `"unfinished": true`: it ends with "Fortsetzung folgt…", is shown as "To be continued" and never counts as read.
+
+1. Publish the chapter up to the blocking choice, with `unfinished`.
+2. After the answer (the `choice.made` event, or `GET /api/choices`), publish a new revision that keeps every earlier sentence as it was and adds the continuation after the choice.
+3. Drop `unfinished` when the chapter is complete.
+
+Open readers pick up a new revision within a minute, without leaving the chapter; any edit keeps the reader at the same sentence.
+
 ## Removing a chapter
 
 Use `delete_chapter` over MCP with the chapters.write permission, or `DELETE /api/chapters?id=demo&revision=2` with the publishing key. Always obtain the current revision from the catalog and act only on an explicit request for that chapter. A conflict requires another review. The operation removes the chapter from public reading and returns the ID and the new deletion revision. Clients clear the cached chapter on the next successful catalog refresh. Offline copies may remain until then.

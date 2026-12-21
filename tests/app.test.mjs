@@ -577,7 +577,7 @@ test('Sync merges offline words and transfers reading position between devices',
   await mobile.getByText('forest', { exact: true }).waitFor()
 })
 
-test('Downloaded chapter renders its translations, defers edits and survives offline reload', async (t) => {
+test('Downloaded chapter renders its translations, updates live and survives offline reload', async (t) => {
   const p = await fresh(t, 390, false)
   let revision = 1
   const chapter = {
@@ -609,9 +609,13 @@ test('Downloaded chapter renders its translations, defers edits and survives off
   assert.deepEqual(await p.locator('#sheet .links a').allInnerTexts(), ['Google'])
   revision++
   chapter.title = 'Der Stern'
+  chapter.sentences = [{ de: 'Ein heller Stern.', en: 'A bright star.' }]
   await p.evaluate(() => window.dispatchEvent(new Event('online')))
   await p.waitForFunction(() => JSON.parse(localStorage['lz.chapter.stern']).revision === 2)
-  assert.match(await p.locator('.book small').innerText(), /Sterne$/)
+  // The open chapter shows the edit at once.
+  await p.locator('#reader .s:has-text("heller")').waitFor()
+  await p.getByText('Chapter updated').waitFor()
+  assert.match(await p.locator('.book small').innerText(), /Der Stern$/)
   await p.click('.book')
   await p.waitForSelector('[data-id=stern] .t:text-is("Der Stern")')
   await p.route('https://lernzimmer-xi.vercel.app/**', (route) => route.abort())
@@ -1178,4 +1182,82 @@ test('A reader choice takes two steps, is saved once with sync and shows the ans
   await dialog.locator('[data-act=confirmChoice]').click()
   await dialog.waitFor({ state: 'hidden' })
   await card.locator('.choice-a:text-is("Sie wartet.")').waitFor()
+})
+
+test('A blocking choice hides the rest until answered and the continuation arrives live', async (t) => {
+  const p = await fresh(t, 390, false)
+  let revision = 1
+  const chapter = {
+    id: 'wald',
+    book: 'wald',
+    series: 'Wald',
+    num: 1,
+    title: 'Der Weg',
+    genre: 'A2',
+    unfinished: true,
+    sentences: [
+      {
+        de: 'Der Weg teilt sich.',
+        en: 'The path splits.',
+        choice: {
+          id: 'weg',
+          de: 'Wohin geht Mia?',
+          en: 'Where does Mia go?',
+          blocks: true,
+          options: [
+            { id: 'links', de: 'Nach links.', en: 'To the left.' },
+            { id: 'rechts', de: 'Nach rechts.', en: 'To the right.' },
+          ],
+        },
+      },
+      { de: 'Geheimer Satz.', en: 'Secret sentence.' },
+    ],
+  }
+  let answers = []
+  await p.addInitScript(() => localStorage.setItem('lz.sync.key', 'k'.repeat(40)))
+  await p.route('https://lernzimmer-xi.vercel.app/api/sync', (route) =>
+    route.fulfill({ json: { revision: 1, data: null } }),
+  )
+  await p.route('https://lernzimmer-xi.vercel.app/api/chapters*', (route) =>
+    route.fulfill({
+      json: route.request().url().includes('?') ? { chapter, revision } : [{ id: chapter.id, revision }],
+    }),
+  )
+  await p.route('https://lernzimmer-xi.vercel.app/api/choices', async (route) => {
+    const req = route.request()
+    if (req.method() === 'GET') return route.fulfill({ json: answers })
+    answers = [req.postDataJSON()]
+    return route.fulfill({ status: 201, json: answers[0] })
+  })
+  await p.goto(url)
+  await p.locator('[data-id=wald] [data-hint=unfinished]').waitFor()
+  await p.click('[data-id=wald]')
+  const card = p.locator('.choice-card')
+  await card.locator('.choice-head:has-text("The story waits for your choice")').waitFor()
+  assert.equal(await p.locator('#reader .s:has-text("Geheimer")').count(), 0)
+  await p.locator('#reader .hint:text-is("The story continues after your choice.")').waitFor()
+  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await p.waitForTimeout(400)
+  assert.notEqual(
+    await p.evaluate(() => JSON.parse(localStorage['lz.arven.read'] ?? '{}').seen?.wald),
+    2,
+  )
+
+  await card.locator('[data-act=choose]').click()
+  const dialog = p.locator('.choice-dialog')
+  await dialog.locator('[data-option=links]').click()
+  await dialog.getByText('The story continues from your choice.').waitFor()
+  await dialog.locator('[data-act=confirmChoice]').click()
+  await dialog.waitFor({ state: 'hidden' })
+  await p.locator('#reader .s:has-text("Geheimer")').waitFor()
+  await p.locator('#reader [data-hint=unfinished]:text-is("Fortsetzung folgt…")').waitFor()
+
+  // The writer continues the chapter after the answer.
+  revision++
+  delete chapter.unfinished
+  chapter.sentences = [...chapter.sentences, { de: 'Mia geht nach links.', en: 'Mia goes left.' }]
+  await p.evaluate(() => window.dispatchEvent(new Event('online')))
+  await p.locator('#reader .s:has-text("nach links")').waitFor()
+  await p.getByText('The story continues', { exact: true }).waitFor()
+  await p.locator('#reader .hint:text-is("Ende von Chapter 1")').waitFor()
 })

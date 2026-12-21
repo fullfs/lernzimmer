@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onMounted, onBeforeUnmount, onUpdated, ref, watch } from 'vue'
 import { resumeRevision } from '../sync'
+import { answerOf } from '../choices'
 import { useApp, type Position } from '../store'
 import { type Chapter, lookup } from '../content'
 import { Tokens } from './Tokens'
@@ -9,6 +10,18 @@ import ChoiceCard from './ChoiceCard.vue'
 const { chapter: t } = defineProps<{ chapter: Chapter }>()
 const a = useApp()
 const reader = ref<HTMLElement>()
+// A blocking choice without an answer hides the rest of the chapter.
+const stop = computed(() => {
+  const i = t.sents.findIndex((s) => s.choice?.blocks && !answerOf(t.id, s.choice.id))
+  return i < 0 ? Infinity : i
+})
+const scenes = computed(() =>
+  t.scenes
+    .map((scene) => ({ ...scene, paras: scene.paras.filter((p) => p[0] <= stop.value) }))
+    .filter((scene) => scene.paras.length),
+)
+// Read to the end counts only for a complete, fully shown chapter.
+const complete = computed(() => !t.unfinished && stop.value === Infinity)
 let last: HTMLElement | undefined,
   time = 0
 function tap(e: MouseEvent) {
@@ -96,7 +109,8 @@ function schedule() {
   moved = true
   updateProgress()
   // The saved anchor is the top line, which never reaches the last sentence.
-  if (progress.value === 100 && a.data.read.seen[t.id] !== 2) a.data.read.seen[t.id] = 2
+  if (progress.value === 100 && complete.value && a.data.read.seen[t.id] !== 2)
+    a.data.read.seen[t.id] = 2
   capture()
   if (!timer) timer = window.setTimeout(flush, 200)
 }
@@ -140,6 +154,28 @@ function restorePosition() {
   lastY = window.scrollY
   updateProgress()
 }
+// The rendered sentences change with a new revision or an answered choice.
+onUpdated(() => {
+  sentences = undefined
+})
+// A new revision of the open chapter: keep the sentence at the top of the screen.
+watch(
+  () => t,
+  () => {
+    if (suspended) return
+    capture()
+    flush()
+  },
+  { flush: 'pre' },
+)
+watch(
+  () => t,
+  () => {
+    sentences = undefined
+    if (!suspended) restorePosition()
+  },
+  { flush: 'post' },
+)
 // Background sync updates the bookmark, never the active viewport.
 watch(
   resumeRevision,
@@ -170,7 +206,7 @@ onBeforeUnmount(() => {
     >
   </Teleport>
   <div ref="reader" id="reader" class="reader" :data-chapter="t.id" @click="tap">
-    <template v-for="(scene, n) in t.scenes" :key="n">
+    <template v-for="(scene, n) in scenes" :key="n">
       <h3 v-if="scene.h" class="scene" :class="{ glyph: !/\p{L}/u.test(scene.h) }">{{ scene.h }}</h3>
       <template v-for="p in scene.paras" :key="p[0]">
         <Panel v-if="t.sents[p[0]].panel" :sents="t.sents" :indices="p" />
@@ -186,7 +222,9 @@ onBeforeUnmount(() => {
         />
       </template>
     </template>
-    <p class="hint">Ende von Chapter {{ t.num }}</p>
+    <p v-if="stop !== Infinity" class="hint">The story continues after your choice.</p>
+    <p v-else-if="t.unfinished" class="hint" data-hint="unfinished" lang="de">Fortsetzung folgt…</p>
+    <p v-else class="hint">Ende von Chapter {{ t.num }}</p>
   </div>
 </template>
 <style scoped>
