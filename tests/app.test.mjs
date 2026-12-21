@@ -1272,7 +1272,7 @@ test('A blocking choice hides the rest until answered and the continuation arriv
   answers = [
     { ...answers[0], status: { de: 'Die Bäume wachsen…', en: 'Growing trees…', state: 'working' } },
   ]
-  await p.clock.runFor(21000)
+  await p.clock.runFor(11000)
   await status.locator('.cs[data-de="Die Bäume wachsen…"]').waitFor()
 
   // The writer continues the chapter after the answer, with the final message in the

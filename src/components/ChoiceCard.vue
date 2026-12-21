@@ -49,7 +49,7 @@ watch(
   watching,
   (on) => {
     clearInterval(timer)
-    if (on) timer = window.setInterval(poll, 20000)
+    if (on) timer = window.setInterval(poll, 10000)
   },
   { immediate: true },
 )
