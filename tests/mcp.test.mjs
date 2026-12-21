@@ -75,7 +75,12 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
     return data.result
   }
   const list = await rpc('tools/list', {})
-  assert.equal(list.tools.length, 6)
+  assert.equal(list.tools.length, 8)
+  for (const name of ['set_cover', 'remove_cover']) {
+    const t = list.tools.find((t) => t.name === name)
+    assert.equal(t.securitySchemes[0].type, 'oauth2')
+    assert.equal(t.inputSchema.type, 'object')
+  }
   assert.equal(list.tools.find((t) => t.name === 'list_choices').securitySchemes[0].type, 'oauth2')
   assert.equal(list.tools.find((t) => t.name === 'publish_chapter').securitySchemes[0].type, 'oauth2')
   const chapter = {
@@ -153,6 +158,21 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
     made.map((c) => [c.book, c.chapter, c.choice, c.option]),
     [['test', 'demo', 'way', 'left']],
   )
+  const cover = {
+    name: 'set_cover',
+    arguments: { chapter: 'demo', image: 'data:image/png;base64,BBBB' },
+  }
+  assert.ok((await rpc('tools/call', cover)).isError)
+  assert.equal((await rpc('tools/call', cover, token.access_token)).isError, false)
+  const both = { name: 'set_cover', arguments: { ...cover.arguments, book: 'test' } }
+  assert.ok((await rpc('tools/call', both, token.access_token)).isError)
+  const own = JSON.parse((await rpc('tools/call', { name: 'list_covers' })).content[0].text)
+  assert.equal(own.chapters[0].cover, 'chapter')
+  const uncover = { name: 'remove_cover', arguments: { chapter: 'demo' } }
+  assert.equal((await rpc('tools/call', uncover, token.access_token)).isError, false)
+  assert.ok((await rpc('tools/call', uncover, token.access_token)).isError)
+  const back = JSON.parse((await rpc('tools/call', { name: 'list_covers' })).content[0].text)
+  assert.equal(back.chapters[0].cover, 'book')
   const refresh = {
     grant_type: 'refresh_token',
     client_id,

@@ -47,7 +47,7 @@ Connect a remote Streamable HTTP client to `https://lernzimmer-xi.vercel.app/api
 
 - `list_chapters` returns the catalog.
 - `get_chapter` takes an ID and optionally a zero-based start, limit and includeGlossary. Follow next until it is null before editing.
-- `list_covers` shows which cover each chapter displays.
+- `list_covers` shows which cover each chapter displays. `set_cover` takes `book` or `chapter` and `image` as a data URL; `remove_cover` takes `book` or `chapter`. Both need the same authorization as writing.
 - `list_choices` returns the reader's choices. It needs the same authorization as writing.
 - `publish_chapter` takes the same revision and chapter fields as REST. Send all sentences and wait for explicit user approval before publishing. The server preserves an omitted glossary, words or exercises on an update. A conflict requires reading the latest revision again.
 

@@ -16,7 +16,19 @@ export const upload = z.union([
   z.strictObject({ book: chapter.shape.book, image }),
   z.strictObject({ chapter: chapter.shape.id, image }),
 ])
-const key = (t) => (t.book !== undefined ? 'book:' + t.book : 'chapter:' + t.chapter)
+// For MCP: clients need an object schema, so one of book or chapter is checked by refine.
+const either = (t) => (t.book === undefined) !== (t.chapter === undefined)
+const targetFields = {
+  book: chapter.shape.book
+    .optional()
+    .describe('Stable book ID: the cover of every chapter of the book.'),
+  chapter: chapter.shape.id.optional().describe('Chapter ID: a cover for this chapter only.'),
+}
+export const coverTarget = z.strictObject(targetFields).refine(either, 'Give either book or chapter')
+export const coverUpload = z
+  .strictObject({ ...targetFields, image })
+  .refine(either, 'Give either book or chapter')
+export const coverKey = (t) => (t.book !== undefined ? 'book:' + t.book : 'chapter:' + t.chapter)
 const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16)
 
 export function coverRepository(sql) {
@@ -99,7 +111,7 @@ export async function handleCovers(req, res, env, run, chapters) {
       }
       const t = target.safeParse(rest)
       if (!t.success) return fail(400, 'Give either book or chapter')
-      const row = await run('read', { key: key(t.data) })
+      const row = await run('read', { key: coverKey(t.data) })
       if (!row) return fail(404, 'No cover')
       if (format === 'image') {
         const [, type, data] = row.image.match(/^data:([^;]+);base64,(.*)$/)
@@ -118,8 +130,8 @@ export async function handleCovers(req, res, env, run, chapters) {
     if (req.method === 'DELETE') {
       const t = target.safeParse(req.query)
       if (!t.success) return fail(400, 'Give either book or chapter')
-      if (!(await run('read', { key: key(t.data) }))) return fail(404, 'No cover')
-      const row = await run('write', { key: key(t.data), image: null })
+      if (!(await run('read', { key: coverKey(t.data) }))) return fail(404, 'No cover')
+      const row = await run('write', { key: coverKey(t.data), image: null })
       return res.status(200).json({ ...t.data, revision: row.revision })
     }
     if (req.headers['content-type']?.split(';')[0] !== 'application/json')
@@ -131,7 +143,7 @@ export async function handleCovers(req, res, env, run, chapters) {
         parsed.error.issues.slice(0, 8).map((i) => ({ path: i.path, message: i.message })),
       )
     const { image: value, ...t } = parsed.data
-    const row = await run('write', { key: key(t), image: value })
+    const row = await run('write', { key: coverKey(t), image: value })
     return res.status(200).json({ ...t, revision: row.revision, hash: row.hash })
   } catch {
     return fail(503, 'Covers unavailable')

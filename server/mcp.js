@@ -3,7 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 import { publication, chapter, deletion } from './chapters.js'
-import { coverage } from './covers.js'
+import { coverage, coverKey, coverTarget, coverUpload } from './covers.js'
 import { describe } from './choices.js'
 import { challenge, scope, resource, issuer } from './oauth.js'
 
@@ -59,6 +59,18 @@ const tools = [
     true,
   ),
   tool(
+    'set_cover',
+    'Set or replace a cover only on explicit user request. Give book (the stable book ID: every chapter of the book shows it) or chapter (a cover for that chapter only), and image as a base64 data URL of svg, png, jpeg or webp, at most about 290 KB. Chapters need no cover of their own. Earlier images are kept in history.',
+    coverUpload,
+    true,
+  ),
+  tool(
+    'remove_cover',
+    'Remove a cover only on explicit user request. Give book or chapter. A chapter then shows its book cover again.',
+    coverTarget,
+    true,
+  ),
+  tool(
     'delete_chapter',
     'Remove one published chapter only on explicit user request. Use the exact ID and current revision from list_chapters. Never retry a conflict automatically. Historical revisions are retained.',
     deletion,
@@ -87,7 +99,9 @@ export async function callTool(name, args, run, authorized, covers, choices) {
         chapter: { ...meta, glossary: includeGlossary ? glossary : undefined, sentences: slice },
       })
     }
-    if (!['publish_chapter', 'delete_chapter', 'list_choices'].includes(name))
+    if (
+      !['publish_chapter', 'delete_chapter', 'list_choices', 'set_cover', 'remove_cover'].includes(name)
+    )
       return result({ error: 'Unknown tool' }, true)
     if (!(await authorized()))
       return {
@@ -95,6 +109,17 @@ export async function callTool(name, args, run, authorized, covers, choices) {
         _meta: { 'mcp/www_authenticate': [challenge] },
       }
     if (name === 'list_choices') return result(await describe(await choices('list'), run))
+    if (name === 'set_cover') {
+      const { image, ...t } = coverUpload.parse(args)
+      const row = await covers('write', { key: coverKey(t), image })
+      return result({ ...t, revision: row.revision, hash: row.hash })
+    }
+    if (name === 'remove_cover') {
+      const t = coverTarget.parse(args)
+      if (!(await covers('read', { key: coverKey(t) }))) return result({ error: 'No cover' }, true)
+      const row = await covers('write', { key: coverKey(t), image: null })
+      return result({ ...t, revision: row.revision })
+    }
     if (name === 'delete_chapter') {
       const row = await run('delete', deletion.parse(args))
       return row ? result(row) : result({ error: 'Chapter missing or revision conflict' }, true)
