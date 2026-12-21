@@ -1518,8 +1518,7 @@ a:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.choice-card .choice-q,
-.choice-body .choice-q {
+.choice-card .choice-q {
   margin: 8px 0 12px;
   font-size: 1.1rem;
   font-weight: 600;
@@ -1604,59 +1603,38 @@ a:focus-visible {
     animation: none;
   }
 }
-.choice-dialog {
-  width: min(440px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-  color: var(--ink);
-  font-size: 1rem;
-  line-height: 1.45;
-}
-.choice-dialog::backdrop {
-  background: rgb(0 0 0 / 0.45);
-}
-.choice-body {
-  padding: 18px;
-}
-.choice-dialog .choice-body .choice-q {
-  margin: 0 0 2px;
-}
-.choice-dialog .choice-body p {
-  margin: 0 0 8px;
-}
-.choice-options {
+.choice-card .choice-options {
   display: grid;
   gap: 8px;
-  margin: 14px 0 0;
+  margin: 12px 0 10px;
 }
-.choice-body .option {
-  display: grid;
-  gap: 2px;
+.choice-card .option {
+  display: block;
   width: 100%;
   padding: 12px 14px;
   text-align: left;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--bg);
-  font-weight: 600;
+  border-radius: 10px;
+  background: var(--card);
+  cursor: pointer;
 }
-.choice-body .option .muted {
-  font-weight: 400;
-}
-.choice-body button.option:hover,
-.choice-body button.option:focus-visible {
+.choice-card .option:hover,
+.choice-card .option:focus-visible {
   border-color: var(--accent);
 }
-.choice-body .option.chosen {
-  margin: 8px 0 12px;
+.choice-card .option.picked {
   border: 2px solid var(--accent);
+  padding: 11px 13px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  cursor: auto;
 }
-.choice-body .row.end {
+.choice-card .choice-confirm .row.end {
   justify-content: flex-end;
-  margin-top: 16px;
+  gap: 8px;
+  margin-top: 10px;
 }
 .choice-error {
   color: #c62828;

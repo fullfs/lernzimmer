@@ -1131,7 +1131,10 @@ test('A reader choice takes two steps, is saved once with sync and shows the ans
     ),
     true,
   )
-  assert.equal(await card.locator('[data-act=choose]').count(), 0)
+  // Without sync the options show and translate, but cannot be picked.
+  assert.equal(await card.locator('.option').count(), 2)
+  await card.locator('[data-option=open]').click()
+  assert.equal(await card.locator('.option.picked').count(), 0)
   await card.locator('[data-act=choiceSettings]').click()
   await p.waitForSelector('.key, [data-act=enterKey]')
   await p.click('[data-act=enterKey]')
@@ -1141,22 +1144,28 @@ test('A reader choice takes two steps, is saved once with sync and shows the ans
   await p.goBack()
   await p.waitForSelector('#reader')
 
-  await card.locator('[data-act=choose]').click()
-  const dialog = p.locator('.choice-dialog')
-  await dialog.waitFor()
-  assert.equal(await dialog.locator('.option').count(), 2)
-  await dialog.locator('[data-option=open]').click()
-  await dialog.locator('.option.chosen:has-text("Sie öffnet die Tür.")').waitFor()
+  // The options stand in the chapter. The first tap picks one, without a translation.
+  assert.equal(await card.locator('.option').count(), 2)
+  assert.equal(await card.locator('.option .muted').count(), 0)
+  await card.locator('[data-option=open] .cs').click()
+  await card.locator('.option.picked[data-option=open]').waitFor()
+  assert.equal(await p.locator('#sheet.on').count(), 0)
   assert.equal(posted.length, 0)
-  await dialog.locator('button:text-is("Back")').click()
-  await dialog.locator('[data-option=wait]').click()
-  await dialog.locator('[data-act=confirmChoice]').click()
-  await dialog.waitFor({ state: 'hidden' })
+  // On the picked option a tap on a word translates it.
+  await card.locator('[data-option=open] .w').last().click()
+  await p.waitForSelector('#sheet.on')
+  await p.click('[data-act=sent]')
+  assert.equal(await p.locator('#sheet .ru').innerText(), 'She opens the door.')
+  // Another option is picked by its first tap; the sheet closes.
+  await card.locator('[data-option=wait]').click()
+  await card.locator('.option.picked[data-option=wait]').waitFor()
+  await p.locator('#sheet.on').waitFor({ state: 'hidden' })
+  await card.locator('[data-act=confirmChoice]').click()
   assert.deepEqual(posted, [
     { chapter: 'tuer', choice: 'door', option: 'wait', auth: 'Bearer ' + 'k'.repeat(40) },
   ])
   await card.locator('.choice-a .cs[data-de="Sie wartet."]').waitFor()
-  assert.equal(await card.locator('[data-act=choose]').count(), 0)
+  assert.equal(await card.locator('.option').count(), 0)
 
   // Kept offline; a reset on the server offers the choice again.
   await p.route('https://lernzimmer-xi.vercel.app/**', (route) => route.abort())
@@ -1174,13 +1183,11 @@ test('A reader choice takes two steps, is saved once with sync and shows the ans
     route.fulfill({ status: 409, json: { error: 'Already chosen', option: 'wait' } })
   })
   await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-  await card.locator('[data-act=choose]').waitFor()
+  await card.locator('[data-option=open]').waitFor()
 
   // Another device answered first: its answer is shown.
-  await card.locator('[data-act=choose]').click()
-  await dialog.locator('[data-option=open]').click()
-  await dialog.locator('[data-act=confirmChoice]').click()
-  await dialog.waitFor({ state: 'hidden' })
+  await card.locator('[data-option=open]').click()
+  await card.locator('[data-act=confirmChoice]').click()
   await card.locator('.choice-a .cs[data-de="Sie wartet."]').waitFor()
 })
 
@@ -1255,12 +1262,10 @@ test('A blocking choice hides the rest until answered and the continuation arriv
   await p.evaluate(() => window.dispatchEvent(new Event('online')))
   await p.getByText('Chapter updated').waitFor()
 
-  await card.locator('[data-act=choose]').click()
-  const dialog = p.locator('.choice-dialog')
-  await dialog.locator('[data-option=links]').click()
-  await dialog.getByText('The story continues from your choice.').waitFor()
-  await dialog.locator('[data-act=confirmChoice]').click()
-  await dialog.waitFor({ state: 'hidden' })
+  await card.locator('[data-option=links]').click()
+  await card.getByText('The story continues from your choice.', { exact: false }).waitFor()
+  await card.locator('[data-act=confirmChoice]').click()
+  await card.locator('.choice-a').waitFor()
   await p.locator('#reader [data-hint=unfinished]:text-is("Fortsetzung folgt…")').waitFor()
   const status = card.locator('.choice-status')
   await status.locator('.cs[data-de="Der Wald wird geladen…"]').waitFor()
