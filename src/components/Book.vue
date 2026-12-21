@@ -10,7 +10,7 @@ const chapters = computed(() => books.filter((b) => b.series === series))
 <template>
   <button class="back" data-act="closeBook" @click="a.series = null">‹ All texts</button>
   <div class="intro">
-    <img v-if="seriesCover(series)" :src="seriesCover(series)" width="120" height="120" alt="" />
+    <img v-if="seriesCover(series)" :src="seriesCover(series)" width="240" height="240" alt="" />
     <h2>{{ series }}</h2>
     <div class="small muted">
       {{ chapters[0]?.genre }} · {{ chapters.length }}
@@ -28,8 +28,13 @@ const chapters = computed(() => books.filter((b) => b.series === series))
 }
 .intro img {
   display: block;
-  margin: 0 auto 12px;
-  border-radius: 20px;
+  width: min(240px, 64vw);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin: 4px auto 16px;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px var(--shadow);
 }
 .intro h2 {
   margin: 0 0 4px;
