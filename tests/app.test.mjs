@@ -1214,7 +1214,8 @@ test('A blocking choice hides the rest until answered and the continuation arriv
       { de: 'Geheimer Satz.', en: 'Secret sentence.' },
     ],
   }
-  let answers = []
+  let answers = [],
+    gets = 0
   await p.clock.install()
   await p.addInitScript(() => localStorage.setItem('lz.sync.key', 'k'.repeat(40)))
   await p.route('https://lernzimmer-xi.vercel.app/api/sync', (route) =>
@@ -1227,7 +1228,10 @@ test('A blocking choice hides the rest until answered and the continuation arriv
   )
   await p.route('https://lernzimmer-xi.vercel.app/api/choices', async (route) => {
     const req = route.request()
-    if (req.method() === 'GET') return route.fulfill({ json: answers })
+    if (req.method() === 'GET') {
+      gets++
+      return route.fulfill({ json: answers })
+    }
     answers = [req.postDataJSON()]
     return route.fulfill({ status: 201, json: answers[0] })
   })
@@ -1274,6 +1278,19 @@ test('A blocking choice hides the rest until answered and the continuation arriv
   ]
   await p.clock.runFor(11000)
   await status.locator('.cs[data-de="Die Bäume wachsen…"]').waitFor()
+
+  // A hidden page sends nothing; coming back checks at once.
+  await p.evaluate(() => Object.defineProperty(document, 'hidden', { value: true, configurable: true }))
+  gets = 0
+  await p.clock.runFor(35000)
+  assert.equal(gets, 0)
+  await p.evaluate(() => {
+    delete document.hidden
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await p.waitForFunction(() => true)
+  await new Promise((r) => setTimeout(r, 300))
+  assert.ok(gets >= 1)
 
   // The writer continues the chapter after the answer, with the final message in the
   // same revision: both appear at once and the progress message is gone.

@@ -40,11 +40,17 @@ const status = computed<Status | undefined>(() => {
 // Until the continuation arrives, look for news while the page is visible.
 const watching = computed(() => !!answer.value && !!choice.blocks && !continued)
 let timer = 0
+// A hidden page (another tab, minimised, locked phone) sends nothing.
 function poll() {
   if (document.hidden) return
   void refreshChoices()
   void refreshLibrary(a)
 }
+// Back on the page: check at once rather than at the next tick.
+function visible() {
+  if (watching.value && !document.hidden) void refreshChoices()
+}
+document.addEventListener('visibilitychange', visible)
 watch(
   watching,
   (on) => {
@@ -53,7 +59,10 @@ watch(
   },
   { immediate: true },
 )
-onBeforeUnmount(() => clearInterval(timer))
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  document.removeEventListener('visibilitychange', visible)
+})
 async function open() {
   picked.value = null
   error.value = ''
