@@ -30,8 +30,11 @@ function tap(e: MouseEvent) {
     a.sheet = null
     return
   }
-  const el = w.closest<HTMLElement>('.s')!
-  const sentence = t.sents[Number(el.dataset.i)]
+  // Story sentences carry their index; choice texts carry their own translation.
+  const el = w.closest<HTMLElement>('.s, .cs')!
+  const sentence = el.classList.contains('cs')
+    ? { de: el.dataset.de!, ru: el.dataset.en!, ph: [] }
+    : t.sents[Number(el.dataset.i)]
   const word = w.textContent!
   const [de, ru, u] = lookup(word, t) ?? [word, 'Not in the glossary']
   const whole = last === w && Date.now() - time < 380

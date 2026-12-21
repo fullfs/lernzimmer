@@ -4,6 +4,7 @@ import type { Choice } from '../content'
 import { answerOf, choose, refreshChoices, statusOf, type Status } from '../choices'
 import { refreshLibrary } from '../library'
 import { connected } from '../sync'
+import { Tokens } from './Tokens'
 import { useApp } from '../store'
 const { chapter, choice, continued } = defineProps<{
   chapter: string
@@ -91,8 +92,13 @@ async function confirm() {
             : 'Your choice shapes the story'
       }}</span>
     </div>
-    <p class="choice-q" lang="de">{{ choice.de }}</p>
-    <p v-if="answer" class="choice-a" lang="de">{{ answer.de }}</p>
+    <!-- Tap a word for its translation, as in the story. -->
+    <p class="choice-q" lang="de">
+      <span class="cs" :data-de="choice.de" :data-en="choice.en"><Tokens :text="choice.de" /></span>
+    </p>
+    <p v-if="answer" class="choice-a" lang="de">
+      <span class="cs" :data-de="answer.de" :data-en="answer.en"><Tokens :text="answer.de" /></span>
+    </p>
     <button v-else-if="connected" class="btn" data-act="choose" @click.stop="open">Make a choice</button>
     <p v-else class="small muted">
       Choices are saved with sync.
@@ -105,8 +111,10 @@ async function confirm() {
         status.state === 'success' ? '✓' : status.state === 'failure' ? '✕' : ''
       }}</span>
       <span class="choice-msg">
-        <span v-if="status.de" lang="de">{{ status.de }}</span>
-        <span class="small muted">{{ status.en }}</span>
+        <span v-if="status.de" class="cs" lang="de" :data-de="status.de" :data-en="status.en"
+          ><Tokens :text="status.de"
+        /></span>
+        <span v-else class="small muted">{{ status.en }}</span>
       </span>
     </div>
     <dialog ref="dialog" class="choice-dialog" @click.self="close" @cancel.prevent="close">

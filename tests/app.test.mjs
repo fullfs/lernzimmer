@@ -1155,13 +1155,13 @@ test('A reader choice takes two steps, is saved once with sync and shows the ans
   assert.deepEqual(posted, [
     { chapter: 'tuer', choice: 'door', option: 'wait', auth: 'Bearer ' + 'k'.repeat(40) },
   ])
-  await card.locator('.choice-a:text-is("Sie wartet.")').waitFor()
+  await card.locator('.choice-a .cs[data-de="Sie wartet."]').waitFor()
   assert.equal(await card.locator('[data-act=choose]').count(), 0)
 
   // Kept offline; a reset on the server offers the choice again.
   await p.route('https://lernzimmer-xi.vercel.app/**', (route) => route.abort())
   await p.reload()
-  await card.locator('.choice-a:text-is("Sie wartet.")').waitFor()
+  await card.locator('.choice-a .cs[data-de="Sie wartet."]').waitFor()
   await p.unrouteAll()
   await p.route('https://lernzimmer-xi.vercel.app/api/sync', (route) =>
     route.fulfill({ json: { revision: 1, data: null } }),
@@ -1181,7 +1181,7 @@ test('A reader choice takes two steps, is saved once with sync and shows the ans
   await dialog.locator('[data-option=open]').click()
   await dialog.locator('[data-act=confirmChoice]').click()
   await dialog.waitFor({ state: 'hidden' })
-  await card.locator('.choice-a:text-is("Sie wartet.")').waitFor()
+  await card.locator('.choice-a .cs[data-de="Sie wartet."]').waitFor()
 })
 
 test('A blocking choice hides the rest until answered and the continuation arrives live', async (t) => {
@@ -1259,15 +1259,21 @@ test('A blocking choice hides the rest until answered and the continuation arriv
   await dialog.waitFor({ state: 'hidden' })
   await p.locator('#reader [data-hint=unfinished]:text-is("Fortsetzung folgt…")').waitFor()
   const status = card.locator('.choice-status')
-  await status.locator(':text-is("Der Wald wird geladen…")').waitFor()
+  await status.locator('.cs[data-de="Der Wald wird geladen…"]').waitFor()
   assert.match(await status.getAttribute('class'), /working/)
+  // No English line: the translation opens on tap, as in the story.
+  assert.equal(await status.locator('.muted').count(), 0)
+  await status.locator('.w').first().click()
+  await p.waitForSelector('#sheet.on')
+  await p.click('[data-act=sent]')
+  assert.equal(await p.locator('#sheet .ru').innerText(), 'Loading the forest…')
 
   // The writer reports progress for this answer.
   answers = [
     { ...answers[0], status: { de: 'Die Bäume wachsen…', en: 'Growing trees…', state: 'working' } },
   ]
   await p.clock.runFor(21000)
-  await status.locator(':text-is("Die Bäume wachsen…")').waitFor()
+  await status.locator('.cs[data-de="Die Bäume wachsen…"]').waitFor()
 
   // The writer continues the chapter after the answer, with the final message in the
   // same revision: both appear at once and the progress message is gone.
