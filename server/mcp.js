@@ -155,7 +155,7 @@ export async function handleMcp(req, res, run, authorized, covers, choices) {
     ![issuer, 'https://chatgpt.com', 'https://claude.ai'].includes(req.headers.origin)
   )
     return res.status(403).end()
-  const server = new Server({ name: 'lernzimmer', version: '1.0.0' }, { capabilities: { tools: {} } })
+  const server = new Server({ name: 'lernzimmer', version: '1.4.0' }, { capabilities: { tools: {} } })
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }))
   server.setRequestHandler(CallToolRequestSchema, ({ params }) =>
     callTool(params.name, params.arguments ?? {}, run, authorized, covers, choices),
