@@ -1246,7 +1246,7 @@ test('A blocking choice hides the rest until answered and the continuation arriv
   await p.locator('[data-id=wald] [data-hint=unfinished]').waitFor()
   await p.click('[data-id=wald]')
   const card = p.locator('.choice-card')
-  await card.locator('.choice-head:has-text("The story waits for your choice")').waitFor()
+  await card.locator('.choice-head .cs[data-de="Wohin geht Mia?"]').waitFor()
   assert.equal(await p.locator('#reader .s:has-text("Geheimer")').count(), 0)
   await p.locator('#reader .hint:text-is("The story continues after your choice.")').waitFor()
   await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight))

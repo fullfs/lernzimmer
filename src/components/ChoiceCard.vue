@@ -85,23 +85,16 @@ function pick(o: Choice['options'][number], e: MouseEvent) {
 </script>
 <template>
   <section class="choice-card" :class="{ made: answer }" :data-choice="choice.id">
+    <!-- The question heads the card. Tap a word for its translation, as in the story. -->
     <div class="choice-head">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M6 3v6a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v4M18 3v6M6 21v-4" />
         <path d="m3 6 3-3 3 3M15 6l3-3 3 3" />
       </svg>
-      <span>{{
-        answer
-          ? 'Your choice'
-          : choice.blocks
-            ? 'The story waits for your choice'
-            : 'Your choice shapes the story'
-      }}</span>
+      <p class="choice-q" lang="de">
+        <span class="cs" :data-de="choice.de" :data-en="choice.en"><Tokens :text="choice.de" /></span>
+      </p>
     </div>
-    <!-- Tap a word for its translation, as in the story. -->
-    <p class="choice-q" lang="de">
-      <span class="cs" :data-de="choice.de" :data-en="choice.en"><Tokens :text="choice.de" /></span>
-    </p>
     <p v-if="answer" class="choice-a" lang="de">
       <span class="cs" :data-de="answer.de" :data-en="answer.en"><Tokens :text="answer.de" /></span>
     </p>
@@ -135,7 +128,7 @@ function pick(o: Choice['options'][number], e: MouseEvent) {
       </template>
       <div v-else-if="picked" class="choice-confirm">
         <p class="small">
-          Tap a word for its translation. You can choose only once, on all your synced devices.
+          You can choose only once, on all your synced devices.
           {{
             choice.blocks
               ? 'The story continues from your choice.'
@@ -150,7 +143,6 @@ function pick(o: Choice['options'][number], e: MouseEvent) {
           </button>
         </div>
       </div>
-      <p v-else class="small muted">Tap an option to choose it.</p>
     </template>
     <div v-if="status" class="choice-status" :class="status.state" role="status" aria-live="polite">
       <span class="choice-icon" aria-hidden="true">{{

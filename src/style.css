@@ -1501,15 +1501,13 @@ a:focus-visible {
 }
 .choice-head {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--accent);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  align-items: flex-start;
+  gap: 10px;
 }
 .choice-head svg {
+  flex: none;
+  margin-top: 0.3em;
+  color: var(--accent);
   width: 18px;
   height: 18px;
   fill: none;
@@ -1519,12 +1517,12 @@ a:focus-visible {
   stroke-linejoin: round;
 }
 .choice-card .choice-q {
-  margin: 8px 0 12px;
+  margin: 0;
   font-size: 1.1rem;
   font-weight: 600;
 }
 .choice-card .choice-a {
-  margin: -4px 0 0;
+  margin: 10px 0 0;
   padding-left: 12px;
   border-left: 2px solid var(--accent);
 }
