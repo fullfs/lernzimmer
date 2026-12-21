@@ -1269,23 +1269,23 @@ test('A blocking choice hides the rest until answered and the continuation arriv
   await p.clock.runFor(21000)
   await status.locator(':text-is("Die Bäume wachsen…")').waitFor()
 
-  // The writer continues the chapter after the answer.
+  // The writer continues the chapter after the answer, with the final message in the
+  // same revision: both appear at once and the progress message is gone.
   revision++
   delete chapter.unfinished
+  chapter.sentences[0].choice.result = {
+    de: 'Der Wald ist verflucht.',
+    en: 'The forest is cursed.',
+    state: 'failure',
+  }
   chapter.sentences = [...chapter.sentences, { de: 'Mia geht nach links.', en: 'Mia goes left.' }]
   await p.evaluate(() => window.dispatchEvent(new Event('online')))
   await p.locator('#reader .s:has-text("nach links")').waitFor()
+  assert.equal(
+    await card.locator('.choice-status.failure:has-text("Der Wald ist verflucht.")').count(),
+    1,
+  )
+  assert.equal(await card.locator('.choice-status.working').count(), 0)
   await p.getByText('The story continues', { exact: true }).waitFor()
   await p.locator('#reader .hint:text-is("Ende von Chapter 1")').waitFor()
-  // A working message gives way to the continuation; the final one stays.
-  assert.equal(await status.count(), 0)
-  answers = [
-    {
-      ...answers[0],
-      status: { de: 'Der Wald ist verflucht.', en: 'The forest is cursed.', state: 'failure' },
-    },
-  ]
-  await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-  await p.clock.runFor(21000)
-  await card.locator('.choice-status.failure:has-text("Der Wald ist verflucht.")').waitFor()
 })

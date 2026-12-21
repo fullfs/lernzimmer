@@ -89,13 +89,14 @@ The reader picks an option and confirms it. This needs sync on the device. Anoth
 With `"blocks": true` in the choice, the reader sees nothing after that sentence until they answer. Mark such a chapter `"unfinished": true`: it ends with "Fortsetzung folgt…", is shown as "To be continued" and never counts as read.
 
 1. Publish the chapter up to the blocking choice, with `unfinished`.
-2. After the answer (the `choice.made` event, or `GET /api/choices`), publish a new revision that keeps every earlier sentence as it was and adds the continuation after the choice.
-3. Drop `unfinished` when the chapter is complete.
+2. After the answer (the `choice.made` event, or `GET /api/choices`), optionally show progress messages (below) while writing the continuation for the chosen option.
+3. Publish a new revision that keeps every earlier sentence as it was, adds the continuation after the choice and sets the choice's `result`: the final message. Drop `unfinished` when the chapter is complete. The reader gets the text and the final message together.
 
 Messages under the answer keep the reader company while the continuation is written:
 
 - `waiting` in the choice (`{"de", "en"}`) shows right after the answer, such as "Der Kerker wird geladen…".
-- `PATCH /api/choices` (content key) with `chapter`, `choice`, `de`, `en` and `state` replaces it, or MCP `set_choice_status` does. Write it for the chosen option. While working on the continuation, use `"state": "working"`; that message gives way once the continuation is published. The final message uses `success` or `failure` and stays. An in-story failure such as "Der Kerker konnte nicht geladen werden." is allowed. `GET /api/choices` returns it as `status`, and a reset clears it.
+- `PATCH /api/choices` (content key) with `chapter`, `choice`, `de` and `en` replaces it with a progress message for the chosen option, such as "Die Monster werden erschaffen…"; so does MCP `set_choice_status`. `GET /api/choices` returns it as `status`, and a reset clears it. It gives way once the continuation is published.
+- `result` in the choice (`{"de", "en", "state": "success" | "failure"}`) is the final message. It is published with the continuation and stays. An in-story failure such as "Der Kerker konnte nicht geladen werden." is allowed.
 
 Open readers pick up a new revision within a minute, without leaving the chapter; any edit keeps the reader at the same sentence.
 

@@ -22,7 +22,17 @@ export const choice = z
       .strictObject({ de: text.max(200), en: text.max(200) })
       .optional()
       .describe(
-        'For a blocking choice: shown right after the answer, such as "Der Kerker wird geladen…". Later messages come from set_choice_status, written for the chosen option.',
+        'For a blocking choice: shown right after the answer, such as "Der Kerker wird geladen…". Progress messages for the chosen option come from set_choice_status.',
+      ),
+    result: z
+      .strictObject({
+        de: text.max(200),
+        en: text.max(200),
+        state: z.enum(['success', 'failure']),
+      })
+      .optional()
+      .describe(
+        'For a blocking choice: the final message under the answer, written for the chosen option, such as "Der Kerker ist bereit." (success) or an in-story "Der Kerker konnte nicht geladen werden." (failure). Add it in the same revision as the continuation, so both reach the reader together. It stays.',
       ),
     blocks: z
       .boolean()

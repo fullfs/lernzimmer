@@ -19,6 +19,8 @@ export interface Choice {
   blocks?: boolean
   // Shown under a blocking choice right after the answer.
   waiting?: { de: string; en: string }
+  // The final message, published together with the continuation.
+  result?: { de: string; en: string; state: 'success' | 'failure' }
 }
 interface Scene {
   h: string

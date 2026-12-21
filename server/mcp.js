@@ -55,7 +55,7 @@ const tools = [
   ),
   tool(
     'publish_chapter',
-    'Publish only on explicit user request. Send the complete chapter, never an excerpt. Use revision 0 for a new ID or the current revision for edits. Omitted glossary, words, ex and drills are preserved on edits. Covers are managed separately. Before writing the next chapter of a book, call list_choices and follow the answers of the reader. Add a choice only if the user agreed to it. Keep choice and option IDs on edits: recorded answers refer to them. A choice with blocks hides the rest of the chapter until answered: then publish with unfinished, and continue after the answer (see the choice.made event or list_choices) by appending sentences after the choice, never changing earlier ones. Fetch again on conflict.',
+    'Publish only on explicit user request. Send the complete chapter, never an excerpt. Use revision 0 for a new ID or the current revision for edits. Omitted glossary, words, ex and drills are preserved on edits. Covers are managed separately. Before writing the next chapter of a book, call list_choices and follow the answers of the reader. Add a choice only if the user agreed to it. Keep choice and option IDs on edits: recorded answers refer to them. A choice with blocks hides the rest of the chapter until answered: then publish with unfinished, and continue after the answer (see the choice.made event or list_choices) by appending sentences after the choice, never changing earlier ones; in that same revision add the result of the choice: the final message for the chosen option. Fetch again on conflict.',
     publication,
     true,
   ),
@@ -73,7 +73,7 @@ const tools = [
   ),
   tool(
     'set_choice_status',
-    'Show the reader a message under an answered blocking choice, written for the chosen option. While you write the continuation use state working, such as "Die Monster werden erschaffen…" (it replaces the choice\'s waiting text). With the continuation published, set the final message with state success or failure, such as "Der Kerker ist bereit." or an in-story "Der Kerker konnte nicht geladen werden."; it stays.',
+    'Show the reader a progress message under an answered blocking choice while you write the continuation, written for the chosen option, such as "Die Monster werden erschaffen…". It replaces the choice\'s waiting text. The final message is not set here: put it in the choice\'s result in the same publish_chapter revision as the continuation.',
     statusUpdate,
     true,
   ),
@@ -180,7 +180,7 @@ export async function handleMcp(req, res, run, authorized, covers, choices, even
     return res.status(200).end(JSON.stringify(await rpcEvents(req.body, { events, authorized, ...net })))
   }
   const server = new Server(
-    { name: 'lernzimmer', version: '1.7.0' },
+    { name: 'lernzimmer', version: '1.8.0' },
     { capabilities: { tools: {}, ...(events ? { events: {} } : {}) } },
   )
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }))

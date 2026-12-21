@@ -14,14 +14,10 @@ export const statusUpdate = target
       'In German, such as "Die Monster werden erschaffen…" or "Der Kerker konnte nicht geladen werden."',
     ),
     en: line,
-    state: z
-      .enum(['working', 'success', 'failure'])
-      .default('working')
-      .describe(
-        'working: progress while you write the continuation (hidden once it is published). success or failure: the final message, shown for good; it may fit the chosen option, even as an in-story failure.',
-      ),
   })
-  .describe("A message under the reader's answered choice, replacing the previous one.")
+  .describe(
+    "A progress message under the reader's answered blocking choice while the continuation is written. It replaces the previous one and gives way to the continuation and the choice's result.",
+  )
 
 export function choiceRepository(sql) {
   let ready
@@ -58,7 +54,7 @@ export function choiceRepository(sql) {
     if (action === 'status') {
       if (!(await run('read', { chapter, choice }))) return undefined
       const [row] = await sql`INSERT INTO lernzimmer_choice_status(chapter,choice,de,en,state)
-       VALUES (${chapter},${choice},${params.de},${params.en},${params.state})
+       VALUES (${chapter},${choice},${params.de},${params.en},'working')
        ON CONFLICT (chapter,choice) DO UPDATE SET de=excluded.de, en=excluded.en,
         state=excluded.state, updated_at=now()
        RETURNING chapter, choice, de, en, state`
@@ -135,7 +131,7 @@ export async function handleChoices(req, res, env, run, chapters, emit) {
     if (req.method === 'PATCH') {
       if (!editor) return fail(403, 'Content key required')
       const s = statusUpdate.safeParse(req.body)
-      if (!s.success) return fail(400, 'Give chapter, choice, de, en and optionally state')
+      if (!s.success) return fail(400, 'Give chapter, choice, de and en')
       const row = await run('status', s.data)
       return row ? res.status(200).json(row) : fail(404, 'Nothing chosen')
     }

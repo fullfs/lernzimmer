@@ -17,7 +17,7 @@ const item = {
 }
 const doc = {
   openapi: '3.1.0',
-  info: { title: 'Lernzimmer content', version: '1.7.0' },
+  info: { title: 'Lernzimmer content', version: '1.8.0' },
   servers: [{ url: 'https://lernzimmer-xi.vercel.app' }],
   components: {
     securitySchemes: { bearer: { type: 'http', scheme: 'bearer' } },
@@ -161,7 +161,7 @@ const doc = {
       patch: {
         operationId: 'setChoiceStatus',
         description:
-          'Show the reader a message under an answered blocking choice, written for the chosen option: state working while you write the continuation, then success or failure as the final message, which stays. Content key only.',
+          "Show the reader a progress message under an answered blocking choice while you write the continuation, written for the chosen option. The final message goes into the choice's result, in the same revision as the continuation. Content key only.",
         requestBody: { required: true, content: json({ $ref: '#/components/schemas/ChoiceStatus' }) },
         responses: {
           200: { description: 'Shown' },

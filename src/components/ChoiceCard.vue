@@ -22,12 +22,12 @@ const answer = computed(() => {
   return id ? (choice.options.find((o) => o.id === id) ?? { id, de: id, en: '' }) : undefined
 })
 // Under an answered blocking choice: the chapter's waiting text, then the writer's
-// messages. A working message gives way to the continuation; a final one stays.
+// progress messages, until the continuation arrives with the final message.
 const status = computed<Status | undefined>(() => {
   if (!answer.value || !choice.blocks) return undefined
+  // The final message comes in the same revision as the continuation.
+  if (continued) return choice.result
   const s = statusOf(chapter, choice.id)
-  if (s && s.state !== 'working') return s
-  if (continued) return undefined
   return (
     s ?? {
       de: choice.waiting?.de ?? '',
@@ -36,10 +36,8 @@ const status = computed<Status | undefined>(() => {
     }
   )
 })
-// Until the final message, look for news while the page is visible.
-const watching = computed(
-  () => !!answer.value && !!choice.blocks && (!status.value || status.value.state === 'working'),
-)
+// Until the continuation arrives, look for news while the page is visible.
+const watching = computed(() => !!answer.value && !!choice.blocks && !continued)
 let timer = 0
 function poll() {
   if (document.hidden) return

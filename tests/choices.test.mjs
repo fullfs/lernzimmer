@@ -135,9 +135,10 @@ test('A reader chooses once; only the content key resets the choice', async (t) 
     en: 'Loading…',
     state: 'working',
   })
-  await status({ de: 'Fehler!', en: 'Error!', state: 'failure' }, env.CONTENT_SECRET)
-  assert.equal((await request('GET')).value[0].status.state, 'failure')
-  assert.equal((await status({ de: 'x', en: 'x', state: 'maybe' }, env.CONTENT_SECRET)).code, 400)
+  await status({ de: 'Fast fertig…', en: 'Almost done…' }, env.CONTENT_SECRET)
+  assert.equal((await request('GET')).value[0].status.de, 'Fast fertig…')
+  // The final message belongs to the chapter revision, not to this call.
+  assert.equal((await status({ de: 'x', en: 'x', state: 'success' }, env.CONTENT_SECRET)).code, 400)
   assert.equal(
     (
       await request('PATCH', {
@@ -171,6 +172,8 @@ test('A blocking choice and an unfinished chapter are part of the chapter format
           de: 'Wohin?',
           en: 'Where?',
           blocks: true,
+          waiting: { de: 'Lädt…', en: 'Loading…' },
+          result: { de: 'Bereit.', en: 'Ready.', state: 'success' },
           options: [
             { id: 'l', de: 'Links.', en: 'Left.' },
             { id: 'r', de: 'Rechts.', en: 'Right.' },
@@ -181,4 +184,7 @@ test('A blocking choice and an unfinished chapter are part of the chapter format
   }
   assert.ok(chapter.safeParse(draft).success)
   assert.equal(chapter.safeParse({ ...draft, unfinished: 'yes' }).success, false)
+  const bad = structuredClone(draft)
+  bad.sentences[0].choice.result.state = 'working'
+  assert.equal(chapter.safeParse(bad).success, false)
 })
