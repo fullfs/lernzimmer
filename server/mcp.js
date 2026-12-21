@@ -4,7 +4,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprot
 import { z } from 'zod'
 import { publication, chapter, deletion } from './chapters.js'
 import { coverage, coverKey, coverTarget, coverUpload } from './covers.js'
-import { describe } from './choices.js'
+import { describe, statusUpdate } from './choices.js'
 import { challenge, scope, resource, issuer } from './oauth.js'
 import { rpcEvents } from './events.js'
 
@@ -19,7 +19,7 @@ function tool(name, description, schema, write = false, auth = write) {
   return {
     name,
     description,
-    inputSchema: z.toJSONSchema(schema),
+    inputSchema: z.toJSONSchema(schema, { io: 'input' }),
     securitySchemes,
     _meta: { securitySchemes },
     annotations: {
@@ -72,6 +72,12 @@ const tools = [
     true,
   ),
   tool(
+    'set_choice_status',
+    'Show the reader a message under an answered blocking choice, written for the chosen option. While you write the continuation use state working, such as "Die Monster werden erschaffen…" (it replaces the choice\'s waiting text). With the continuation published, set the final message with state success or failure, such as "Der Kerker ist bereit." or an in-story "Der Kerker konnte nicht geladen werden."; it stays.',
+    statusUpdate,
+    true,
+  ),
+  tool(
     'delete_chapter',
     'Remove one published chapter only on explicit user request. Use the exact ID and current revision from list_chapters. Never retry a conflict automatically. Historical revisions are retained.',
     deletion,
@@ -101,7 +107,14 @@ export async function callTool(name, args, run, authorized, covers, choices) {
       })
     }
     if (
-      !['publish_chapter', 'delete_chapter', 'list_choices', 'set_cover', 'remove_cover'].includes(name)
+      ![
+        'publish_chapter',
+        'delete_chapter',
+        'list_choices',
+        'set_cover',
+        'remove_cover',
+        'set_choice_status',
+      ].includes(name)
     )
       return result({ error: 'Unknown tool' }, true)
     if (!(await authorized()))
@@ -110,6 +123,10 @@ export async function callTool(name, args, run, authorized, covers, choices) {
         _meta: { 'mcp/www_authenticate': [challenge] },
       }
     if (name === 'list_choices') return result(await describe(await choices('list'), run))
+    if (name === 'set_choice_status') {
+      const row = await choices('status', statusUpdate.parse(args))
+      return row ? result(row) : result({ error: 'Nothing chosen yet' }, true)
+    }
     if (name === 'set_cover') {
       const { image, ...t } = coverUpload.parse(args)
       const row = await covers('write', { key: coverKey(t), image })
@@ -163,7 +180,7 @@ export async function handleMcp(req, res, run, authorized, covers, choices, even
     return res.status(200).end(JSON.stringify(await rpcEvents(req.body, { events, authorized, ...net })))
   }
   const server = new Server(
-    { name: 'lernzimmer', version: '1.6.0' },
+    { name: 'lernzimmer', version: '1.7.0' },
     { capabilities: { tools: {}, ...(events ? { events: {} } : {}) } },
   )
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }))

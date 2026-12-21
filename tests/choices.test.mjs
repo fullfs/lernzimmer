@@ -123,6 +123,34 @@ test('A reader chooses once; only the content key resets the choice', async (t) 
     history.map((r) => r.option),
     ['open', null, 'wait'],
   )
+
+  // The writer's messages under the answer: progress, then a final one.
+  const status = (body, key) => request('PATCH', { body: { ...target, ...body }, key })
+  assert.equal((await status({ de: 'Lädt…', en: 'Loading…' })).code, 403)
+  const working = await status({ de: 'Lädt…', en: 'Loading…' }, env.CONTENT_SECRET)
+  assert.equal(working.code, 200)
+  assert.equal(working.value.state, 'working')
+  assert.deepEqual((await request('GET')).value[0].status, {
+    de: 'Lädt…',
+    en: 'Loading…',
+    state: 'working',
+  })
+  await status({ de: 'Fehler!', en: 'Error!', state: 'failure' }, env.CONTENT_SECRET)
+  assert.equal((await request('GET')).value[0].status.state, 'failure')
+  assert.equal((await status({ de: 'x', en: 'x', state: 'maybe' }, env.CONTENT_SECRET)).code, 400)
+  assert.equal(
+    (
+      await request('PATCH', {
+        body: { chapter: 'one', choice: 'nope', de: 'x', en: 'x' },
+        key: env.CONTENT_SECRET,
+      })
+    ).code,
+    404,
+  )
+  await request('DELETE', { query: target, key: env.CONTENT_SECRET })
+  assert.equal((await status({ de: 'x', en: 'x' }, env.CONTENT_SECRET)).code, 404)
+  assert.equal((await pick('open')).code, 201)
+  assert.equal((await request('GET')).value[0].status, null)
 })
 
 test('A blocking choice and an unfinished chapter are part of the chapter format', () => {

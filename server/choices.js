@@ -7,6 +7,21 @@ import { chapter } from './chapters.js'
 const id = chapter.shape.id
 const target = z.strictObject({ chapter: id, choice: id })
 export const answer = target.extend({ option: id })
+const line = z.string().trim().min(1).max(200)
+export const statusUpdate = target
+  .extend({
+    de: line.describe(
+      'In German, such as "Die Monster werden erschaffen…" or "Der Kerker konnte nicht geladen werden."',
+    ),
+    en: line,
+    state: z
+      .enum(['working', 'success', 'failure'])
+      .default('working')
+      .describe(
+        'working: progress while you write the continuation (hidden once it is published). success or failure: the final message, shown for good; it may fit the chosen option, even as an in-story failure.',
+      ),
+  })
+  .describe("A message under the reader's answered choice, replacing the previous one.")
 
 export function choiceRepository(sql) {
   let ready
@@ -15,6 +30,12 @@ export function choiceRepository(sql) {
      chapter text NOT NULL, choice text NOT NULL, revision integer NOT NULL, option text,
      created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(chapter,choice,revision)
    )`
+      .then(
+        () => sql`CREATE TABLE IF NOT EXISTS lernzimmer_choice_status (
+     chapter text NOT NULL, choice text NOT NULL, de text NOT NULL, en text NOT NULL,
+     state text NOT NULL DEFAULT 'working', updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(chapter,choice)
+   )`,
+      )
       .then(() => true)
       .catch((e) => {
         ready = undefined
@@ -22,14 +43,26 @@ export function choiceRepository(sql) {
       })
     await ready
     if (action === 'list')
-      return sql`SELECT chapter, choice, option, created_at AS chosen_at FROM (
+      return sql`SELECT latest.chapter, latest.choice, option, created_at AS chosen_at,
+       CASE WHEN s.de IS NULL THEN NULL ELSE json_build_object('de', s.de, 'en', s.en, 'state', s.state) END AS status FROM (
        SELECT DISTINCT ON (chapter,choice) chapter,choice,option,created_at FROM lernzimmer_choices
-       ORDER BY chapter,choice,revision DESC) latest WHERE option IS NOT NULL ORDER BY chosen_at`
+       ORDER BY chapter,choice,revision DESC) latest
+       LEFT JOIN lernzimmer_choice_status s ON s.chapter=latest.chapter AND s.choice=latest.choice
+       WHERE option IS NOT NULL ORDER BY chosen_at`
     const { chapter, choice } = params
     if (action === 'read') {
       const [row] = await sql`SELECT option, created_at AS chosen_at FROM lernzimmer_choices
        WHERE chapter=${chapter} AND choice=${choice} ORDER BY revision DESC LIMIT 1`
       return row?.option ? { chapter, choice, ...row } : undefined
+    }
+    if (action === 'status') {
+      if (!(await run('read', { chapter, choice }))) return undefined
+      const [row] = await sql`INSERT INTO lernzimmer_choice_status(chapter,choice,de,en,state)
+       VALUES (${chapter},${choice},${params.de},${params.en},${params.state})
+       ON CONFLICT (chapter,choice) DO UPDATE SET de=excluded.de, en=excluded.en,
+        state=excluded.state, updated_at=now()
+       RETURNING chapter, choice, de, en, state`
+      return row
     }
     // choose writes only when nothing is chosen; reset only when something is.
     // Concurrent writers compete for the same primary key.
@@ -47,6 +80,8 @@ export function choiceRepository(sql) {
          HAVING (SELECT option FROM lernzimmer_choices WHERE chapter=${chapter} AND choice=${choice}
           ORDER BY revision DESC LIMIT 1) IS NOT NULL
          ON CONFLICT DO NOTHING RETURNING chapter, choice`
+    if (row && action === 'reset')
+      await sql`DELETE FROM lernzimmer_choice_status WHERE chapter=${chapter} AND choice=${choice}`
     return row
   }
 }
@@ -96,6 +131,13 @@ export async function handleChoices(req, res, env, run, chapters, emit) {
       if (!t.success) return fail(400, 'Give chapter and choice')
       const row = await run('reset', t.data)
       return row ? res.status(200).json(t.data) : fail(404, 'Nothing chosen')
+    }
+    if (req.method === 'PATCH') {
+      if (!editor) return fail(403, 'Content key required')
+      const s = statusUpdate.safeParse(req.body)
+      if (!s.success) return fail(400, 'Give chapter, choice, de, en and optionally state')
+      const row = await run('status', s.data)
+      return row ? res.status(200).json(row) : fail(404, 'Nothing chosen')
     }
     if (req.method !== 'POST') return fail(405, 'Method not allowed')
     if (!reader) return fail(403, 'Sync key required')

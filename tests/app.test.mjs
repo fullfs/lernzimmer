@@ -1204,6 +1204,7 @@ test('A blocking choice hides the rest until answered and the continuation arriv
           de: 'Wohin geht Mia?',
           en: 'Where does Mia go?',
           blocks: true,
+          waiting: { de: 'Der Wald wird geladen…', en: 'Loading the forest…' },
           options: [
             { id: 'links', de: 'Nach links.', en: 'To the left.' },
             { id: 'rechts', de: 'Nach rechts.', en: 'To the right.' },
@@ -1214,6 +1215,7 @@ test('A blocking choice hides the rest until answered and the continuation arriv
     ],
   }
   let answers = []
+  await p.clock.install()
   await p.addInitScript(() => localStorage.setItem('lz.sync.key', 'k'.repeat(40)))
   await p.route('https://lernzimmer-xi.vercel.app/api/sync', (route) =>
     route.fulfill({ json: { revision: 1, data: null } }),
@@ -1243,14 +1245,29 @@ test('A blocking choice hides the rest until answered and the continuation arriv
     2,
   )
 
+  // The writer trims the chapter to end at the choice; the open reader follows.
+  revision++
+  chapter.sentences = chapter.sentences.slice(0, 1)
+  await p.evaluate(() => window.dispatchEvent(new Event('online')))
+  await p.getByText('Chapter updated').waitFor()
+
   await card.locator('[data-act=choose]').click()
   const dialog = p.locator('.choice-dialog')
   await dialog.locator('[data-option=links]').click()
   await dialog.getByText('The story continues from your choice.').waitFor()
   await dialog.locator('[data-act=confirmChoice]').click()
   await dialog.waitFor({ state: 'hidden' })
-  await p.locator('#reader .s:has-text("Geheimer")').waitFor()
   await p.locator('#reader [data-hint=unfinished]:text-is("Fortsetzung folgt…")').waitFor()
+  const status = card.locator('.choice-status')
+  await status.locator(':text-is("Der Wald wird geladen…")').waitFor()
+  assert.match(await status.getAttribute('class'), /working/)
+
+  // The writer reports progress for this answer.
+  answers = [
+    { ...answers[0], status: { de: 'Die Bäume wachsen…', en: 'Growing trees…', state: 'working' } },
+  ]
+  await p.clock.runFor(21000)
+  await status.locator(':text-is("Die Bäume wachsen…")').waitFor()
 
   // The writer continues the chapter after the answer.
   revision++
@@ -1260,4 +1277,15 @@ test('A blocking choice hides the rest until answered and the continuation arriv
   await p.locator('#reader .s:has-text("nach links")').waitFor()
   await p.getByText('The story continues', { exact: true }).waitFor()
   await p.locator('#reader .hint:text-is("Ende von Chapter 1")').waitFor()
+  // A working message gives way to the continuation; the final one stays.
+  assert.equal(await status.count(), 0)
+  answers = [
+    {
+      ...answers[0],
+      status: { de: 'Der Wald ist verflucht.', en: 'The forest is cursed.', state: 'failure' },
+    },
+  ]
+  await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await p.clock.runFor(21000)
+  await card.locator('.choice-status.failure:has-text("Der Wald ist verflucht.")').waitFor()
 })

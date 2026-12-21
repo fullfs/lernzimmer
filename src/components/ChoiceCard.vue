@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import type { Choice } from '../content'
-import { answerOf, choose } from '../choices'
+import { answerOf, choose, refreshChoices, statusOf, type Status } from '../choices'
+import { refreshLibrary } from '../library'
 import { connected } from '../sync'
 import { useApp } from '../store'
-const { chapter, choice } = defineProps<{ chapter: string; choice: Choice }>()
+const { chapter, choice, continued } = defineProps<{
+  chapter: string
+  choice: Choice
+  // The chapter goes on after this choice.
+  continued: boolean
+}>()
 const a = useApp()
 const dialog = ref<HTMLDialogElement>()
 // Two steps: pick an option, then confirm it. The answer is final.
@@ -15,6 +21,40 @@ const answer = computed(() => {
   const id = answerOf(chapter, choice.id)
   return id ? (choice.options.find((o) => o.id === id) ?? { id, de: id, en: '' }) : undefined
 })
+// Under an answered blocking choice: the chapter's waiting text, then the writer's
+// messages. A working message gives way to the continuation; a final one stays.
+const status = computed<Status | undefined>(() => {
+  if (!answer.value || !choice.blocks) return undefined
+  const s = statusOf(chapter, choice.id)
+  if (s && s.state !== 'working') return s
+  if (continued) return undefined
+  return (
+    s ?? {
+      de: choice.waiting?.de ?? '',
+      en: choice.waiting?.en ?? 'The story is being written…',
+      state: 'working',
+    }
+  )
+})
+// Until the final message, look for news while the page is visible.
+const watching = computed(
+  () => !!answer.value && !!choice.blocks && (!status.value || status.value.state === 'working'),
+)
+let timer = 0
+function poll() {
+  if (document.hidden) return
+  void refreshChoices()
+  void refreshLibrary(a)
+}
+watch(
+  watching,
+  (on) => {
+    clearInterval(timer)
+    if (on) timer = window.setInterval(poll, 20000)
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => clearInterval(timer))
 async function open() {
   picked.value = null
   error.value = ''
@@ -62,6 +102,15 @@ async function confirm() {
         Connect sync in Settings</button
       >.
     </p>
+    <div v-if="status" class="choice-status" :class="status.state" role="status" aria-live="polite">
+      <span class="choice-icon" aria-hidden="true">{{
+        status.state === 'success' ? '✓' : status.state === 'failure' ? '✕' : ''
+      }}</span>
+      <span class="choice-msg">
+        <span v-if="status.de" lang="de">{{ status.de }}</span>
+        <span class="small muted">{{ status.en }}</span>
+      </span>
+    </div>
     <dialog ref="dialog" class="choice-dialog" @click.self="close" @cancel.prevent="close">
       <div class="choice-body">
         <template v-if="!picked">

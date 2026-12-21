@@ -49,6 +49,7 @@ Connect a remote Streamable HTTP client to `https://lernzimmer-xi.vercel.app/api
 - `get_chapter` takes an ID and optionally a zero-based start, limit and includeGlossary. Follow next until it is null before editing.
 - `list_covers` shows which cover each chapter displays. `set_cover` takes `book` or `chapter` and `image` as a data URL; `remove_cover` takes `book` or `chapter`. Both need the same authorization as writing.
 - `list_choices` returns the reader's choices. It needs the same authorization as writing.
+- `set_choice_status` shows a message under an answered blocking choice (see below). It needs the same authorization as writing.
 - MCP Events (webhook delivery, as in OpenAI's MCP Events): `events/list` offers `choice.made` and `chapter.finished`, each with an optional `book` filter. `events/subscribe` needs the same authorization as writing. It verifies the callback with a challenge, and the subscription lasts until `refreshBefore` (a day by default, at most a week). After each reader choice the server POSTs a Standard Webhooks signed event whose `data` has `book`, `chapter`, `choice`, `option`, `chosen_at`, `question` and `answer`. When sync records a chapter read to its end, `chapter.finished` carries `book`, `series`, `chapter`, `num`, `title`, `finished_at` and `next` (the next published chapter or null). A first sync, or more than three chapters at once (a restored backup), sends none. `events/unsubscribe` stops delivery.
 - `publish_chapter` takes the same revision and chapter fields as REST. Send all sentences and wait for explicit user approval before publishing. The server preserves an omitted glossary, words or exercises on an update. A conflict requires reading the latest revision again.
 
@@ -90,6 +91,11 @@ With `"blocks": true` in the choice, the reader sees nothing after that sentence
 1. Publish the chapter up to the blocking choice, with `unfinished`.
 2. After the answer (the `choice.made` event, or `GET /api/choices`), publish a new revision that keeps every earlier sentence as it was and adds the continuation after the choice.
 3. Drop `unfinished` when the chapter is complete.
+
+Messages under the answer keep the reader company while the continuation is written:
+
+- `waiting` in the choice (`{"de", "en"}`) shows right after the answer, such as "Der Kerker wird geladen…".
+- `PATCH /api/choices` (content key) with `chapter`, `choice`, `de`, `en` and `state` replaces it, or MCP `set_choice_status` does. Write it for the chosen option. While working on the continuation, use `"state": "working"`; that message gives way once the continuation is published. The final message uses `success` or `failure` and stays. An in-story failure such as "Der Kerker konnte nicht geladen werden." is allowed. `GET /api/choices` returns it as `status`, and a reset clears it.
 
 Open readers pick up a new revision within a minute, without leaving the chapter; any edit keeps the reader at the same sentence.
 

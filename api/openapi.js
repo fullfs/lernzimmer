@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { publication } from '../server/chapters.js'
 import { upload } from '../server/covers.js'
-import { answer } from '../server/choices.js'
+import { answer, statusUpdate } from '../server/choices.js'
 const json = (schema) => ({ 'application/json': { schema } })
 const version = { type: 'integer', minimum: 1 }
 const fields = { id: { type: 'string' }, revision: version }
@@ -17,7 +17,7 @@ const item = {
 }
 const doc = {
   openapi: '3.1.0',
-  info: { title: 'Lernzimmer content', version: '1.4.0' },
+  info: { title: 'Lernzimmer content', version: '1.7.0' },
   servers: [{ url: 'https://lernzimmer-xi.vercel.app' }],
   components: {
     securitySchemes: { bearer: { type: 'http', scheme: 'bearer' } },
@@ -25,6 +25,7 @@ const doc = {
       Publication: z.toJSONSchema(publication),
       Cover: z.toJSONSchema(upload),
       Answer: z.toJSONSchema(answer),
+      ChoiceStatus: z.toJSONSchema(statusUpdate, { io: 'input' }),
     },
   },
   security: [{ bearer: [] }],
@@ -155,6 +156,17 @@ const doc = {
           403: { description: 'Sync key required' },
           409: { description: 'Already chosen; returns the recorded option' },
           422: { description: 'Unknown choice or option' },
+        },
+      },
+      patch: {
+        operationId: 'setChoiceStatus',
+        description:
+          'Show the reader a message under an answered blocking choice, written for the chosen option: state working while you write the continuation, then success or failure as the final message, which stays. Content key only.',
+        requestBody: { required: true, content: json({ $ref: '#/components/schemas/ChoiceStatus' }) },
+        responses: {
+          200: { description: 'Shown' },
+          403: { description: 'Content key required' },
+          404: { description: 'Nothing chosen' },
         },
       },
       delete: {

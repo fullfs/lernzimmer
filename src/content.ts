@@ -17,6 +17,8 @@ export interface Choice {
   options: { id: string; de: string; en: string }[]
   // The rest of the chapter stays hidden until the reader answers.
   blocks?: boolean
+  // Shown under a blocking choice right after the answer.
+  waiting?: { de: string; en: string }
 }
 interface Scene {
   h: string

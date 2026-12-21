@@ -75,13 +75,19 @@ test('MCP discovery, anonymous reading, PKCE consent, publication and token rota
     return data.result
   }
   const list = await rpc('tools/list', {})
-  assert.equal(list.tools.length, 8)
-  for (const name of ['set_cover', 'remove_cover']) {
+  assert.equal(list.tools.length, 9)
+  for (const name of ['set_cover', 'remove_cover', 'set_choice_status']) {
     const t = list.tools.find((t) => t.name === name)
     assert.equal(t.securitySchemes[0].type, 'oauth2')
     assert.equal(t.inputSchema.type, 'object')
   }
   assert.equal(list.tools.find((t) => t.name === 'list_choices').securitySchemes[0].type, 'oauth2')
+  assert.deepEqual(list.tools.find((t) => t.name === 'set_choice_status').inputSchema.required, [
+    'chapter',
+    'choice',
+    'de',
+    'en',
+  ])
   assert.equal(list.tools.find((t) => t.name === 'publish_chapter').securitySchemes[0].type, 'oauth2')
   const chapter = {
     id: 'demo',

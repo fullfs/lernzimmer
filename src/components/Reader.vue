@@ -219,6 +219,7 @@ onBeforeUnmount(() => {
           v-if="t.sents[p.at(-1)!].choice"
           :chapter="t.id"
           :choice="t.sents[p.at(-1)!].choice!"
+          :continued="p.at(-1)! < t.sents.length - 1"
         />
       </template>
     </template>

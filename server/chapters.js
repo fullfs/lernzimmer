@@ -18,6 +18,12 @@ export const choice = z
       .min(2)
       .max(6)
       .refine((o) => unique(o.map((x) => x.id)), 'Option IDs must be unique'),
+    waiting: z
+      .strictObject({ de: text.max(200), en: text.max(200) })
+      .optional()
+      .describe(
+        'For a blocking choice: shown right after the answer, such as "Der Kerker wird geladen…". Later messages come from set_choice_status, written for the chosen option.',
+      ),
     blocks: z
       .boolean()
       .optional()
