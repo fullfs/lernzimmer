@@ -4,7 +4,8 @@ import { coverRepository } from '../server/covers.js'
 import { choiceRepository } from '../server/choices.js'
 import { tokens } from '../server/oauth.js'
 import { handleMcp } from '../server/mcp.js'
-let sql, run, covers, choices
+import { eventRepository } from '../server/events.js'
+let sql, run, covers, choices, events
 const db = () => (sql ??= neon(process.env.DATABASE_URL))
 export default function mcp(req, res) {
   return handleMcp(
@@ -17,5 +18,6 @@ export default function mcp(req, res) {
     },
     (...args) => (covers ??= coverRepository(db()))(...args),
     (...args) => (choices ??= choiceRepository(db()))(...args),
+    (...args) => (events ??= eventRepository(db()))(...args),
   )
 }

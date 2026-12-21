@@ -6,6 +6,7 @@ import { publication, chapter, deletion } from './chapters.js'
 import { coverage, coverKey, coverTarget, coverUpload } from './covers.js'
 import { describe } from './choices.js'
 import { challenge, scope, resource, issuer } from './oauth.js'
+import { rpcEvents } from './events.js'
 
 const read = z.strictObject({
   id: chapter.shape.id,
@@ -144,7 +145,7 @@ export async function callTool(name, args, run, authorized, covers, choices) {
   }
 }
 
-export async function handleMcp(req, res, run, authorized, covers, choices) {
+export async function handleMcp(req, res, run, authorized, covers, choices, events, net = {}) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
@@ -155,7 +156,16 @@ export async function handleMcp(req, res, run, authorized, covers, choices) {
     ![issuer, 'https://chatgpt.com', 'https://claude.ai'].includes(req.headers.origin)
   )
     return res.status(403).end()
-  const server = new Server({ name: 'lernzimmer', version: '1.4.0' }, { capabilities: { tools: {} } })
+  // MCP Events are not in the SDK: answer them as plain JSON-RPC.
+  if (events && typeof req.body?.method === 'string' && req.body.method.startsWith('events/')) {
+    if (req.body.id === undefined) return res.status(202).end()
+    res.setHeader('Content-Type', 'application/json')
+    return res.status(200).end(JSON.stringify(await rpcEvents(req.body, { events, authorized, ...net })))
+  }
+  const server = new Server(
+    { name: 'lernzimmer', version: '1.5.0' },
+    { capabilities: { tools: {}, ...(events ? { events: {} } : {}) } },
+  )
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }))
   server.setRequestHandler(CallToolRequestSchema, ({ params }) =>
     callTool(params.name, params.arguments ?? {}, run, authorized, covers, choices),

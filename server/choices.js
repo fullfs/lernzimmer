@@ -72,7 +72,7 @@ export async function describe(rows, chapters) {
 }
 
 const digest = (s) => createHash('sha256').update(s).digest()
-export async function handleChoices(req, res, env, run, chapters) {
+export async function handleChoices(req, res, env, run, chapters, emit) {
   res.setHeader('Cache-Control', 'private, no-store')
   if (req.method === 'OPTIONS') return res.status(204).end()
   const fail = (status, error, extra) => res.status(status).json({ error, ...extra })
@@ -108,7 +108,14 @@ export async function handleChoices(req, res, env, run, chapters) {
     const q = c?.sentences.find((s) => s.choice?.id === a.choice)?.choice
     if (!q?.options.some((o) => o.id === a.option)) return fail(422, 'Unknown choice or option')
     const row = await run('choose', a)
-    if (row) return res.status(201).json(row)
+    if (row) {
+      // Subscribers (MCP Events) learn about the answer; delivery never blocks the reader's result.
+      if (emit)
+        await describe([row], chapters)
+          .then(([d]) => emit({ ...d, chosen_at: new Date(d.chosen_at).toISOString() }))
+          .catch(() => {})
+      return res.status(201).json(row)
+    }
     const current = await run('read', a)
     return fail(409, 'Already chosen', { option: current?.option ?? null })
   } catch {
