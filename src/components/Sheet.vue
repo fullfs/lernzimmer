@@ -23,7 +23,7 @@ function whole() {
     a.sheet = {
       ...s.value,
       whole: true,
-      target: s.value.target?.closest<HTMLElement>('.s') ?? undefined,
+      target: s.value.target?.closest<HTMLElement>('.s, .cs') ?? undefined,
     }
 }
 watch(

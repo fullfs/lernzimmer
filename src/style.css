@@ -519,11 +519,13 @@ h3 {
 .reader p {
   margin: 0 0 0.75em;
 }
-.reader .s {
+.reader .s,
+.reader .cs {
   border-radius: 6px;
   transition: background 0.2s;
 }
-.reader .s.son {
+.reader .s.son,
+.reader .cs.son {
   background: var(--hl2);
 }
 .reader .s.flash {

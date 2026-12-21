@@ -1156,6 +1156,11 @@ test('A reader choice takes two steps, is saved once with sync and shows the ans
   await p.waitForSelector('#sheet.on')
   await p.click('[data-act=sent]')
   assert.equal(await p.locator('#sheet .ru').innerText(), 'She opens the door.')
+  // The whole option is highlighted like a story sentence.
+  await p.waitForFunction(() => {
+    const el = document.querySelector('[data-option=open] .cs')
+    return el.classList.contains('son') && getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)'
+  })
   // Another option is picked by its first tap; the sheet closes.
   await card.locator('[data-option=wait]').click()
   await card.locator('.option.picked[data-option=wait]').waitFor()
