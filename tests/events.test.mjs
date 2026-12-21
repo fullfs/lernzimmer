@@ -5,7 +5,8 @@ import { PGlite } from '@electric-sql/pglite'
 import { handleMcp } from '../server/mcp.js'
 import { repository } from '../server/chapters.js'
 import { choiceRepository, handleChoices } from '../server/choices.js'
-import { eventRepository, emitChoice } from '../server/events.js'
+import { eventRepository, emitChoice, emitFinished, handleEvents } from '../server/events.js'
+import { handleSync, postgres } from '../server/sync.js'
 
 function response() {
   return {
@@ -91,7 +92,7 @@ test('MCP Events: subscribe with a verified webhook and receive signed reader ch
   const { events: catalog } = (await rpc('events/list', {})).result
   assert.deepEqual(
     catalog.map((e) => e.name),
-    ['choice.made'],
+    ['choice.made', 'chapter.finished'],
   )
   assert.deepEqual(catalog[0].delivery, ['webhook'])
   assert.equal(catalog[0].inputSchema.type, 'object')
@@ -205,4 +206,78 @@ test('MCP Events: subscribe with a verified webhook and receive signed reader ch
   received.length = 0
   await emitChoice({ ...event.data }, events, send)
   assert.equal(received.length, 0)
+})
+
+test('MCP Events: chapter.finished when sync records a chapter read to its end', async (t) => {
+  const db = new PGlite()
+  t.after(() => db.close())
+  const sql = async (parts, ...values) =>
+    (
+      await db.query(
+        parts.reduce((q, p, i) => q + '$' + i + p),
+        values,
+      )
+    ).rows
+  const chapters = repository(sql),
+    events = eventRepository(sql),
+    store = postgres(sql)
+  const secret = 'whsec_' + randomBytes(32).toString('base64')
+  const received = []
+  const send = async (url, init) => {
+    const body = JSON.parse(init.body)
+    received.push(body)
+    return new Response(JSON.stringify(body.type ? { challenge: body.challenge } : {}))
+  }
+  const resolve = async () => [{ address: '93.184.216.34' }]
+  const sub = await handleEvents(
+    'events/subscribe',
+    {
+      name: 'chapter.finished',
+      arguments: { book: 'bk' },
+      delivery: { mode: 'webhook', url: 'https://receiver.example.com/hook', secret },
+    },
+    { events, authorized: async () => true, send, resolve },
+  )
+  assert.match(sub.id, /^sub_/)
+  const base = { book: 'bk', series: 'S', genre: 'A2', sentences: [{ de: 'Ja.', en: 'Yes.' }] }
+  for (const [id, num, title] of [
+    ['one', 1, 'Eins'],
+    ['two', 2, 'Zwei'],
+  ])
+    await chapters('write', { id, revision: 0, chapter: { ...base, id, num, title } })
+
+  const key = 's'.repeat(40)
+  let revision = 0
+  async function put(seen) {
+    const res = response()
+    const data = { read: { pos: {}, seen, done: {} }, words: {}, vprog: {}, drills: {} }
+    await handleSync(
+      {
+        method: 'PUT',
+        headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
+        body: { revision, data },
+      },
+      res,
+      key,
+      () => store,
+      (ids) => emitFinished(ids, chapters, events, send),
+    )
+    assert.equal(res.code, 200)
+    revision = res.body.revision
+  }
+  received.length = 0
+  await put({ one: 2 })
+  assert.equal(received.length, 0, 'the first write announces nothing')
+  await put({ one: 2, two: 1 })
+  assert.equal(received.length, 0)
+  await put({ one: 2, two: 2 })
+  assert.equal(received.length, 1)
+  assert.equal(received[0].name, 'chapter.finished')
+  assert.equal(received[0].data.chapter, 'two')
+  assert.equal(received[0].data.next, null)
+  await put({ one: 1, two: 2 })
+  await put({ one: 2, two: 2 })
+  assert.equal(received.length, 2)
+  assert.deepEqual(received[1].data.next, { chapter: 'two', num: 2, title: 'Zwei' })
+  assert.equal(received[1].data.title, 'Eins')
 })

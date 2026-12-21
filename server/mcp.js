@@ -163,7 +163,7 @@ export async function handleMcp(req, res, run, authorized, covers, choices, even
     return res.status(200).end(JSON.stringify(await rpcEvents(req.body, { events, authorized, ...net })))
   }
   const server = new Server(
-    { name: 'lernzimmer', version: '1.5.0' },
+    { name: 'lernzimmer', version: '1.6.0' },
     { capabilities: { tools: {}, ...(events ? { events: {} } : {}) } },
   )
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }))

@@ -52,7 +52,16 @@ function valid(data) {
   )
 }
 
-export async function handleSync(req, res, secret, connect) {
+// Chapters read to the end in this write but not before. A first write or a large
+// jump (a restored backup) announces nothing.
+function newlyFinished(before, data) {
+  const was = before?.data?.read?.seen
+  if (!was) return []
+  const ids = Object.keys(data.read.seen).filter((id) => data.read.seen[id] === 2 && was[id] !== 2)
+  return ids.length <= 3 ? ids : []
+}
+
+export async function handleSync(req, res, secret, connect, finished) {
   res.setHeader('Cache-Control', 'private, no-store')
   if (req.method === 'OPTIONS') return res.status(204).end()
   const fail = (status, error) => res.status(status).json({ error })
@@ -75,8 +84,12 @@ export async function handleSync(req, res, secret, connect) {
     if (!Number.isInteger(revision) || revision < 0 || revision >= 2147483647 || !valid(data))
       return fail(400, 'Invalid progress')
     if (Buffer.byteLength(JSON.stringify(data)) > 1048576) return fail(413, 'Progress too large')
+    const before = finished ? await connect().read() : null
     const result = await connect().write(revision, data)
     if (!result) return fail(409, 'Revision conflict')
+    // The write matched this revision, so `before` is exactly what it replaced.
+    const ids = before?.revision === revision ? newlyFinished(before, data) : []
+    if (ids.length) await finished(ids).catch(() => {})
     return res.status(200).json(result)
   } catch {
     return fail(503, 'Sync unavailable')

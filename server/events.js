@@ -9,9 +9,9 @@ import { chapter } from './chapters.js'
 const id = chapter.shape.id
 const text = z.object({ de: z.string(), en: z.string() })
 const filter = z.strictObject({
-  book: id.optional().describe('Only choices in chapters of this book'),
+  book: id.optional().describe('Only events in chapters of this book'),
 })
-const payload = z.object({
+const choicePayload = z.object({
   book: z.string().nullable(),
   chapter: z.string(),
   choice: z.string(),
@@ -20,6 +20,16 @@ const payload = z.object({
   question: text.nullable(),
   answer: text.nullable(),
 })
+const ref = z.object({ chapter: z.string(), num: z.number().int(), title: z.string() })
+const finishedPayload = z.object({
+  book: z.string().nullable(),
+  series: z.string(),
+  chapter: z.string(),
+  num: z.number().int(),
+  title: z.string(),
+  finished_at: z.string(),
+  next: ref.nullable().describe('The next published chapter of the book, or null if none yet'),
+})
 export const catalog = [
   {
     name: 'choice.made',
@@ -27,11 +37,20 @@ export const catalog = [
       "The reader answered a choice in a chapter. Each choice is answered once. The next chapter of the book should follow the answer; publish only on the user's instructions.",
     delivery: ['webhook'],
     inputSchema: z.toJSONSchema(filter),
-    payloadSchema: z.toJSONSchema(payload),
+    payloadSchema: z.toJSONSchema(choicePayload),
+  },
+  {
+    name: 'chapter.finished',
+    description:
+      "The reader read a chapter to its end. next tells whether the following chapter is already published; if not, the user may want a draft of it. Publish only on the user's instructions.",
+    delivery: ['webhook'],
+    inputSchema: z.toJSONSchema(filter),
+    payloadSchema: z.toJSONSchema(finishedPayload),
   },
 ]
+const names = catalog.map((e) => e.name)
 const subscription = z.strictObject({
-  name: z.literal('choice.made'),
+  name: z.enum(names),
   arguments: filter.default({}),
   delivery: z.strictObject({
     mode: z.literal('webhook'),
@@ -240,21 +259,10 @@ export async function rpcEvents(body, context) {
 }
 
 // Deliver one event to every matching subscription; failures never reach the reader.
-export async function emitChoice(data, events, send = fetch) {
-  const subs = await events('active', { name: 'choice.made' })
-  const eventId =
-    'evt_' +
-    createHash('sha256')
-      .update(`${data.chapter}/${data.choice}/${data.chosen_at}`)
-      .digest('base64url')
-      .slice(0, 32)
-  const body = JSON.stringify({
-    eventId,
-    name: 'choice.made',
-    timestamp: new Date().toISOString(),
-    data,
-    cursor: null,
-  })
+export async function emit(name, data, key, events, send = fetch) {
+  const subs = await events('active', { name })
+  const eventId = 'evt_' + createHash('sha256').update(`${name}/${key}`).digest('base64url').slice(0, 32)
+  const body = JSON.stringify({ eventId, name, timestamp: new Date().toISOString(), data, cursor: null })
   await Promise.all(
     subs
       .filter((s) => {
@@ -272,4 +280,27 @@ export async function emitChoice(data, events, send = fetch) {
         }
       }),
   )
+}
+export const emitChoice = (data, events, send) =>
+  emit('choice.made', data, `${data.chapter}/${data.choice}/${data.chosen_at}`, events, send)
+
+// Chapters newly read to the end, with the next published chapter of their book.
+export async function emitFinished(ids, chapters, events, send) {
+  const list = await chapters('list')
+  const finished_at = new Date().toISOString()
+  for (const id of ids) {
+    const c = list.find((c) => c.id === id)
+    if (!c) continue
+    const n = list.filter((o) => o.series === c.series && o.num > c.num).sort((a, b) => a.num - b.num)[0]
+    const data = {
+      book: c.book ?? null,
+      series: c.series,
+      chapter: c.id,
+      num: c.num,
+      title: c.title,
+      finished_at,
+      next: n ? { chapter: n.id, num: n.num, title: n.title } : null,
+    }
+    await emit('chapter.finished', data, `${id}/${finished_at}`, events, send)
+  }
 }
