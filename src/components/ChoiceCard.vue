@@ -141,7 +141,13 @@ function pick(o: Choice['options'][number], e: MouseEvent) {
         status.state === 'success' ? '✓' : status.state === 'failure' ? '✕' : ''
       }}</span>
       <span class="choice-msg">
-        <span v-if="status.de" class="cs" lang="de" :data-de="status.de" :data-en="status.en"
+        <span
+          v-if="status.de"
+          class="cs"
+          lang="de"
+          :data-de="status.de"
+          :data-en="status.en"
+          :data-gloss="status.glossary?.length ? JSON.stringify(status.glossary) : undefined"
           ><Tokens :text="status.de"
         /></span>
         <span v-else class="small muted">{{ status.en }}</span>

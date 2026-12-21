@@ -134,9 +134,18 @@ test('A reader chooses once; only the content key resets the choice', async (t) 
     de: 'Lädt…',
     en: 'Loading…',
     state: 'working',
+    glossary: [],
   })
-  await status({ de: 'Fast fertig…', en: 'Almost done…' }, env.CONTENT_SECRET)
-  assert.equal((await request('GET')).value[0].status.de, 'Fast fertig…')
+  // A message brings translations for its words.
+  const words = [{ de: 'fertig', en: 'done, ready' }]
+  await status({ de: 'Fast fertig…', en: 'Almost done…', glossary: words }, env.CONTENT_SECRET)
+  const latest = (await request('GET')).value[0].status
+  assert.equal(latest.de, 'Fast fertig…')
+  assert.deepEqual(latest.glossary, words)
+  assert.equal(
+    (await status({ de: 'x', en: 'x', glossary: [{ de: 'x' }] }, env.CONTENT_SECRET)).code,
+    400,
+  )
   // The final message belongs to the chapter revision, not to this call.
   assert.equal((await status({ de: 'x', en: 'x', state: 'success' }, env.CONTENT_SECRET)).code, 400)
   assert.equal(

@@ -17,7 +17,7 @@ const item = {
 }
 const doc = {
   openapi: '3.1.0',
-  info: { title: 'Lernzimmer content', version: '1.8.0' },
+  info: { title: 'Lernzimmer content', version: '1.9.0' },
   servers: [{ url: 'https://lernzimmer-xi.vercel.app' }],
   components: {
     securitySchemes: { bearer: { type: 'http', scheme: 'bearer' } },

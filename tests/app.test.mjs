@@ -1285,10 +1285,22 @@ test('A blocking choice hides the rest until answered and the continuation arriv
 
   // The writer reports progress for this answer.
   answers = [
-    { ...answers[0], status: { de: 'Die Bäume wachsen…', en: 'Growing trees…', state: 'working' } },
+    {
+      ...answers[0],
+      status: {
+        de: 'Die Bäume wachsen…',
+        en: 'Growing trees…',
+        state: 'working',
+        glossary: [{ de: 'wachsen', en: 'to grow', forms: ['wächst'] }],
+      },
+    },
   ]
   await p.clock.runFor(11000)
   await status.locator('.cs[data-de="Die Bäume wachsen…"]').waitFor()
+  // Its words translate from the glossary that came with it.
+  await status.locator('.w:text-is("wachsen")').click()
+  await p.waitForSelector('#sheet.on')
+  assert.equal(await p.locator('#sheet .ru').innerText(), 'to grow')
 
   // A hidden page sends nothing; coming back checks at once.
   await p.evaluate(() => Object.defineProperty(document, 'hidden', { value: true, configurable: true }))

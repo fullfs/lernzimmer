@@ -42,7 +42,7 @@ export const choice = z
       ),
   })
   .describe(
-    'A choice the reader makes after this sentence. It is recorded once per sync profile. Without blocks it does not change this chapter, and later chapters can follow it.',
+    'A choice the reader makes after this sentence. It is recorded once per sync profile. Without blocks it does not change this chapter, and later chapters can follow it. Put the words of the question, options, waiting and result in the chapter glossary, so the reader can tap them.',
   )
 const sentence = pair.extend({
   paragraph: z.boolean().optional().describe('Start a new paragraph before this sentence.'),

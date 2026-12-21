@@ -94,8 +94,8 @@ With `"blocks": true` in the choice, the reader sees nothing after that sentence
 
 Messages under the answer keep the reader company while the continuation is written:
 
-- `waiting` in the choice (`{"de", "en"}`) shows right after the answer, such as "Der Kerker wird geladen…".
-- `PATCH /api/choices` (content key) with `chapter`, `choice`, `de` and `en` replaces it with a progress message for the chosen option, such as "Die Monster werden erschaffen…"; so does MCP `set_choice_status`. `GET /api/choices` returns it as `status`, and a reset clears it. It gives way once the continuation is published.
+- `waiting` in the choice (`{"de", "en"}`) shows right after the answer, such as "Der Kerker wird geladen…". Put the words of the question, options, `waiting` and `result` in the chapter glossary.
+- `PATCH /api/choices` (content key) with `chapter`, `choice`, `de` and `en` replaces it with a progress message for the chosen option, such as "Die Monster werden erschaffen…"; so does MCP `set_choice_status`. Add `glossary` (as in a chapter: `de`, `en`, optional `forms`) with the words of the message, so the reader can tap them. `GET /api/choices` returns it as `status`, and a reset clears it. It gives way once the continuation is published.
 - `result` in the choice (`{"de", "en", "state": "success" | "failure"}`) is the final message. It is published with the continuation and stays. An in-story failure such as "Der Kerker konnte nicht geladen werden." is allowed.
 
 Open readers pick up a new revision within a minute, without leaving the chapter; any edit keeps the reader at the same sentence.

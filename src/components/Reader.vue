@@ -10,6 +10,20 @@ import ChoiceCard from './ChoiceCard.vue'
 const { chapter: t } = defineProps<{ chapter: Chapter }>()
 const a = useApp()
 const reader = ref<HTMLElement>()
+// A choice message can bring its own word translations.
+function own(word: string, gloss?: string): [string, string] | undefined {
+  if (!gloss) return
+  try {
+    const low = word.toLowerCase()
+    const entries: { de: string; en: string; forms?: string[] }[] = JSON.parse(gloss)
+    const hit = entries.find((e) =>
+      [e.de, e.de.replace(/^(der|die|das) /, ''), ...(e.forms ?? [])].some(
+        (f) => f.toLowerCase() === low,
+      ),
+    )
+    return hit && [hit.de, hit.en]
+  } catch {}
+}
 // A blocking choice without an answer hides the rest of the chapter.
 const stop = computed(() => {
   const i = t.sents.findIndex((s) => s.choice?.blocks && !answerOf(t.id, s.choice.id))
@@ -36,7 +50,7 @@ function tap(e: MouseEvent) {
     ? { de: el.dataset.de!, ru: el.dataset.en!, ph: [] }
     : t.sents[Number(el.dataset.i)]
   const word = w.textContent!
-  const [de, ru, u] = lookup(word, t) ?? [word, 'Not in the glossary']
+  const [de, ru, u] = own(word, el.dataset.gloss) ?? lookup(word, t) ?? [word, 'Not in the glossary']
   const whole = last === w && Date.now() - time < 380
   last = whole ? undefined : w
   time = Date.now()

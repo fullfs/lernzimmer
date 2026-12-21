@@ -73,7 +73,7 @@ const tools = [
   ),
   tool(
     'set_choice_status',
-    'Show the reader a progress message under an answered blocking choice while you write the continuation, written for the chosen option, such as "Die Monster werden erschaffen…". It replaces the choice\'s waiting text. The final message is not set here: put it in the choice\'s result in the same publish_chapter revision as the continuation.',
+    'Show the reader a progress message under an answered blocking choice while you write the continuation, written for the chosen option, such as "Die Monster werden erschaffen…". It replaces the choice\'s waiting text. Add a glossary with the words of the message, so the reader can tap them. The final message is not set here: put it in the choice\'s result in the same publish_chapter revision as the continuation.',
     statusUpdate,
     true,
   ),
@@ -180,7 +180,7 @@ export async function handleMcp(req, res, run, authorized, covers, choices, even
     return res.status(200).end(JSON.stringify(await rpcEvents(req.body, { events, authorized, ...net })))
   }
   const server = new Server(
-    { name: 'lernzimmer', version: '1.8.0' },
+    { name: 'lernzimmer', version: '1.9.0' },
     { capabilities: { tools: {}, ...(events ? { events: {} } : {}) } },
   )
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }))

@@ -7,7 +7,13 @@ const endpoint = 'https://lernzimmer-xi.vercel.app/api/choices'
 const storeName = 'lz.choices'
 export const chosen = reactive<Record<string, string>>({})
 // The writer's message under an answered choice, by "chapter/choice".
-export type Status = { de: string; en: string; state: 'working' | 'success' | 'failure' }
+export type Status = {
+  de: string
+  en: string
+  state: 'working' | 'success' | 'failure'
+  // Word translations for the message, as in a chapter glossary.
+  glossary?: { de: string; en: string; forms?: string[] }[]
+}
 const statuses = reactive<Record<string, Status>>({})
 const statusName = 'lz.choices.status'
 const id = (chapter: string, choice: string) => chapter + '/' + choice

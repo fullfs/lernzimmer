@@ -14,6 +14,19 @@ export const statusUpdate = target
       'In German, such as "Die Monster werden erschaffen…" or "Der Kerker konnte nicht geladen werden."',
     ),
     en: line,
+    glossary: z
+      .array(
+        z.strictObject({
+          de: z.string().trim().min(1).max(120),
+          en: z.string().trim().min(1).max(200),
+          forms: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
+        }),
+      )
+      .max(30)
+      .optional()
+      .describe(
+        'Translations of the words in de, as in the chapter glossary (forms for inflected words), so the reader can tap each word.',
+      ),
   })
   .describe(
     "A progress message under the reader's answered blocking choice while the continuation is written. It replaces the previous one and gives way to the continuation and the choice's result.",
@@ -32,6 +45,7 @@ export function choiceRepository(sql) {
      state text NOT NULL DEFAULT 'working', updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(chapter,choice)
    )`,
       )
+      .then(() => sql`ALTER TABLE lernzimmer_choice_status ADD COLUMN IF NOT EXISTS glossary text`)
       .then(() => true)
       .catch((e) => {
         ready = undefined
@@ -40,7 +54,7 @@ export function choiceRepository(sql) {
     await ready
     if (action === 'list')
       return sql`SELECT latest.chapter, latest.choice, option, created_at AS chosen_at,
-       CASE WHEN s.de IS NULL THEN NULL ELSE json_build_object('de', s.de, 'en', s.en, 'state', s.state) END AS status FROM (
+       CASE WHEN s.de IS NULL THEN NULL ELSE json_build_object('de', s.de, 'en', s.en, 'state', s.state, 'glossary', COALESCE(s.glossary, '[]')::json) END AS status FROM (
        SELECT DISTINCT ON (chapter,choice) chapter,choice,option,created_at FROM lernzimmer_choices
        ORDER BY chapter,choice,revision DESC) latest
        LEFT JOIN lernzimmer_choice_status s ON s.chapter=latest.chapter AND s.choice=latest.choice
@@ -53,10 +67,11 @@ export function choiceRepository(sql) {
     }
     if (action === 'status') {
       if (!(await run('read', { chapter, choice }))) return undefined
-      const [row] = await sql`INSERT INTO lernzimmer_choice_status(chapter,choice,de,en,state)
-       VALUES (${chapter},${choice},${params.de},${params.en},'working')
+      const glossary = JSON.stringify(params.glossary ?? [])
+      const [row] = await sql`INSERT INTO lernzimmer_choice_status(chapter,choice,de,en,state,glossary)
+       VALUES (${chapter},${choice},${params.de},${params.en},'working',${glossary})
        ON CONFLICT (chapter,choice) DO UPDATE SET de=excluded.de, en=excluded.en,
-        state=excluded.state, updated_at=now()
+        state=excluded.state, glossary=excluded.glossary, updated_at=now()
        RETURNING chapter, choice, de, en, state`
       return row
     }
